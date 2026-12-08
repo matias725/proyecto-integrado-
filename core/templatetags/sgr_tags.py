@@ -25,6 +25,8 @@ ESTADOS = {
     'INGRESADO': ('neutro', 'Ingresado'),
     'EN_PROCESO': ('proceso', 'En proceso'),
     'REALIZADO': ('ok', 'Realizado'),
+    'FINALIZADA': ('ok', 'Finalizada'),
+    'NO_APLICA': ('neutro', 'No aplica'),
     'ACTIVA': ('ok', 'Activa'),
     'ACTIVO': ('ok', 'Activo'),
     'INACTIVA': ('neutro', 'Inactiva'),

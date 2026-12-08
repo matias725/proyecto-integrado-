@@ -102,6 +102,18 @@ class InterfazTests(StaticLiveServerTestCase):
     def evidencia(self, nombre):
         self.p.screenshot(path=str(EVIDENCIAS / f'{nombre}.png'))
 
+    def arrastrar(self, tarjeta, destino):
+        """
+        Arrastra una tarjeta del TUBO a otra columna. La ventana se agranda mientras tanto: si la página
+        tuviera que desplazarse con el botón apretado, el navegador podría tomar otra tarjeta.
+        """
+        tamano = self.p.viewport_size
+        self.p.set_viewport_size({'width': tamano['width'], 'height': 8000})
+        try:
+            tarjeta.drag_to(self.p.locator(destino))
+        finally:
+            self.p.set_viewport_size(tamano)
+
     # ----- pruebas -------------------------------------------------------
     def test_ui01_error_de_acceso_con_sweetalert(self):
         """UI-01 · Acceso incorrecto muestra SweetAlert2 de error"""
@@ -457,7 +469,7 @@ class InterfazTests(StaticLiveServerTestCase):
         tarjeta = self.p.locator(f'li[data-folio="{a.folio}"]')
         self.assertEqual(tarjeta.get_attribute('draggable'), 'true')
         antes = int(self.p.inner_text('[data-contador="EN_PROCESO"]'))
-        tarjeta.drag_to(self.p.locator('section.estado-en_proceso'))
+        self.arrastrar(tarjeta, 'section.estado-en_proceso h3')
         self.p.wait_for_selector(f'ul[data-columna="EN_PROCESO"] li[data-folio="{a.folio}"]:not(.moviendo)')
         self.esperar('() => !document.querySelector(".tarjeta-tubo.moviendo")')
         self.p.wait_for_timeout(300)
@@ -479,3 +491,87 @@ class InterfazTests(StaticLiveServerTestCase):
         ajenas = self.p.locator('li.tarjeta-tubo:not(.movible)')
         if ajenas.count():
             self.assertIsNone(ajenas.first.get_attribute('draggable'))
+
+    def test_ui23_tubo_de_cartas(self):
+        """UI-23 · TUBO de cartas: se registra una carta, aparece vencida y al arrastrarla a «Finalizada» se cierra"""
+        from datetime import timedelta
+        from cartas.models import Carta
+        from gestion.reglas import hoy
+        self.entrar('bcastillo')
+        self.ir('/cartas/nueva/')
+        self.p.fill('#id_numero', '10993')
+        self.p.select_option('#id_para', 'ALCALDESA')
+        self.p.fill('#id_remitente', 'Club Adulto Mayor Las Rojas')
+        self.p.fill('#id_contacto', '912345678')
+        self.p.fill('#id_tema', 'Solicita escenario para la celebración de aniversario')
+        self.p.fill('#id_fecha_actividad', (hoy() - timedelta(days=1)).isoformat())
+        self.p.fill('#id_derivada_a', 'Patrocinios')
+        self.p.get_by_role('button', name='Registrar carta', exact=True).click()
+        self.p.wait_for_url('**/cartas/*/')
+        self.cerrar_avisos()
+        carta = Carta.objects.get(numero=10993)
+        self.assertEqual(carta.contacto, '+56 9 1234 5678')
+        self.assertIn('Carta vencida', self.p.inner_text('main'))
+        self.ir('/cartas/')
+        tarjeta = self.p.locator(f'li[data-folio="{carta.folio}"]')
+        self.assertIn('vencida', tarjeta.get_attribute('class'))
+        self.assertIn('VENCIDA', tarjeta.locator('.marca-plazo').inner_text().upper())
+        vencidas = int(self.p.inner_text('[data-vencidas] .valor'))
+        finalizadas = int(self.p.inner_text('[data-contador="FINALIZADA"]'))
+        self.arrastrar(tarjeta, 'section.estado-finalizada h3')
+        dlg = self.dialogo()
+        self.assertIn(carta.folio, dlg.inner_text())
+        dlg.locator('textarea').fill('Se respondió al club: el escenario no estaba disponible.')
+        dlg.locator('.swal2-confirm').click()
+        self.p.wait_for_selector(f'ul[data-columna="FINALIZADA"] li[data-folio="{carta.folio}"]:not(.moviendo)')
+        self.esperar('() => !document.querySelector(".tarjeta-tubo.moviendo")')
+        self.p.wait_for_timeout(300)
+        carta.refresh_from_db()
+        self.assertEqual((carta.estado, carta.fecha_cierre), (Carta.FINALIZADA, hoy()))
+        self.assertEqual(int(self.p.inner_text('[data-vencidas] .valor')), vencidas - 1)
+        self.assertEqual(int(self.p.inner_text('[data-contador="FINALIZADA"]')), finalizadas + 1)
+        self.assertNotIn('vencida', tarjeta.get_attribute('class'))
+        self.p.locator('.resumen-tubo').scroll_into_view_if_needed()
+        self.evidencia('UI-23-tubo-de-cartas')
+
+    def test_ui24_tarjeta_vencida_y_paginador(self):
+        """UI-24 · La tarjeta vencida se ve roja con sus días de atraso, «Vencidas» baja al realizarla
+        y el paginador cambia a 20 por página sin perder los filtros"""
+        from datetime import timedelta
+        from cuentas.models import Usuario
+        from gestion.models import Actividad, Periodo
+        from gestion.reglas import evaluar_puntaje, hoy
+        dueno = Usuario.objects.get(nombre_usuario='bcastillo')
+        a = Actividad(periodo=Periodo.objects.get(estado=Periodo.ABIERTO), delegacion=dueno.delegaciones.first(),
+                      funcionario=dueno, item=ItemMedicion.objects.filter(medicion=ItemMedicion.TUBO).first(),
+                      fecha=hoy() - timedelta(days=12), ingresada_el=hoy() - timedelta(days=12),
+                      titulo='Reparación de luminaria atrasada', descripcion='Compromiso vencido de prueba.',
+                      solicitante_nombre='Vecino', estado=Actividad.PENDIENTE,
+                      fecha_compromiso=hoy() - timedelta(days=3))
+        a.puntua, a.motivo_sin_puntaje = evaluar_puntaje(a)
+        a.save()
+        self.entrar('bcastillo')
+        self.ir('/agenda/')
+        tarjeta = self.p.locator(f'li[data-folio="{a.folio}"]')
+        self.assertIn('vencida', tarjeta.get_attribute('class'))
+        self.assertEqual(tarjeta.locator('.marca-plazo').inner_text().upper(), 'VENCIDA · 3 DÍAS DE ATRASO')
+        fondo = tarjeta.locator('a').evaluate('e => getComputedStyle(e).backgroundColor')
+        self.assertNotEqual(fondo, 'rgb(255, 255, 255)')
+        vencidas = int(self.p.inner_text('[data-vencidas] .valor'))
+        tarjeta.scroll_into_view_if_needed()
+        self.evidencia('UI-24-tarjeta-vencida')
+        tarjeta.locator('select[data-mover-a]').select_option('REALIZADO')
+        dlg = self.dialogo()
+        dlg.locator('.swal2-confirm').click()
+        self.p.wait_for_selector(f'ul[data-columna="REALIZADO"] li[data-folio="{a.folio}"].realizada:not(.moviendo)')
+        self.esperar('() => !document.querySelector(".tarjeta-tubo.moviendo")')
+        self.assertEqual(int(self.p.inner_text('[data-vencidas] .valor')), vencidas - 1)
+        self.assertTrue(tarjeta.locator('.marca-plazo').is_hidden())
+        # Paginador: 20 por página conservando la búsqueda
+        self.ir('/actividades/?q=a')
+        self.p.select_option('#por-pagina', '20')
+        self.p.wait_for_url('**por_pagina=20**')
+        self.assertIn('q=a', self.p.url)
+        filas = self.p.locator('main table tbody tr').count()
+        self.assertGreater(filas, 10)
+        self.assertLessEqual(filas, 20)

@@ -2,13 +2,18 @@
 
 Sistema web para registrar y supervisar la gestión de las **delegaciones municipales de la Ilustre Municipalidad de La Serena**: atenciones a vecinos y vecinas, catálogos de atención, usuarios, roles y permisos por delegación.
 
-Proyecto Integrado · INACAP 2026 · **Segunda evaluación (EV2)** · versión `ev2-2.2.0`: incorpora la **matriz SGR** del nuevo requerimiento de la Coordinación de Delegaciones.
+Proyecto Integrado · INACAP 2026 · **Tercera evaluación (EV3)** · versión `ev3-3.0.0`: incorpora la **matriz SGR** del nuevo requerimiento de la Coordinación de Delegaciones, con su TUBO de trabajo y su **TUBO de cartas**.
 
 **Correcciones de la revisión EV2 (`ev2-2.1.0`):** la comuna de la delegación se elige en una lista y viene en La Serena por defecto; las atenciones tienen seguimiento con estado abierta/cerrada; el administrador ya no puede definir ni cambiar contraseñas ajenas.
 
 **Observaciones de la revisión EV2 (`ev2-2.2.0`):** la pantalla de períodos muestra la línea de tiempo del trimestre, sus parámetros y un detalle por delegación y cargo; Compromisos (TUBO) tiene una tabla con filtros (estado, plazo, sector, responsable, fechas) y exportación; cada organización tiene hasta **3 funcionarios municipales encargados** (de su delegación); y el territorio incluye el **sector** (catálogo «Sectores del territorio», con las listas de Las Compañías y La Antena tomadas de la matriz Excel).
 
 **Correcciones del profesor tras la presentación:** cada organización registra su **directiva vecinal** (presidente, tesorero y encargado) vinculada a los vecinos por RUT; el **TUBO completo vive en Compromisos**, que abre en tarjetas por estado; desde una atención se puede **«Enviar a compromiso»** y llega al TUBO como solicitud ingresada; y el **trimestre en curso** se ve siempre en la cabecera, para todos los usuarios.
+
+**Correcciones de la evaluación de la unidad 3 (`ev3-3.0.0`):**
+- **TUBO de cartas** (hoja «TUBO CARTAS» de la matriz): registro y seguimiento de las cartas que llegan por Oficina de Partes, con las mismas columnas de la hoja (fecha, N.º, para, remite, fono, actividad o tema, fecha de la actividad, encargado de seguimiento, estado, pronunciamiento, derivada a, observación). Se ve en tarjetas arrastrables (En proceso, Aprobada, Finalizada, No aplica) o en tabla con filtros, y su resumen calcula los porcentajes sobre las cartas que aplican, igual que la hoja.
+- **Tarjeta vencida en el TUBO:** el resumen de Compromisos tiene su propia tarjeta **«Vencidas»**, que filtra solo esas, y cada solicitud vencida se ve roja en cualquier columna, con los días de atraso; las que vencen en 7 días llevan una marca ámbar. Equivale al relleno rojo que la hoja TUBO pone a la fecha de compromiso pasada.
+- **Paginador 10 / 20 / 50 / 100** en todos los listados (pizarra «corregir próxima entrega») y búsqueda automática también en Compromisos.
 
 | Documento | Para qué |
 |---|---|
@@ -48,7 +53,8 @@ Proyecto Integrado · INACAP 2026 · **Segunda evaluación (EV2)** · versión `
 | Correo de recuperación | **Operativo** | Envío real por Gmail (SMTP) y copia en la Bandeja de correos de prueba (solo Superadministrador); ver sección 4 |
 | **Matriz SGR: registro de actividades** | **Operativo** | Reemplaza el Excel trimestral. Aplica las 10 reglas del nuevo requerimiento: sin puntaje si lo pide el delegado (1), nombre y teléfono obligatorios para sumar (2), máximo 7 ingresos por día (3), cierre semanal el lunes (4), gestiones previas sin puntaje (5) |
 | **Matriz SGR: tablero y semáforo** | **Operativo** | Cumplimiento por ítem con tope de 120 % (7), semáforo contra lo esperado al día, alertas de registro «para cumplir» (6) y resultado del equipo (10) |
-| Compromisos (TUBO) | **Operativo** | Solicitudes con fecha de compromiso, vencidas y por vencer; ítem TUBO medido como % de resueltas |
+| Compromisos (TUBO) | **Operativo** | Solicitudes con fecha de compromiso en tarjetas arrastrables o tabla; tarjeta «Vencidas» y marca roja con días de atraso; ítem TUBO medido como % de resueltas |
+| **TUBO de cartas** | **Operativo** | Hoja «TUBO CARTAS»: cartas de Oficina de Partes con su seguimiento (En proceso, Aprobada, Finalizada, No aplica), pronunciamiento y derivación; tarjetas arrastrables, tabla con filtros, vencidas y Excel |
 | Evidencias | **Operativo** | JPG, PNG y PDF validados por contenido, nombre aleatorio, descarga solo con permiso sobre la actividad |
 | Validación | **Operativo** | El delegado valida o rechaza con motivo; nadie valida lo propio |
 | Ausencias del equipo | **Operativo** | Solo el delegado; ajustan la meta a los días efectivos (9) |
@@ -137,9 +143,9 @@ La interfaz sigue las normas gráficas de la Municipalidad (color institucional 
 ## 5. Pruebas
 
 ```bash
-python manage.py test pruebas            # 261 pruebas funcionales automatizadas (≈ 40 s)
+python manage.py test pruebas            # 277 pruebas funcionales automatizadas (≈ 60 s)
 pip install -r requirements-dev.txt && playwright install chromium
-python manage.py test pruebas_ui         # 22 pruebas de interfaz en navegador real (SweetAlert2, CSP, doble envío, arrastrar en el TUBO…)
+python manage.py test pruebas_ui         # 24 pruebas de interfaz en navegador real (SweetAlert2, CSP, doble envío, arrastrar en los TUBOs…)
 ```
 
 Plan de pruebas completo, trazabilidad con las reglas y comparación obtenido vs esperado: [`docs/pruebas/plan_de_pruebas_ev2.md`](docs/pruebas/plan_de_pruebas_ev2.md).
@@ -152,6 +158,9 @@ Plan de pruebas completo, trazabilidad con las reglas y comparación obtenido vs
 | PP · PD | `pruebas/test_permisos.py` | Menú por rol, 403 al alterar rutas, escalada de privilegios, contexto de delegación |
 | PT | `pruebas/test_atenciones.py` | Ingreso de atención, lista dependiente, doble envío, alcance por delegación |
 | PS · PU · PX | `pruebas/test_sistema.py` | Mensajes SweetAlert2, auditoría, salud, CSRF, módulos de la matriz operativos |
+| PW | `pruebas/test_tubo_arrastrable.py` | TUBO en tarjetas: mover solicitudes, permisos, período cerrado, tarjeta «Vencidas» y marcas de plazo |
+| PY | `pruebas/test_tubo_cartas.py` | TUBO de cartas: registro y validaciones, resumen como la hoja, vencidas, mover, permisos, ficha, filtros y Excel |
+| PH | `pruebas/test_paginacion.py` | Paginador 10/20/50/100 en todos los listados, conservando búsqueda y filtros |
 | RG · PM · PV · PE · PO · PF | `pruebas/test_matriz.py` | Las 10 reglas con sus bordes, cálculo de la matriz, validación, acceso por objeto, evidencias, importación JJVV, consultas sin N+1 |
 | SG | `pruebas/test_seguridad.py` | CSP y cabeceras, `no-store`, límite de intentos por IP, `X-Forwarded-For` falso |
 | UI | `pruebas_ui/test_interfaz.py` | Diálogos y confirmaciones en el navegador, con capturas en `docs/pruebas/evidencias/` |
@@ -202,7 +211,7 @@ Pasos resumidos:
    También acepta una carpeta: subir el código con `scp` y ejecutar `sudo bash deploy/instalar_ec2.sh /tmp/sgr`.
 4. Verificar `http://IP-ELÁSTICA/salud/` → `{"estado": "ok"}` e ingresar con las cuentas de evaluación.
 
-**URL pública:** http://3.211.71.204/ · **Versión publicada:** `ev2-2.2.0` · **Salud:** http://3.211.71.204/salud/ · **Acceso:** cuentas de la sección 1.
+**URL pública:** http://3.211.71.204/ · **Versión publicada:** `ev3-3.0.0` · **Salud:** http://3.211.71.204/salud/ · **Acceso:** cuentas de la sección 1.
 
 ### Componentes publicados (AWS Academy Learner Lab, región us-east-1)
 
@@ -214,11 +223,11 @@ Pasos resumidos:
 | Par de llaves | `vockey` del Learner Lab (el archivo `.pem` no se sube al repositorio) |
 | Servicios | `nginx` (80) → `sgr` (Gunicorn, 127.0.0.1:8000, 3 workers) → `mysql` (local, base `sgr_laserena`) |
 | Secretos | `/opt/sgr/.env` (permisos 600), generados por `instalar_ec2.sh` |
-| Código | Paquete `sgr-ev2-2.2.0.tar.gz` en un bucket S3 privado; la instancia lo descarga al arrancar (datos de usuario) y ejecuta `instalar_ec2.sh` sobre esa carpeta |
+| Código | Repositorio Git en `/opt/sgr/app` (la primera instalación fue desde un paquete en un bucket S3 privado; desde la EV3 se actualiza con `git pull`) |
 
 > La versión EV2 se publicó primero en la cuenta de otro integrante (http://34.232.208.74, donde también se hicieron las pruebas de estrés). Al agotarse ese crédito se reinstaló desde cero en esta cuenta con el mismo `instalar_ec2.sh`.
 
-Actualizar a una nueva versión: `sudo bash /opt/sgr/app/deploy/actualizar.sh`. Como esta instancia se instaló desde un paquete y no desde Git, antes se copia el código nuevo en `/opt/sgr/app` (por ejemplo, desde S3 con `rsync --exclude .env`) y luego se ejecuta el script.
+Actualizar a una nueva versión: `sudo bash /opt/sgr/app/deploy/actualizar.sh` (descarga lo último de la rama con `git pull`, aplica migraciones y permisos y reinicia el servicio).
 
 > En AWS Academy la instancia se detiene al cerrar el laboratorio; la IP elástica se conserva. Al iniciar el laboratorio, encender la instancia: los servicios arrancan solos.
 

@@ -2,9 +2,9 @@
 
 | | |
 |---|---|
-| Versión del sistema | `ev2-2.2.0` (matriz SGR, correcciones y observaciones de la revisión EV2) |
-| Fecha de ejecución | 04-11-2026 |
-| Resultado | **265 de 265** pruebas aprobadas en SQLite (245 funcionales + 20 en navegador) · **245 de 245** contra MySQL 8.0 · **71 de 71** casos funcionales aprobados (incluye la revisión EV2: correcciones CF-66 a CF-68 y observaciones CF-69 a CF-71) |
+| Versión del sistema | `ev3-3.0.0` (matriz SGR, correcciones de la EV2, correcciones tras la presentación y de la evaluación de la unidad 3) |
+| Fecha de ejecución | 04-11-2026 (EV2) · 08-12-2026 (correcciones de la unidad 3) |
+| Resultado | **301 de 301** pruebas aprobadas en SQLite (277 funcionales + 24 en navegador) · **277 de 277** contra MySQL 8.0 · **78 de 78** casos funcionales aprobados (incluye la revisión EV2, CF-66 a CF-71; las correcciones tras la presentación, CF-72 a CF-75; y las de la unidad 3: tarjeta vencida, TUBO de cartas y paginador, CF-76 a CF-78) |
 | Matriz con el detalle | [`matriz_pruebas_sgr_ev2.xlsx`](matriz_pruebas_sgr_ev2.xlsx) (hojas: Matriz funcional, Pruebas automatizadas, Estrés, Umbrales, Pendientes) |
 
 ---
@@ -24,11 +24,11 @@ Verificar que el SGR cumple el **nuevo requerimiento** de la Coordinación de De
 | Nivel | Qué verifica | Herramienta | Dónde | Cantidad |
 |---|---|---|---|---|
 | Reglas y cálculo | Cada regla con su caso normal y su **borde** (7.º/8.º ingreso, lunes/martes, exactamente 120 %) | `django.test` | `pruebas/test_matriz.py` | 62 |
-| Funcional de pantallas | Flujo completo por HTTP: formulario → servidor → base → respuesta | `django.test.Client` | `pruebas/*.py` | 245 en total |
+| Funcional de pantallas | Flujo completo por HTTP: formulario → servidor → base → respuesta | `django.test.Client` | `pruebas/*.py` | 277 en total |
 | Permisos y acceso por objeto | 403 al salir del perfil, de la delegación o del dueño | `django.test.Client` | `test_permisos.py`, `test_matriz.py` | 30+ |
 | Seguridad | CSP, cabeceras, límite por IP, archivos maliciosos, CSRF | `django.test.Client` | `test_seguridad.py`, `test_matriz.py`, `test_sistema.py` | 20+ |
-| Interfaz | SweetAlert2, confirmaciones, doble clic, lista dependiente, medidores, **sin errores de CSP** | Playwright + Chromium | `pruebas_ui/test_interfaz.py` | 20 |
-| Base de datos | Mismas pruebas sobre MySQL 8 (restricciones, columna generada, collation) | `SGR_DB_MOTOR=mysql` | `ejecucion_mysql8.txt` | 245 |
+| Interfaz | SweetAlert2, confirmaciones, doble clic, lista dependiente, medidores, arrastrar tarjetas en los TUBOs, paginador, **sin errores de CSP** | Playwright + Chromium | `pruebas_ui/test_interfaz.py` | 24 |
+| Base de datos | Mismas pruebas sobre MySQL 8 (restricciones, columna generada, collation) | `SGR_DB_MOTOR=mysql` | `ejecucion_mysql8.txt` | 277 |
 | Rendimiento con volumen | Consultas acotadas (sin N+1) y planes de ejecución con 60.000 actividades | `CaptureQueriesContext`, `EXPLAIN ANALYZE` | `PF-01`, `docs/bd/explain_mysql8.txt` | 1 + 5 consultas |
 | Carga concurrente | 10 → 25 → 50 → 100 usuarios simultáneos | Locust + monitor de CPU/memoria | `pruebas_estres/`, `estres/aws/` | 4 etapas |
 
@@ -82,8 +82,15 @@ La fecha del sistema se fija en el **miércoles 04-11-2026** (`SGR_FECHA_HOY`) p
 | Revisión EV2 · períodos más detallados | CF-69 | PN-01 a PN-05, UI-20 | Delegado ve solo sus delegaciones; fases «por comenzar» y «finalizado»; totales por estado y por mes cuadran |
 | Revisión EV2 · tabla con filtros en Compromisos | CF-70 | PK-01 a PK-06, UI-19 | Fecha inválida ignorada, funcionario que pide a otro responsable, «sin sector», exportación con filtros |
 | Revisión EV2 · hasta 3 encargados municipales y sector | CF-71 | PG-01 a PG-12, PO-02, UI-18 | Funcionario de otra delegación o repetido, sin delegación, cuarto encargado en la base, funcionario al que le quitan la delegación, funcionaria con dos delegaciones, sector ajeno |
+| Tras la presentación · directiva vecinal | CF-72 | PJ-01 a PJ-04 | RUT nuevo, vecino en dos cargos, cargo vacío, dos personas en un cargo (base) |
+| Tras la presentación · enviar atención a compromiso | CF-73 | PJ-05 a PJ-08, UI-21 | Doble clic, fecha pasada, atención cerrada o ajena, cupo diario |
+| Tras la presentación · TUBO en tarjetas arrastrables | CF-74 | PJ-09, PW-01 a PW-06, UI-22 | Tarjeta ajena, período cerrado, mismo estado, sin sesión |
+| Tras la presentación · trimestre visible | CF-75 | PJ-10 | Todos los perfiles |
+| Unidad 3 · tarjeta vencida en el TUBO | CF-76 | PW-07, PW-08, UI-24 | Vencida ayer, vence hoy, vence en 7 días, lejana, realizada con fecha pasada, reabierta |
+| Unidad 3 · TUBO de cartas (hoja TUBO CARTAS) | CF-77 | PY-01 a PY-11, UI-23 | Fecha futura, contacto inválido, actividad que termina antes de empezar, encargado u organización de otra delegación, porcentaje sin «No aplica», carta reabierta vencida, consulta, funcionario que elimina, otra delegación, sin sesión |
+| Unidad 3 · paginador 10/20/50/100 | CF-78 | PH-01 a PH-03, UI-24 | Valor fuera de la lista (7, 100000, texto, negativo), búsqueda y filtros conservados |
 
-Los casos CF-01 a CF-42 (acceso, recuperación, mantenedores, atenciones, permisos, interfaz) se mantienen de la primera parte de la EV2 y siguen aprobados.
+Los casos CF-01 a CF-42 (acceso, recuperación, mantenedores, atenciones, permisos, interfaz) se mantienen de la primera parte de la EV2 y siguen aprobados. Las pruebas de las correcciones tras la presentación pasaron a tener el prefijo PJ (antes PD, PC, PT y PQ, que ya identificaban otras pruebas y la matriz no podía distinguir).
 
 ---
 
@@ -98,7 +105,7 @@ python scripts/generar_matriz_pruebas.py --ui       # ejecuta todo y rehace la m
 
 Evidencias:
 
-- Capturas de las pruebas de interfaz: [`evidencias/`](evidencias/) (UI-01 a UI-20).
+- Capturas de las pruebas de interfaz: [`evidencias/`](evidencias/) (UI-01 a UI-24).
 - Salida completa contra MySQL: [`ejecucion_mysql8.txt`](ejecucion_mysql8.txt).
 - Planes de ejecución: [`../bd/explain_mysql8_antes_de_optimizar.txt`](../bd/explain_mysql8_antes_de_optimizar.txt) y [`../bd/explain_mysql8.txt`](../bd/explain_mysql8.txt).
 - Estrés en AWS: [`estres/aws/`](estres/aws/).
@@ -111,10 +118,10 @@ Evidencias:
 
 | Indicador | Esperado | Obtenido | Estado |
 |---|---|---|---|
-| Casos funcionales aprobados | 100 % | 71 de 71 | Cumple |
-| Pruebas automáticas (SQLite) | 0 fallas | 265 de 265 | Cumple |
-| Pruebas automáticas (MySQL 8) | 0 fallas | 245 de 245 | Cumple |
-| Errores de JavaScript o CSP en el navegador | 0 | 0 en 20 pruebas | Cumple |
+| Casos funcionales aprobados | 100 % | 78 de 78 | Cumple |
+| Pruebas automáticas (SQLite) | 0 fallas | 301 de 301 | Cumple |
+| Pruebas automáticas (MySQL 8) | 0 fallas | 277 de 277 | Cumple |
+| Errores de JavaScript o CSP en el navegador | 0 | 0 en 24 pruebas | Cumple |
 | Consultas del tablero al crecer el volumen | Constantes | Iguales con 10 y 500 actividades | Cumple |
 | Consulta más lenta de la matriz con 60.000 actividades | ≤ 10 ms | 2,1 ms (avance por ítem) | Cumple tras optimizar |
 | Tasa de errores bajo carga (AWS, 100 usuarios) | < 1 % | 0 % | Cumple |
@@ -136,6 +143,9 @@ Cada diferencia entre lo esperado y lo obtenido se analizó y se corrigió o se 
 | 8 | Editar un usuario conserva su cargo | El cargo quedaba vacío y la persona salía de la matriz | El formulario no dibujaba el campo «cargo» y Django lo guardaba vacío | Se dibuja el campo. Prueba PB-13 (`ev2-2.1.0`) |
 | 9 | La ficha de una organización se abre | **Error 500** en toda organización con fecha de constitución | La ficha común formateaba toda fecha con hora (`H:i`), y Django no admite hora en un `date` | Filtro `fecha_ficha` (con hora solo para fecha-hora). Prueba PG-06 (`ev2-2.2.0`) |
 | 10 | Alfalfares queda en su delegación | Se asignaba a Rural como «territorio inferido» | La base JJVV trae «ALFALFARES» en la columna de delegación, pero la matriz lo lista como sector de La Antena | Se importa como sector Alfalfares de La Antena. Prueba PO-02 (`ev2-2.2.0`) |
+| 11 | La tarjeta vencida se distingue en el TUBO | En «En proceso» la vencida tenía el mismo borde amarillo que las demás, y en «Pendiente» todas tenían borde rojo | La regla CSS del color de la columna tenía la misma especificidad que la de vencida y, por estar después, la anulaba | Regla de vencida más específica (fondo y borde rojos) y marca con los días de atraso. Pruebas PW-07 y UI-24 (`ev3-3.0.0`) |
+| 12 | UI-07 pasa con el formulario de atención nuevo | Fallaba: el localizador encontraba dos botones de envío | El PR de «Enviar a compromiso» agregó «Guardar y enviar a compromiso» | UI-07 usa el botón por su nombre; UI-21 prueba el botón nuevo |
+| 13 | El arrastre en la prueba de interfaz toma la tarjeta indicada | Con columnas largas movía otra tarjeta o ninguna | Para soltar en el centro de una columna larga, el navegador desplazaba la página con el botón apretado | Se suelta sobre el encabezado de la columna con la ventana agrandada durante el arrastre (utilidad `arrastrar`) |
 
 ### 7.3 Diferencias entre el requerimiento y el Excel trimestral
 

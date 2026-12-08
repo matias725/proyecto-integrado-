@@ -47,9 +47,10 @@ catalogos/      Delegación, Sector del territorio, Ítem de medición, Cargo, T
 atenciones/     Atención a vecinos por RUT (EV1), con estado y seguimiento (SeguimientoAtencion)
 gestion/        Matriz SGR: modelos, reglas.py, calculos.py, forms.py, views.py,
                 importacion.py (base JJVV), inicial.py (períodos, metas y demostración)
+cartas/         TUBO de cartas (hoja «TUBO CARTAS»): Carta, HistorialCarta, vistas, formularios y demostración
 templates/      layouts/, parciales/, una carpeta por app
 static/         css/sgr.css, js/sgr.js, vendor/, img/
-pruebas/        pruebas funcionales (205)            pruebas_ui/  navegador real (17)
+pruebas/        pruebas funcionales (277)            pruebas_ui/  navegador real (24)
 pruebas_estres/ Locust y monitor de recursos       scripts/     matriz de pruebas, EXPLAIN, SQL
 deploy/         instalar_ec2.sh, actualizar.sh, sgr.service, nginx-sgr.conf
 docs/           bd/, seguridad/, pruebas/, manuales/
@@ -91,6 +92,18 @@ Un **permiso** es un par `modulo.accion` (`ver`, `crear`, `editar`, `eliminar`, 
 | Ficha con fechas (error) | `core/templatetags/sgr_tags.py` (`fecha_ficha`), `templates/crud/detalle.html` | La ficha común formateaba toda fecha con hora y fallaba (500) en organizaciones con fecha de constitución |
 
 Permisos nuevos: `sectores.*` (coordinador: todos; delegado: ver, crear y editar en sus delegaciones; consultor: ver). `sgr_inicializar` los aplica al actualizar.
+
+### Correcciones de la evaluación de la unidad 3 (`ev3-3.0.0`)
+
+| Corrección | Dónde | Detalle |
+|---|---|---|
+| TUBO de cartas | App `cartas` (migración `cartas/0001`): `Carta`, `HistorialCarta`, `views.py`, `forms.py`, `inicial.py`; plantillas `templates/cartas/`; módulo `cartas` en `cuentas/modulos.py` | Cada fila de la hoja «TUBO CARTAS» es una `Carta` de la delegación activa: fecha, N.º de Oficina de Partes, `para` (Alcaldesa, Delegado, Otro), remitente (y organización opcional), contacto (teléfono normalizado o correo), tema, fecha de la actividad (y término), encargado (funcionario de la delegación), estado (`EN_PROCESO`, `APROBADA`, `FINALIZADA`, `NO_APLICA`), pronunciamiento (Gabinete, Delegado, Alcaldesa, No aplica), derivada a y observación. `fecha_cierre` se fija al pasar a un estado cerrado y se borra al reabrir. `resumen()` replica la hoja: cantidad por estado y porcentajes sobre las que aplican (sin «No aplica»). `vencida`: en proceso con la fecha de la actividad ya pasada. Rutas `cartas/`, `cartas/nueva/`, `cartas/<pk>/` (ver, `editar/`, `estado/`, `mover/` con JSON, `eliminar/`) y `cartas/exportar/`. Índices `(delegacion, -fecha, -id)` y `(delegacion, estado, fecha_actividad)` |
+| Tarjeta vencida en el TUBO | `Actividad.plazo`, `views.agenda` y `actividad_mover` (devuelve `plazo`), `agenda.html`, `sgr.css` | Tarjeta de resumen «Vencidas» (enlace a `?plazo=vencidas`) y marca en cada tarjeta: «Vencida · N días de atraso» (rojo), «Vence hoy» y «Vence en N días» (ámbar, hasta 7 días). La regla CSS de la tarjeta vencida tiene más especificidad que el color de la columna, que antes la ocultaba. En la tabla, la fecha de compromiso vencida lleva el mismo relleno rojo de la hoja TUBO (`#F4C7C3`) |
+| Tablero arrastrable común | `static/js/sgr.js` (bloque «TUBO en tarjetas») | El mismo código sirve a los dos TUBOs. Cada tablero declara en el HTML los estados que cierran (`data-cierres`), las columnas que piden confirmación (`data-confirmar…`) y su resumen: `data-suma="A B"` (cantidad), `data-tasa="A B|C D"` (porcentaje, con `data-verde`/`data-ambar` para el color) y `data-vencidas`. El servidor responde `vencida` y `plazo` y la tarjeta se repinta con eso |
+| Paginador 10/20/50/100 | `core/paginacion.py` (`paginar`, `OPCIONES_POR_PAGINA`), `templates/parciales/_paginador.html` | Todas las vistas con listado usan `paginar(request, consulta)`. `?por_pagina=` solo acepta 10, 20, 50 o 100; otro valor vuelve al predeterminado. El selector conserva los demás parámetros como campos ocultos y se envía al cambiar |
+| Búsqueda automática en Compromisos | `agenda.html` (`data-busqueda-viva`) | Igual que en los demás listados: filtra 550 ms después de dejar de escribir |
+
+Permisos nuevos: `cartas.*` (delegado: todos; funcionario: ver, crear y editar; coordinador y consultor: ver). `sgr_inicializar` los aplica al actualizar; con `--demo` crea cartas ficticias si no hay ninguna.
 
 ---
 
@@ -207,8 +220,8 @@ for a in Actividad.objects.all():
 ## 8. Pruebas
 
 ```bash
-python manage.py test pruebas          # 205 pruebas funcionales (≈ 12 s en SQLite, ≈ 25 s en MySQL)
-python manage.py test pruebas_ui       # 20 pruebas en Chromium con capturas en docs/pruebas/evidencias/
+python manage.py test pruebas          # 277 pruebas funcionales (≈ 60 s en SQLite, ≈ 130 s en MySQL)
+python manage.py test pruebas_ui       # 24 pruebas en Chromium con capturas en docs/pruebas/evidencias/
 ```
 
 Cada prueba lleva un identificador en la primera línea de su docstring (`RG-07 · …`) que la matriz de pruebas cruza con los casos funcionales. El plan completo está en [`../pruebas/plan_de_pruebas_ev2.md`](../pruebas/plan_de_pruebas_ev2.md).

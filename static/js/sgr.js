@@ -527,67 +527,88 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 });
 
-/* ---------- TUBO en tarjetas: arrastrar una solicitud a otra columna cambia su estado ----------
+/* ---------- TUBO en tarjetas (de trabajo y de cartas): arrastrar una tarjeta a otra columna cambia su estado ----------
    Solo las tarjetas que el usuario puede mover traen data-mover. El servidor vuelve a revisar permisos,
-   período abierto y estado; si rechaza el cambio, la tarjeta regresa a su columna. «Mover a…» hace lo
-   mismo sin mouse (teclado o celular). */
+   período y estado; si rechaza el cambio, la tarjeta regresa a su columna. «Mover a…» hace lo mismo
+   sin mouse (teclado o celular). Lo propio de cada tablero se declara en el HTML:
+     raíz      data-tubo-arrastrable data-csrf data-cierres="REALIZADO" data-elemento="solicitud"
+     columna   ul[data-columna][data-nombre] y, si pide confirmación, data-confirmar="¿… {folio}…?"
+               data-confirmar-texto data-confirmar-etiqueta data-confirmar-boton
+     resumen   [data-suma="A B"] cantidad · [data-tasa="A B|C D"] porcentaje (data-verde/data-ambar colorean
+               la tarjeta) · [data-vencidas] tarjeta de vencidas
+     tarjeta   .tarjeta-tubo[data-mover][data-estado][data-folio][data-vencida] con su .marca-plazo */
 document.addEventListener('DOMContentLoaded', () => {
     const tablero = document.querySelector('[data-tubo-arrastrable]');
     if (!tablero) return;
     const { confirmar, dialogo, aviso, escapar } = window.SGR || {};
-    const REALIZADO = 'REALIZADO';
+    const cierres = (tablero.dataset.cierres || 'REALIZADO').split(/\s+/).filter(Boolean);
+    const elemento = tablero.dataset.elemento || 'solicitud';
     const columna = (estado) => tablero.querySelector(`ul[data-columna="${estado}"]`);
     let arrastrada = null;
 
     const contador = (estado) => tablero.querySelector(`[data-contador="${estado}"]`);
     const leer = (estado) => parseInt(contador(estado)?.textContent, 10) || 0;
     const sumar = (estado, n) => { const c = contador(estado); if (c) c.textContent = leer(estado) + n; };
+    const sumaDe = (lista) => (lista || '').split(/\s+/).filter(Boolean).reduce((t, e) => t + leer(e), 0);
+    const cifra = (n) => n.toLocaleString('es-CL', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 
     function marcarVacia(ul) {
         const vacio = ul.querySelector('.sin-tarjetas');
         const hay = ul.querySelector('.tarjeta-tubo');
         if (hay && vacio) vacio.remove();
-        if (!hay && !vacio) ul.insertAdjacentHTML('beforeend', '<li class="ruta sin-tarjetas">Sin solicitudes</li>');
+        if (!hay && !vacio) {
+            const li = document.createElement('li');
+            li.className = 'ruta sin-tarjetas';
+            li.textContent = tablero.dataset.vacio || 'Sin solicitudes';
+            ul.append(li);
+        }
     }
 
     function actualizarResumen(cambioVencidas) {
-        const total = ['INGRESADO', 'PENDIENTE', 'EN_PROCESO', REALIZADO].reduce((t, e) => t + leer(e), 0);
-        const realizadas = leer(REALIZADO);
-        const tasa = total ? realizadas / total * 100 : 0;
-        const r = document.querySelector('[data-resumen="realizadas"]');
-        if (r) {
-            r.querySelector('.valor').textContent = realizadas;
-            r.querySelector('.apoyo').textContent =
-                `Tasa de resolución ${tasa.toLocaleString('es-CL', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} % · meta habitual 80 %`;
-            r.classList.remove('verde', 'ambar', 'rojo');
-            r.classList.add(tasa >= 80 ? 'verde' : tasa >= 48 ? 'ambar' : 'rojo');
-        }
-        const p = document.querySelector('[data-resumen="proceso"] .valor');
-        if (p) p.textContent = leer('EN_PROCESO');
-        const pend = document.querySelector('[data-resumen="pendientes"]');
-        if (pend) {
-            pend.querySelector('.valor').textContent = leer('INGRESADO') + leer('PENDIENTE');
-            const vencidas = Math.max(0, (parseInt(pend.dataset.vencidas, 10) || 0) + cambioVencidas);
-            pend.dataset.vencidas = vencidas;
-            pend.classList.toggle('rojo', vencidas > 0);
-            pend.querySelector('.apoyo').textContent = vencidas
-                ? `${vencidas} vencida${vencidas === 1 ? '' : 's'} sin realizar` : 'Sin compromisos vencidos';
-        }
+        document.querySelectorAll('[data-suma]').forEach(el => { el.textContent = sumaDe(el.dataset.suma); });
+        document.querySelectorAll('[data-tasa]').forEach(el => {
+            const [num, den] = el.dataset.tasa.split('|');
+            const total = sumaDe(den);
+            const tasa = total ? sumaDe(num) / total * 100 : 0;
+            el.textContent = cifra(tasa);
+            const dato = el.closest('.dato');
+            if (dato && el.dataset.verde) {
+                dato.classList.remove('verde', 'ambar', 'rojo');
+                dato.classList.add(tasa >= +el.dataset.verde ? 'verde' : tasa >= +el.dataset.ambar ? 'ambar' : 'rojo');
+            }
+        });
+        document.querySelectorAll('[data-vencidas]').forEach(el => {
+            const vencidas = Math.max(0, (parseInt(el.dataset.vencidas, 10) || 0) + cambioVencidas);
+            el.dataset.vencidas = vencidas;
+            el.classList.toggle('rojo', vencidas > 0);
+            el.classList.toggle('sin-vencidas', vencidas === 0);
+            const valor = el.querySelector('.valor');
+            if (valor) valor.textContent = vencidas;
+        });
     }
 
-    /** Pone la tarjeta en la columna del estado y deja contadores y menú al día. */
-    function ubicar(tarjeta, estado, vencida) {
+    /** Marca de plazo de la tarjeta (vencida, vence hoy, vence pronto) según lo que diga el servidor. */
+    function marcarPlazo(tarjeta, plazo, vencida) {
+        tarjeta.classList.toggle('vencida', !!vencida);
+        tarjeta.toggleAttribute('data-vencida', !!vencida);
+        const marca = tarjeta.querySelector('.marca-plazo');
+        if (!marca) return;
+        marca.textContent = plazo ? plazo.texto : '';
+        marca.className = `marca-plazo ${plazo ? plazo.clase : ''}`.trim();
+        marca.hidden = !plazo;
+    }
+
+    /** Pone la tarjeta en la columna del estado y deja contadores, menú y resumen al día. */
+    function ubicar(tarjeta, estado, vencida, plazo) {
         const origen = tarjeta.parentElement;
         const anterior = tarjeta.dataset.estado;
         const antesVencida = tarjeta.hasAttribute('data-vencida');
         const destino = columna(estado);
         destino.prepend(tarjeta);
         tarjeta.dataset.estado = estado;
-        tarjeta.classList.toggle('realizada', estado === REALIZADO);
-        tarjeta.classList.toggle('vencida', !!vencida);
-        tarjeta.toggleAttribute('data-vencida', !!vencida);
-        const marca = tarjeta.querySelector('.marca-vencida');
-        if (marca) marca.textContent = vencida ? ' · vencida' : '';
+        tarjeta.classList.toggle('realizada', estado === 'REALIZADO');
+        tarjeta.classList.toggle('cerrada', cierres.includes(estado));
+        marcarPlazo(tarjeta, plazo, vencida);
         tarjeta.querySelectorAll('[data-mover-a] option').forEach(o => { o.disabled = o.value === estado; });
         const menu = tarjeta.querySelector('[data-mover-a]');
         if (menu) menu.value = '';
@@ -598,30 +619,44 @@ document.addEventListener('DOMContentLoaded', () => {
         actualizarResumen((vencida ? 1 : 0) - (antesVencida ? 1 : 0));
     }
 
+    async function pedirConfirmacion(tarjeta, ul) {
+        const folio = tarjeta.dataset.folio;
+        const titulo = (ul.dataset.confirmar || '').replace('{folio}', folio);
+        if (dialogo) {
+            const r = await dialogo.fire({
+                icon: 'question', title: titulo, text: ul.dataset.confirmarTexto || '',
+                input: 'textarea', inputLabel: ul.dataset.confirmarEtiqueta || 'Observación (opcional)',
+                inputAttributes: { maxlength: 500 }, showCancelButton: true,
+                confirmButtonText: ul.dataset.confirmarBoton || 'Sí, mover', cancelButtonText: 'Cancelar',
+            });
+            return r.isConfirmed ? { observacion: (r.value || '').trim() } : null;
+        }
+        return (await confirmar({ titulo })) ? { observacion: '' } : null;
+    }
+
     async function mover(tarjeta, estado) {
         const anterior = tarjeta.dataset.estado;
         if (!estado || estado === anterior || tarjeta.classList.contains('moviendo')) return;
-        const nombre = columna(estado).dataset.nombre;
+        const ul = columna(estado);
+        const nombre = ul.dataset.nombre;
         const folio = tarjeta.dataset.folio;
         let observacion = '';
-        if (estado === REALIZADO) {
-            if (dialogo) {
-                const r = await dialogo.fire({
-                    icon: 'question', title: `¿Marcar ${folio} como realizada?`,
-                    text: 'La solicitud se cierra con la fecha de hoy y suma a la tasa de resolución.',
-                    input: 'textarea', inputLabel: 'Respuesta entregada al vecino (opcional)',
-                    inputAttributes: { maxlength: 500 }, showCancelButton: true,
-                    confirmButtonText: 'Sí, realizada', cancelButtonText: 'Cancelar',
-                });
-                if (!r.isConfirmed) { tarjeta.querySelector('[data-mover-a]').value = ''; return; }
-                observacion = (r.value || '').trim();
-            } else if (!(await confirmar({ titulo: `¿Marcar ${folio} como realizada?` }))) {
+        if (ul.dataset.confirmar) {
+            const respuesta = await pedirConfirmacion(tarjeta, ul);
+            if (!respuesta) {
+                const menu = tarjeta.querySelector('[data-mover-a]');
+                if (menu) menu.value = '';
                 return;
             }
+            observacion = respuesta.observacion;
         }
+        const marca = tarjeta.querySelector('.marca-plazo');
         const vuelta = { padre: tarjeta.parentElement, siguiente: tarjeta.nextElementSibling,
-                         vencida: tarjeta.hasAttribute('data-vencida') };
-        ubicar(tarjeta, estado, vuelta.vencida && estado !== REALIZADO);
+                         vencida: tarjeta.hasAttribute('data-vencida'),
+                         plazo: marca && !marca.hidden ? { texto: marca.textContent, clase: marca.className.replace('marca-plazo', '').trim() } : null };
+        // Mientras responde el servidor: al cerrarse deja de estar vencida; si no, conserva su marca
+        const cierra = cierres.includes(estado);
+        ubicar(tarjeta, estado, vuelta.vencida && !cierra, cierra ? null : vuelta.plazo);
         tarjeta.classList.add('moviendo');
         tarjeta.setAttribute('aria-busy', 'true');
         const datos = new FormData();
@@ -641,28 +676,24 @@ document.addEventListener('DOMContentLoaded', () => {
         tarjeta.classList.remove('moviendo');
         tarjeta.removeAttribute('aria-busy');
         if (respuesta.ok) {
-            // El servidor confirma si quedó vencida (depende de la fecha de compromiso y el estado)
-            if (!!respuesta.vencida !== tarjeta.hasAttribute('data-vencida')) {
-                const cambio = respuesta.vencida ? 1 : -1;
-                tarjeta.classList.toggle('vencida', !!respuesta.vencida);
-                tarjeta.toggleAttribute('data-vencida', !!respuesta.vencida);
-                const marca = tarjeta.querySelector('.marca-vencida');
-                if (marca) marca.textContent = respuesta.vencida ? ' · vencida' : '';
-                actualizarResumen(cambio);
-            }
+            // El servidor confirma si quedó vencida y qué marca de plazo lleva
+            const cambio = (respuesta.vencida ? 1 : 0) - (tarjeta.hasAttribute('data-vencida') ? 1 : 0);
+            marcarPlazo(tarjeta, respuesta.plazo || null, respuesta.vencida);
+            if (cambio) actualizarResumen(cambio);
             if (aviso) aviso.fire({ icon: 'success', title: respuesta.mensaje || `${folio} quedó «${nombre}».` });
             return;
         }
         // Rechazado: la tarjeta vuelve a su lugar
-        ubicar(tarjeta, anterior, vuelta.vencida);
+        ubicar(tarjeta, anterior, vuelta.vencida, vuelta.plazo);
         if (vuelta.siguiente && vuelta.siguiente.parentElement === vuelta.padre) {
             vuelta.padre.insertBefore(tarjeta, vuelta.siguiente);
         }
+        const motivo = respuesta.error || 'No se pudo guardar el cambio.';
         if (dialogo) {
-            dialogo.fire({ icon: 'error', title: 'No se movió la solicitud',
-                           html: escapar(respuesta.error || 'No se pudo guardar el cambio.'), confirmButtonText: 'Entendido' });
+            dialogo.fire({ icon: 'error', title: `No se movió la ${elemento}`, html: escapar(motivo),
+                           confirmButtonText: 'Entendido' });
         } else {
-            window.alert(respuesta.error || 'No se pudo guardar el cambio.');
+            window.alert(motivo);
         }
     }
 

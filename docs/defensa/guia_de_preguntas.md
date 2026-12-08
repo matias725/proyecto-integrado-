@@ -95,6 +95,26 @@ Es la parte del territorio de una delegación, como la columna «TERRITORIO» de
 **¿Encontraron errores al hacer estos cambios?**
 Sí. La ficha de una organización con fecha de constitución daba **error 500**, porque la ficha común mostraba todas las fechas con hora. Se corrigió y quedó una prueba (PG-06). También se corrigió Alfalfares: la base JJVV lo trae como si fuera delegación, pero la matriz lo lista como sector de La Antena. Ambos están en el plan de pruebas, sección 7.2.
 
+## 4.3 Correcciones de la evaluación de la unidad 3 (`ev3-3.0.0`)
+
+**¿Qué es el TUBO de cartas?**
+Es la hoja «TUBO CARTAS» de la matriz («TUBO de seguimiento de cartas · Oficina de Partes»), ahora dentro del sistema. Cada carta que llega a la delegación queda con las mismas columnas de la hoja: fecha, N.º de Oficina de Partes, a quién va dirigida (alcaldesa, delegado u otro), quién la envía y su contacto, la actividad o tema, la fecha de la actividad, el encargado del seguimiento, el estado (en proceso, aprobada, finalizada, no aplica), quién se pronuncia y a qué unidad se derivó. Se ve como TUBO en tarjetas arrastrables o como tabla con filtros, y se exporta a Excel con esas columnas (PY-01 a PY-11, UI-23). *Demostrar*: con `bcastillo`, «Registrar carta» y arrastrarla a «Finalizada».
+
+**¿Cómo se calcula el porcentaje de las cartas?**
+Igual que la hoja: cantidad por estado y porcentaje de cada estado sobre las cartas **que aplican**; «No aplica» (solo para conocimiento) no cuenta. Por ejemplo, con 3 en proceso, 1 aprobada, 2 finalizadas y 4 «no aplica», las resueltas son 3 de 6: 50 % (PY-03). El resumen no se guarda: se calcula con una consulta agregada, así nunca queda desactualizado.
+
+**¿Cuándo está vencida una carta, y una solicitud del TUBO?**
+Una solicitud del TUBO está vencida cuando pasó su fecha de compromiso sin realizarse, igual que el relleno rojo que la hoja TUBO pone a la fecha. Una carta, cuando sigue en proceso y ya pasó la fecha de la actividad por la que escribieron. En los dos TUBOs, la tarjeta vencida se ve roja en cualquier columna con sus días de atraso, lo próximo (7 días) lleva marca ámbar y el resumen tiene la tarjeta **«Vencidas»**, que filtra solo esas (PW-07, PY-04, UI-24). *Demostrar*: con `arojas`, Compromisos → pulsar «Vencidas».
+
+**¿Por qué antes no se notaba la tarjeta vencida?**
+La regla de estilo del color de cada columna tenía la misma prioridad que la de vencida y, por estar después en el CSS, la anulaba: en «En proceso» la vencida quedaba amarilla y en «Pendiente» todas eran rojas. Ahora la regla de vencida es más específica y agrega fondo rojo y la marca con días de atraso (plan de pruebas, sección 7.2, fila 11).
+
+**¿Qué pasa si el servidor rechaza un movimiento en el tablero?**
+La tarjeta vuelve a su columna y se explica el motivo (sin permiso, período cerrado, mismo estado). El servidor revisa todo de nuevo aunque el navegador ya haya movido la tarjeta, y cada movimiento queda en el historial y en la auditoría (PW-03 a PW-05, PY-05, PY-06).
+
+**¿Y el paginador de la pizarra?**
+Todos los listados permiten ver 10, 20, 50 o 100 registros por página sin perder la búsqueda ni los filtros. El servidor solo acepta esos valores: pedir 100.000 por la URL vuelve a 10 (PH-01 a PH-03). La búsqueda ya filtraba sola en los mantenedores; ahora también en Compromisos.
+
 ## 5. Trabajo en equipo y entorno
 
 **¿Cómo se organizaron?**
@@ -131,4 +151,6 @@ Confirmar los parámetros que difieren entre el correo y el Excel, verificar las
 3. `arojas`: tablero del equipo, alertas, ficha con un ítem en «Tope 120 %».
 4. `arojas`: rechazar una actividad con motivo → baja el avance del funcionario.
 5. `arojas`: registrar una ausencia → la meta ajustada baja en el semáforo.
-6. Terminal: `python manage.py test pruebas.test_matriz` → 62 pruebas en verde.
+6. `arojas`: Compromisos → tarjeta «Vencidas» (solo las vencidas, en rojo con sus días de atraso) → arrastrar una a «Realizado» → el contador baja.
+7. `bcastillo`: TUBO de cartas → «Registrar carta» con la fecha de la actividad de ayer → aparece vencida → arrastrarla a «Finalizada» → sube el porcentaje de resueltas.
+8. Terminal: `python manage.py test pruebas.test_matriz pruebas.test_tubo_cartas` → pruebas en verde.

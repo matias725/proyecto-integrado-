@@ -16,7 +16,6 @@ from django.contrib import messages
 from django.contrib.auth import login, logout
 from django.contrib.auth.tokens import default_token_generator
 from django.core.mail import send_mail
-from django.core.paginator import Paginator
 from django.shortcuts import redirect, render
 from django.utils import timezone
 from django.utils.http import url_has_allowed_host_and_scheme, urlsafe_base64_decode
@@ -24,6 +23,7 @@ from django.views.decorators.http import require_POST
 
 from core.context_processors import url_de
 from core.models import registrar
+from core.paginacion import paginar
 from gestion.reglas import MAX_INGRESOS_DIARIOS, ingresos_del_dia
 
 from .forms import AccesoForm, NuevaClaveForm, SolicitudCodigoForm, ValidarCodigoForm
@@ -338,7 +338,7 @@ def inicio(request):
 # ---------------------------------------------------------------------------
 @permiso_requerido('correos', 'ver')
 def bandeja(request):
-    pagina = Paginator(CorreoSaliente.objects.all(), settings.SGR_POR_PAGINA).get_page(request.GET.get('pagina'))
+    pagina = paginar(request, CorreoSaliente.objects.all())
     if settings.SGR_BANDEJA_REENVIAR_SMTP:
         # También se ocultan los correos guardados antes de activar el correo real
         from .correo import ocultar_secretos

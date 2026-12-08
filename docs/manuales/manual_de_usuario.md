@@ -38,13 +38,15 @@ Si trabaja en más de una delegación, elija la **delegación activa** en el sel
 
 | Perfil | Puede | No puede |
 |---|---|---|
-| **Funcionario** | Registrar sus actividades, adjuntar evidencias, ver su ficha y sus compromisos, ver organizaciones de su territorio | Ver actividades de otros, validar, registrar ausencias o felicitaciones |
-| **Delegado municipal** | Todo lo del funcionario, más: ver al equipo, validar o rechazar, registrar ausencias, felicitaciones y reclamos, exportar informes | Cambiar metas o períodos; validar sus propias actividades |
+| **Funcionario** | Registrar sus actividades, adjuntar evidencias, ver su ficha y sus compromisos, registrar cartas y hacer su seguimiento en el TUBO de cartas, ver organizaciones de su territorio | Ver actividades de otros, validar, registrar ausencias o felicitaciones |
+| **Delegado municipal** | Todo lo del funcionario, más: ver al equipo, validar o rechazar, registrar ausencias, felicitaciones y reclamos, eliminar cartas, exportar informes | Cambiar metas o períodos; validar sus propias actividades |
 | **Coordinador** | Configurar períodos, metas por cargo, cargos, ítems y catálogos; ver todas las delegaciones | Registrar actividades a nombre de otros |
 | **Consultor** | Ver tablero, informes y catálogos | Registrar o modificar |
 | **Superadministrador** | Todo, incluidos usuarios, roles, permisos y auditoría | Ver o cambiar la contraseña de otra persona |
 
 El menú solo muestra lo que su perfil permite. Si intenta abrir una dirección que no le corresponde, verá «Acceso denegado» y el intento queda registrado.
+
+**En todos los listados** la búsqueda filtra mientras escribe (no hace falta pulsar «Buscar») y, al pie, **Mostrar 10, 20, 50 o 100 por página** cambia la cantidad de registros sin perder la búsqueda ni los filtros.
 
 ---
 
@@ -87,7 +89,7 @@ Puede registrar **hasta 7 actividades por día**. Al llegar al límite, el botó
 **Compromisos (TUBO)** reúne todo el TUBO de trabajo. Abre en **TUBO en tarjetas**: las solicitudes con fecha de compromiso en 4 columnas (Ingresado, Pendiente, En proceso, Realizado). La pestaña **Tabla** muestra lo mismo con filtros:
 
 - **Filtros**: búsqueda (folio, actividad, solicitante o área de apoyo), período, estado, **plazo** (vencidas, vencen en 7 días, al día, realizadas), **sector**, responsable (delegado y coordinación) y rango de **fecha de compromiso**. Las listas filtran al elegir una opción; «Limpiar filtros» vuelve a mostrar todo.
-- **Resumen**: cuántas hay en el TUBO, cuántas realizadas (con la tasa de resolución frente a la meta habitual de 80 %), en proceso, e ingresadas o pendientes con sus vencidas.
+- **Resumen**: cuántas hay en el TUBO, cuántas realizadas (con la tasa de resolución frente a la meta habitual de 80 %), en proceso, ingresadas o pendientes y la tarjeta **Vencidas**: las solicitudes cuya fecha de compromiso ya pasó sin realizarse. Al pulsarla se muestran solo esas; al pulsarla de nuevo, todas.
 - **Tabla**: lo pendiente primero, ordenado por fecha de compromiso; cada fila indica los días que faltan o los días de atraso, y lo realizado aparece tachado al final.
 - **TUBO en tarjetas**: las mismas solicitudes por estado, con los filtros aplicados. **Arrastre una tarjeta a otra columna** para cambiar su estado (por ejemplo, de Pendiente a En proceso); los contadores y la tasa de resolución se actualizan al instante. Sin mouse (celular o teclado), use el menú **Mover a…** de la tarjeta. Al soltar en **Realizado** se pide confirmar y se puede anotar la respuesta entregada al vecino. Solo se pueden mover las solicitudes propias (o las del equipo, si es delegado) y solo con el período abierto; cada movimiento queda en el historial de la actividad.
 - **Exportar a Excel** descarga exactamente lo filtrado, con sector y plazo.
@@ -99,6 +101,10 @@ Para cerrar un compromiso, arrástrelo a **Realizado** en el TUBO, o abra la act
 ![TUBO en tarjetas](capturas/21-tubo-tarjetas.png)
 
 ![Tarjeta arrastrada a En proceso](../pruebas/evidencias/UI-22-tubo-arrastrado.png)
+
+**Tarjeta vencida.** Una solicitud vencida se ve **roja en cualquier columna**, con la marca «Vencida · N días de atraso» (como el relleno rojo de la fecha de compromiso en la hoja TUBO). Las que vencen en los próximos 7 días llevan una marca ámbar («Vence hoy», «Vence en 3 días»). Al realizarla, la marca desaparece y la tarjeta «Vencidas» baja en uno; en la tabla, la fecha de compromiso vencida aparece con fondo rojo.
+
+![Tarjeta vencida en el TUBO](../pruebas/evidencias/UI-24-tarjeta-vencida.png)
 
 **Enviar una atención a compromiso.** Al registrar una atención puede pulsar **Guardar y enviar a compromiso**, o abrir la atención y usar el panel **Enviar a compromiso**: indique la fecha de compromiso y, si corresponde, el área de apoyo, el sector y la organización. La atención llega al TUBO como solicitud *Ingresada*, con el nombre y teléfono del vecino, y en su seguimiento queda el folio del compromiso. Una atención se envía una sola vez y debe estar abierta.
 
@@ -127,6 +133,20 @@ Toda atención que registre queda **Abierta**. En **Atenciones** el listado mues
 Cada paso queda en el panel **Seguimiento** con su autor y fecha. Una atención cerrada no admite notas: si el vecino vuelve por lo mismo, use **Reabrir la atención** e indique el motivo. Funcionario y delegado pueden registrar seguimiento; el consultor y la coordinación solo lo ven.
 
 ---
+
+### 3.7 TUBO de cartas (Oficina de Partes)
+
+**TUBO de cartas** reemplaza la hoja «TUBO CARTAS» de la matriz: las cartas que llegan a la delegación, dirigidas a la alcaldesa o al delegado, y su seguimiento hasta que se resuelven.
+
+1. **Registrar carta**: fecha de recepción, N.º de Oficina de Partes (si lo tiene), a quién va dirigida, quién la envía (persona u organización de la delegación) y su teléfono o correo, la actividad o tema y, si pide apoyo para una actividad, su fecha. En **Seguimiento** elija al funcionario encargado, a qué unidad se derivó (Patrocinios, Patentes, DOM…), el estado y quién se pronuncia. El folio (CA-2026-…), la delegación y quién la registra se asignan solos.
+2. **Seguir la carta**: en el TUBO las cartas están en 4 columnas: **En proceso**, **Aprobada**, **Finalizada** y **No aplica** (solo para conocimiento). Arrastre la tarjeta a otra columna o use **Mover a…**; al cerrarla se pide confirmar y se puede anotar la respuesta. En la ficha de la carta, **Actualizar seguimiento** cambia en un solo paso el estado, el pronunciamiento y la derivación, con su observación. Todo queda en el historial de la carta.
+3. **Vencidas**: una carta que sigue en proceso cuando ya pasó la fecha de la actividad se ve roja («Vencida · actividad hace N días»); las que tienen la actividad en los próximos 7 días llevan marca ámbar.
+4. **Resumen**: igual que la hoja, muestra la cantidad por estado y el porcentaje de cada estado **sobre las cartas que aplican** («No aplica» no cuenta), más el porcentaje de resueltas (aprobadas y finalizadas) y la tarjeta de vencidas.
+5. **Tabla y Excel**: la pestaña **Tabla** lista las cartas con filtros (búsqueda por N.º, folio, remitente o tema; período o todos los períodos, estado, destinatario, pronunciamiento, encargado, plazo y fechas de recepción). **Exportar a Excel** descarga lo filtrado con las columnas de la hoja.
+
+Funcionarios y delegados registran y siguen las cartas de su delegación; solo el delegado puede eliminarlas. La coordinación y la consulta las ven sin modificarlas.
+
+![TUBO de cartas](../pruebas/evidencias/UI-23-tubo-de-cartas.png)
 
 ## 4. Delegado: validar, ausencias y felicitaciones
 

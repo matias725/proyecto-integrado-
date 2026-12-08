@@ -356,6 +356,49 @@ CASOS = [
      ['PG-01', 'PG-02', 'PG-03', 'PG-04', 'PG-05', 'PG-06', 'PG-07', 'PG-08', 'PG-09', 'PG-10', 'PG-11', 'PG-12',
       'PO-02', 'UI-18'],
      'UI-18-encargados-y-sector.png', MATIAS),
+    # ----- Correcciones del profesor tras la presentación de la EV2 -----
+    ('CF-72', 'Directiva vecinal de la organización', 'Organizaciones', 'Delegada arojas',
+     '1. Editar una organización y asignar presidente, tesorero y encargado por RUT. 2. Usar un RUT nuevo. '
+     '3. Repetir un vecino en dos cargos. 4. Dejar un cargo vacío. 5. Abrir el historial del vecino.',
+     'Cada cargo queda vinculado a un vecino; un RUT nuevo se registra; un vecino no ocupa dos cargos y la base no admite '
+     'dos personas en un cargo; el historial del vecino muestra su cargo.', ['PJ-01', 'PJ-02', 'PJ-03', 'PJ-04'], '', MATIAS),
+    ('CF-73', 'Enviar una atención a compromiso', 'Atenciones y Compromisos', 'Funcionario bcastillo',
+     '1. Registrar una atención con «Guardar y enviar a compromiso» (doble clic). 2. Completar la fecha de compromiso. '
+     '3. Reintentar el envío. 4. Enviar una atención cerrada o de otra delegación.',
+     'Llega al TUBO una sola solicitud «Ingresada» con los datos del vecino y queda el rastro en la atención; no hay '
+     'duplicados ni fechas pasadas; la cerrada o ajena se rechaza.', ['PJ-05', 'PJ-06', 'PJ-07', 'PJ-08', 'UI-21'],
+     'UI-21-atencion-a-compromiso.png', CARLOS),
+    ('CF-74', 'TUBO en tarjetas arrastrables', 'Compromisos (TUBO)', 'Funcionaria ftest, funcionario bcastillo y delegada arojas',
+     '1. Abrir Compromisos (abre en tarjetas). 2. Arrastrar una tarjeta propia a otra columna. 3. Usar «Mover a…» hasta '
+     'Realizado. 4. Intentar mover la de otro funcionario o con el período cerrado.',
+     'Cada movimiento cambia el estado, actualiza contadores y tasa sin recargar y queda en el historial; Realizado pide '
+     'confirmación y fija la fecha de cierre; lo ajeno o cerrado se rechaza y la tarjeta vuelve a su lugar.',
+     ['PJ-09', 'PW-01', 'PW-02', 'PW-03', 'PW-04', 'PW-05', 'PW-06', 'UI-22'], 'UI-22-tubo-arrastrado.png', CARLOS),
+    ('CF-75', 'Trimestre en curso visible en la cabecera', 'Sistema', 'Todos los perfiles',
+     '1. Ingresar con cada perfil. 2. Recorrer pantallas.', 'La cabecera muestra el trimestre, sus fechas y los días que quedan.',
+     ['PJ-10'], '', ALEXIS),
+    # ----- Correcciones de la evaluación de la unidad 3 (ev3-3.0.0) -----
+    ('CF-76', 'Tarjeta vencida en el TUBO', 'Compromisos (TUBO)', 'Funcionaria ftest y funcionario bcastillo',
+     '1. Tener solicitudes con compromiso vencido, por vencer en 7 días, lejano y realizado. 2. Abrir el TUBO. '
+     '3. Pulsar la tarjeta «Vencidas». 4. Mover una vencida a Realizado.',
+     'La tarjeta «Vencidas» cuenta solo las vencidas sin realizar y filtra esas; cada vencida se ve roja con sus días de '
+     'atraso y las próximas con marca ámbar; al realizarla pierde la marca y el contador baja; en la tabla la fecha '
+     'vencida tiene relleno rojo como en la hoja.', ['PW-07', 'PW-08', 'UI-24'], 'UI-24-tarjeta-vencida.png', CARLOS),
+    ('CF-77', 'TUBO de cartas (hoja TUBO CARTAS)', 'TUBO de cartas', 'Funcionario bcastillo, delegada arojas y consultor lectura',
+     '1. Registrar una carta con N.º, destinatario, remitente, contacto, tema y fecha de la actividad. 2. Probar fecha '
+     'futura, contacto inválido y encargado de otra delegación. 3. Revisar el resumen. 4. Arrastrar la carta a Finalizada '
+     'y volverla a En proceso. 5. Actualizar seguimiento desde la ficha. 6. Filtrar, buscar por N.º y exportar. '
+     '7. Intentar modificar como consultor o en otra delegación y eliminar como funcionario.',
+     'La carta queda con folio en la delegación activa y en el historial; los datos inválidos se rechazan; el resumen '
+     'calcula los porcentajes sobre las que aplican como la hoja; la vencida se ve roja y sale de vencidas al cerrarse; '
+     'el Excel trae las columnas de la hoja; consulta solo mira, el funcionario no elimina y lo ajeno responde 403.',
+     ['PY-01', 'PY-02', 'PY-03', 'PY-04', 'PY-05', 'PY-06', 'PY-07', 'PY-08', 'PY-09', 'PY-10', 'PY-11', 'UI-23'],
+     'UI-23-tubo-de-cartas.png', ALEXIS),
+    ('CF-78', 'Paginador de 10, 20, 50 o 100 y búsqueda automática', 'Listados', 'Delegada arojas y admin',
+     '1. En un listado, elegir 20, 50 y 100 por página. 2. Pedir un valor fuera de la lista por la URL. 3. Buscar y '
+     'cambiar de página. 4. Escribir en la búsqueda de Compromisos sin pulsar «Filtrar».',
+     'El listado muestra la cantidad elegida y conserva búsqueda y filtros; un valor ajeno vuelve a 10; la búsqueda filtra '
+     'sola al dejar de escribir.', ['PH-01', 'PH-02', 'PH-03', 'UI-24'], '', MATIAS),
 ]
 
 GRUPOS = {
@@ -365,6 +408,8 @@ GRUPOS = {
     'RG': 'Reglas del requerimiento', 'PM': 'Cálculo de la matriz', 'PV': 'Validación y acceso por objeto',
     'PE': 'Evidencias', 'PO': 'Organizaciones e importación', 'PF': 'Rendimiento', 'SG': 'Seguridad', 'PB': 'Correo de bienvenida',
     'PN': 'Períodos', 'PK': 'Compromisos del TUBO', 'PG': 'Encargados y sectores',
+    'PJ': 'Correcciones tras la presentación', 'PW': 'TUBO en tarjetas', 'PY': 'TUBO de cartas',
+    'PH': 'Paginador',
 }
 
 

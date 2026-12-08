@@ -580,7 +580,9 @@ body.menu-abierto::after { content: ""; position: fixed; inset: 0; background: r
 .filtros-compromisos label { display: block; font-size: .82rem; font-weight: 700; margin-bottom: 5px; }
 .filtros-compromisos input, .filtros-compromisos select { width: 100%; padding: 8px 10px; border: 1px solid var(--linea);
     border-radius: var(--radio); font: inherit; font-size: .9rem; background: #fff; min-height: 38px; }
-.resumen-tubo { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 14px; }
+.resumen-tubo { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin-bottom: 14px; }
+.resumen-tubo.resumen-cartas { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+@media (max-width: 1180px) { .resumen-tubo, .resumen-tubo.resumen-cartas { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 .resumen-tubo .dato { border-left: 4px solid var(--linea); margin: 0; }
 .resumen-tubo .tubo-total { border-left-color: var(--inst); }
 .resumen-tubo .tubo-total .valor { color: var(--inst); }
@@ -616,8 +618,8 @@ body.menu-abierto::after { content: ""; position: fixed; inset: 0; background: r
 .columna-tubo li a .codigo { display: block; font-size: .75rem; margin-bottom: 3px; }
 .columna-tubo li.realizada b { text-decoration: line-through; color: var(--tinta-media); }
 .mas-en-tabla { padding: 0 12px 12px; margin: 0; }
-@media (max-width: 900px) { .resumen-tubo { grid-template-columns: 1fr 1fr; } .filtros-amplios .buscador-campo { grid-column: 1 / -1; } }
-@media (max-width: 560px) { .resumen-tubo { grid-template-columns: 1fr; } }
+@media (max-width: 900px) { .resumen-tubo, .resumen-tubo.resumen-cartas { grid-template-columns: 1fr 1fr; } .filtros-amplios .buscador-campo { grid-column: 1 / -1; } }
+@media (max-width: 560px) { .resumen-tubo, .resumen-tubo.resumen-cartas { grid-template-columns: 1fr; } }
 
 /* ---------- Períodos: período en curso, línea de tiempo, tarjetas y detalle (corrección EV2) ---------- */
 .periodo-actual { border-top: 4px solid var(--inst); }
@@ -709,3 +711,49 @@ body.menu-abierto::after { content: ""; position: fixed; inset: 0; background: r
 .mover-a select { width: 100%; font-size: .78rem; padding: 3px 6px; min-height: 0; color: var(--tinta-media);
                   border: 1px solid var(--linea-suave); border-radius: var(--radio); background: var(--superficie); }
 .mover-a select:focus { color: inherit; }
+
+/* ---------- Tarjeta vencida del TUBO (corrección del profesor) ----------
+   Una solicitud vencida se distingue en cualquier columna: borde y fondo rojos y marca con los días de
+   atraso, igual que el relleno rojo que la hoja TUBO pone a la FECHA DE COMPROMISO ya pasada. */
+.tarjeta-cabecera { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 6px;
+    margin-bottom: 4px; }
+.columna-tubo li a .tarjeta-cabecera .codigo { margin-bottom: 0; white-space: nowrap; }
+.marca-plazo { flex: none; font-size: .68rem; font-weight: 700; line-height: 1.3; padding: 2px 7px; border-radius: 999px;
+    text-transform: uppercase; letter-spacing: .02em; white-space: nowrap; }
+.marca-plazo.vencido { background: var(--rojo); color: #fff; }
+.marca-plazo.hoy { background: var(--ambar); color: #fff; }
+.marca-plazo.proximo { background: var(--ambar-fondo); color: var(--ambar); border: 1px solid #E8C98F; }
+.columna-tubo li.tarjeta-tubo.vencida a { border: 1px solid #E3A9A5; border-left: 5px solid var(--rojo); background: var(--rojo-fondo); }
+.columna-tubo li.tarjeta-tubo.vencida a:hover { background: #F4D9D7; }
+.tabla-compromisos tr.compromiso-vencido td.celda-compromiso { background: #F4C7C3; }
+.resumen-tubo a.dato { color: inherit; text-decoration: none; display: block; }
+.resumen-tubo .tubo-vencidas { border-left-color: var(--rojo); }
+.resumen-tubo .tubo-vencidas.rojo { background: var(--rojo-fondo); }
+.resumen-tubo .tubo-vencidas.sin-vencidas { border-left-color: var(--verde); }
+.resumen-tubo .tubo-vencidas.sin-vencidas .valor { color: var(--verde); }
+.resumen-tubo a.tubo-vencidas:hover, .resumen-tubo a.tubo-vencidas:focus-visible { box-shadow: 0 0 0 2px var(--inst-borde); }
+.resumen-tubo .tubo-vencidas.activo { box-shadow: 0 0 0 2px var(--rojo); }
+.resumen-tubo .tubo-vencidas .apoyo { text-decoration: underline; text-underline-offset: 2px; }
+
+/* ---------- TUBO de cartas (hoja «TUBO CARTAS»): columnas por estado ---------- */
+.columna-tubo.estado-aprobada h3 { color: var(--azul); }
+.columna-tubo.estado-finalizada h3 { color: var(--verde); }
+.columna-tubo.estado-no_aplica h3 { color: var(--tinta-media); }
+.columna-tubo.estado-aprobada li a { border-left: 3px solid var(--azul); }
+.columna-tubo.estado-finalizada li a { border-left: 3px solid var(--verde); }
+.columna-tubo.estado-no_aplica li a { border-left: 3px solid #9E9E9E; }
+.columna-tubo.estado-no_aplica li a b { color: var(--tinta-media); }
+.resumen-tubo .cartas-aprobadas { border-left-color: var(--azul); }
+.resumen-tubo .cartas-aprobadas .valor { color: var(--azul); }
+.resumen-tubo .cartas-finalizadas { border-left-color: var(--verde); }
+.resumen-tubo .cartas-finalizadas .valor { color: var(--verde); }
+.resumen-tubo .cartas-no-aplica { border-left-color: #9E9E9E; }
+.pista .relleno.estado-aprobada { background: var(--azul); }
+.pista .relleno.estado-finalizada { background: var(--verde); }
+.pista .relleno.estado-no_aplica { background: #9E9E9E; }
+
+/* ---------- Paginador: registros por página (10, 20, 50 o 100) ---------- */
+.por-pagina { display: flex; align-items: center; gap: 6px; font-size: .85rem; color: var(--tinta-media); }
+.por-pagina label { font-weight: 400; margin: 0; }
+.por-pagina select { padding: 4px 8px; min-height: 32px; border: 1px solid var(--linea); border-radius: var(--radio);
+    background: #fff; font: inherit; font-size: .85rem; }

@@ -11,6 +11,7 @@ from cuentas.modulos import MANTENEDORES, MODULOS, ORDEN_GRUPOS
 # Rutas adicionales que mantienen iluminado un enlace del menú
 RUTAS_EXTRA = {
     'actividades': {'actividad_nueva', 'actividad_ver', 'actividades_exportar'},
+    'cartas': {'carta_nueva', 'carta_ver', 'carta_editar'},
     'evidencias': {'evidencia_descargar'},
     'validacion': {'validar'},
     'informes': {'informes_exportar'},

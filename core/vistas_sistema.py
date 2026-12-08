@@ -4,13 +4,13 @@ from functools import reduce
 from operator import or_
 
 from django.conf import settings
-from django.core.paginator import Paginator
 from django.db import connection
 from django.db.models import Q
 from django.http import HttpResponseForbidden, HttpResponseServerError, JsonResponse
 from django.shortcuts import render
 from django.template import loader
 from django.views.decorators.http import require_safe
+from .paginacion import paginar
 
 from cuentas.permisos import permiso_requerido
 
@@ -41,7 +41,7 @@ def _filtrar(request):
 @permiso_requerido('auditoria', 'ver')
 def auditoria(request):
     consulta, texto, evento, _ = _filtrar(request)
-    pagina = Paginator(consulta, 20).get_page(request.GET.get('pagina'))
+    pagina = paginar(request, consulta, defecto=20)
     return render(request, 'core/auditoria.html', {
         'pagina': pagina, 'texto': texto, 'evento': evento, 'eventos': Auditoria.EVENTOS,
     })

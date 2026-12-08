@@ -17,7 +17,7 @@
             <div class="campo buscador-campo">
                 <label for="busqueda">Búsqueda</label>
                 <div class="buscador"><i class="bi bi-search" aria-hidden="true"></i>
-                    <input type="search" id="busqueda" name="q" value="{{ texto }}" maxlength="80" placeholder="Folio, actividad, solicitante, apoyo…"></div>
+                    <input type="search" id="busqueda" name="q" value="{{ texto }}" maxlength="80" placeholder="Folio, actividad, solicitante, apoyo…" data-busqueda-viva{% if texto %} autofocus{% endif %}></div>
             </div>
             <div class="campo"><label for="periodo">Período</label>
                 <select id="periodo" name="periodo" data-enviar-al-cambiar>{% for p in periodos %}<option value="{{ p.pk }}"{% if p.pk == periodo.pk %} selected{% endif %}>{{ p.nombre }}</option>{% endfor %}</select></div>
@@ -52,9 +52,12 @@
 
 <div class="resumen-tubo">
     <div class="panel dato tubo-total"><span class="etiqueta">En el TUBO</span><span class="valor">{{ total }}</span><span class="apoyo">Solicitudes con compromiso{% if hay_filtros %} (filtradas){% endif %}</span></div>
-    <div data-resumen="realizadas" class="panel dato tubo-realizadas{% if porcentaje >= 80 %} verde{% elif porcentaje >= 48 %} ambar{% else %} rojo{% endif %}"><span class="etiqueta">Realizadas</span><span class="valor">{{ resueltas }}</span><span class="apoyo">Tasa de resolución {{ porcentaje|cifra }} % · meta habitual 80 %</span></div>
-    <div data-resumen="proceso" class="panel dato tubo-proceso"><span class="etiqueta">En proceso</span><span class="valor">{{ en_proceso }}</span><span class="apoyo">Con área de apoyo o en terreno</span></div>
-    <div data-resumen="pendientes" data-vencidas="{{ vencidas }}" class="panel dato tubo-pendientes{% if vencidas %} rojo{% endif %}"><span class="etiqueta">Ingresadas y pendientes</span><span class="valor">{{ por_iniciar }}</span><span class="apoyo">{% if vencidas %}{{ vencidas }} vencida{{ vencidas|pluralize }} sin realizar{% else %}Sin compromisos vencidos{% endif %}</span></div>
+    <div class="panel dato tubo-realizadas{% if porcentaje >= 80 %} verde{% elif porcentaje >= 48 %} ambar{% else %} rojo{% endif %}"><span class="etiqueta">Realizadas</span><span class="valor" data-suma="REALIZADO">{{ resueltas }}</span><span class="apoyo">Tasa de resolución <span data-tasa="REALIZADO|INGRESADO PENDIENTE EN_PROCESO REALIZADO" data-verde="80" data-ambar="48">{{ porcentaje|cifra }}</span> % · meta habitual 80 %</span></div>
+    <div class="panel dato tubo-proceso"><span class="etiqueta">En proceso</span><span class="valor" data-suma="EN_PROCESO">{{ en_proceso }}</span><span class="apoyo">Con área de apoyo o en terreno</span></div>
+    <div class="panel dato tubo-pendientes"><span class="etiqueta">Ingresadas y pendientes</span><span class="valor" data-suma="INGRESADO PENDIENTE">{{ por_iniciar }}</span><span class="apoyo">Por iniciar o a la espera</span></div>
+    <a href="{% if plazo == 'vencidas' %}{% querystring plazo=None pagina=None %}{% else %}{% querystring plazo='vencidas' pagina=None %}{% endif %}" data-vencidas="{{ vencidas }}" class="panel dato tubo-vencidas{% if vencidas %} rojo{% else %} sin-vencidas{% endif %}{% if plazo == 'vencidas' %} activo{% endif %}"{% if plazo == 'vencidas' %} aria-current="true"{% endif %}>
+        <span class="etiqueta"><i class="bi bi-exclamation-octagon" aria-hidden="true"></i> Vencidas</span><span class="valor">{{ vencidas }}</span>
+        <span class="apoyo">{% if plazo == 'vencidas' %}Mostrando solo las vencidas · ver todas{% else %}Fecha de compromiso cumplida sin realizar · ver solo estas{% endif %}</span></a>
 </div>
 
 <nav class="vistas-compromisos" aria-label="Forma de ver los compromisos">
@@ -73,7 +76,7 @@
             {% for a in pagina.object_list %}
                 <tr{% if a.estado == 'REALIZADO' %} class="compromiso-realizado"{% elif a.vencida %} class="compromiso-vencido"{% endif %}>
                     <td><span class="codigo">{{ a.folio }}</span><div class="ruta">solicitud {{ a.fecha|date:"d-m" }}</div></td>
-                    <td class="sin-quiebre">{{ a.fecha_compromiso|date:"d-m-Y" }}
+                    <td class="sin-quiebre celda-compromiso">{{ a.fecha_compromiso|date:"d-m-Y" }}
                         {% with d=a.dias_compromiso %}{% if d is None %}<div class="ruta">cerrada {{ a.fecha_cierre|date:"d-m"|default:'' }}</div>{% elif d < 0 %}<div class="plazo vencido">{{ a.dias_atraso }} día{{ a.dias_atraso|pluralize }} de atraso</div>{% elif d == 0 %}<div class="plazo hoy">vence hoy</div>{% elif d <= 7 %}<div class="plazo proximo">faltan {{ d }} día{{ d|pluralize }}</div>{% else %}<div class="ruta">faltan {{ d }} días</div>{% endif %}{% endwith %}</td>
                     <td><span class="titulo-compromiso">{{ a.titulo }}</span><div class="ruta">{{ a.solicitante_nombre|default:'Sin solicitante' }}{% if a.organizacion %} · {{ a.organizacion }}{% endif %}</div></td>
                     <td>{% if a.sector %}{{ a.sector.nombre }}{% else %}<span class="ruta">Sin sector</span>{% endif %}{% if a.territorio %}<div class="ruta">{{ a.territorio }}</div>{% endif %}</td>
@@ -95,18 +98,18 @@
 {% else %}
 {% if hay_movibles %}<p class="ayuda-tubo ruta"><i class="bi bi-arrows-move" aria-hidden="true"></i> Arrastre una tarjeta a otra columna para cambiar su estado, o use «Mover a…» en la tarjeta. Queda registrado en el historial de la solicitud.</p>
 {% elif not tubo_abierto %}<p class="ayuda-tubo ruta"><i class="bi bi-lock" aria-hidden="true"></i> El período está cerrado: el TUBO se puede consultar, pero sus tarjetas ya no se mueven.</p>{% endif %}
-<div class="columnas-tubo"{% if hay_movibles %} data-tubo-arrastrable data-csrf="{{ csrf_token }}"{% endif %}>
+<div class="columnas-tubo"{% if hay_movibles %} data-tubo-arrastrable data-csrf="{{ csrf_token }}" data-cierres="REALIZADO" data-elemento="solicitud" data-vacio="Sin solicitudes"{% endif %}>
     {% for c in columnas %}
     <section class="columna-tubo estado-{{ c.codigo|lower }}" aria-labelledby="col-{{ c.codigo }}">
         <h3 id="col-{{ c.codigo }}">{{ forloop.counter }}. {{ c.nombre }} <span class="contador-columna" data-contador="{{ c.codigo }}">{{ c.total }}</span></h3>
-        <ul data-columna="{{ c.codigo }}" data-nombre="{{ c.nombre }}">{% for a in c.filas %}
+        <ul data-columna="{{ c.codigo }}" data-nombre="{{ c.nombre }}"{% if c.codigo == 'REALIZADO' %} data-confirmar="¿Marcar {folio} como realizada?" data-confirmar-texto="La solicitud se cierra con la fecha de hoy y suma a la tasa de resolución." data-confirmar-etiqueta="Respuesta entregada al vecino (opcional)" data-confirmar-boton="Sí, realizada"{% endif %}>{% for a in c.filas %}
             <li class="tarjeta-tubo{% if a.vencida %} vencida{% endif %}{% if a.estado == 'REALIZADO' %} realizada{% endif %}{% if a.movible %} movible{% endif %}" data-estado="{{ a.estado }}" data-folio="{{ a.folio }}"{% if a.vencida %} data-vencida{% endif %}{% if a.movible %} draggable="true" data-mover="{% url 'actividad_mover' a.pk %}"{% endif %}>
                 <a href="{% url 'actividad_ver' a.pk %}" draggable="false">
-                <span class="codigo">{{ a.folio }}</span>
+                <span class="tarjeta-cabecera"><span class="codigo">{{ a.folio }}</span>{% with p=a.plazo %}<span class="marca-plazo{% if p %} {{ p.clase }}{% endif %}"{% if not p %} hidden{% endif %}>{{ p.texto }}</span>{% endwith %}</span>
                 <b>{{ a.titulo }}</b>
                 <div class="ruta">Solicitante: {{ a.solicitante_nombre|default:'—' }}</div>
                 {% if a.area_apoyo %}<div class="ruta">Apoyo: {{ a.area_apoyo }}</div>{% endif %}
-                <div class="ruta">{{ a.funcionario.nombre }} · {% if a.sector %}{{ a.sector.nombre }} · {% endif %}compromiso {{ a.fecha_compromiso|date:"d-m" }}<span class="marca-vencida">{% if a.vencida %} · vencida{% endif %}</span></div></a>
+                <div class="ruta">{{ a.funcionario.nombre }} · {% if a.sector %}{{ a.sector.nombre }} · {% endif %}compromiso {{ a.fecha_compromiso|date:"d-m-Y" }}</div></a>
                 {% if a.movible %}<label class="mover-a"><span class="solo-lectores">Mover {{ a.folio }} a</span>
                     <select data-mover-a aria-label="Mover {{ a.folio }} a otra columna">
                         <option value="">Mover a…</option>

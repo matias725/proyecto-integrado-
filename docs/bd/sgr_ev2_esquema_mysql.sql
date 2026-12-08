@@ -1,10 +1,12 @@
 -- =====================================================================
--- SGR La Serena · EV2 (ev2-2.2.0) · esquema MySQL 8 generado desde las migraciones de Django
--- Generado con: python manage.py migrate (MySQL 8.0) + mysqldump --no-data
+-- SGR La Serena · EV3 (ev3-3.0.0) · esquema MySQL 8 generado desde las migraciones de Django
+-- Generado con: python manage.py migrate (MySQL 8.0.46) + mysqldump --no-data (36 tablas)
 -- Incluye la matriz SGR (app gestion: períodos, metas por cargo, actividades,
 -- evidencias, ausencias, felicitaciones/reclamos y organizaciones) y el
 -- seguimiento de atenciones (estado abierta/cerrada y atenciones_seguimientoatencion),
--- sectores del territorio (catalogos_sector) y encargados municipales de organizaciones (gestion_encargadoorganizacion).
+-- sectores del territorio (catalogos_sector), encargados municipales y directiva vecinal de
+-- organizaciones (gestion_encargadoorganizacion, gestion_dirigenteorganizacion) y el
+-- TUBO de cartas de la Oficina de Partes (cartas_carta, cartas_historialcarta).
 -- Para crear la base desde cero se recomienda: python manage.py migrate
 -- Los datos iniciales se cargan con: python manage.py sgr_inicializar [--demo]
 -- Modelo, normalización e índices: docs/bd/modelo_de_datos.md
@@ -90,6 +92,53 @@ CREATE TABLE `auth_permission` (
   PRIMARY KEY (`id`),
   UNIQUE KEY `auth_permission_content_type_id_codename_01ab375a_uniq` (`content_type_id`,`codename`),
   CONSTRAINT `auth_permission_content_type_id_2f476e4b_fk_django_co` FOREIGN KEY (`content_type_id`) REFERENCES `django_content_type` (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+CREATE TABLE `cartas_carta` (
+  `id` bigint NOT NULL AUTO_INCREMENT,
+  `fecha` date NOT NULL,
+  `numero` int unsigned DEFAULT NULL,
+  `para` varchar(9) NOT NULL,
+  `remitente` varchar(150) NOT NULL,
+  `contacto` varchar(120) NOT NULL,
+  `tema` varchar(250) NOT NULL,
+  `fecha_actividad` date DEFAULT NULL,
+  `fecha_actividad_hasta` date DEFAULT NULL,
+  `estado` varchar(10) NOT NULL,
+  `pronunciamiento` varchar(9) NOT NULL,
+  `derivada_a` varchar(120) NOT NULL,
+  `observacion` longtext NOT NULL,
+  `fecha_cierre` date DEFAULT NULL,
+  `creada` datetime(6) NOT NULL,
+  `actualizada` datetime(6) NOT NULL,
+  `delegacion_id` bigint NOT NULL,
+  `encargado_id` bigint DEFAULT NULL,
+  `organizacion_id` bigint DEFAULT NULL,
+  `registrada_por_id` bigint DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  KEY `carta_delegacion_fecha` (`delegacion_id`,`fecha` DESC,`id` DESC),
+  KEY `carta_estado_plazo` (`delegacion_id`,`estado`,`fecha_actividad`),
+  KEY `cartas_carta_encargado_id_19837a5b_fk_cuentas_usuario_id` (`encargado_id`),
+  KEY `cartas_carta_organizacion_id_28335ca8_fk_gestion_organizacion_id` (`organizacion_id`),
+  KEY `cartas_carta_registrada_por_id_3ecdda81_fk_cuentas_usuario_id` (`registrada_por_id`),
+  CONSTRAINT `cartas_carta_delegacion_id_df559f0e_fk_catalogos_delegacion_id` FOREIGN KEY (`delegacion_id`) REFERENCES `catalogos_delegacion` (`id`),
+  CONSTRAINT `cartas_carta_encargado_id_19837a5b_fk_cuentas_usuario_id` FOREIGN KEY (`encargado_id`) REFERENCES `cuentas_usuario` (`id`),
+  CONSTRAINT `cartas_carta_organizacion_id_28335ca8_fk_gestion_organizacion_id` FOREIGN KEY (`organizacion_id`) REFERENCES `gestion_organizacion` (`id`),
+  CONSTRAINT `cartas_carta_registrada_por_id_3ecdda81_fk_cuentas_usuario_id` FOREIGN KEY (`registrada_por_id`) REFERENCES `cuentas_usuario` (`id`),
+  CONSTRAINT `cartas_carta_chk_1` CHECK ((`numero` >= 0))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+CREATE TABLE `cartas_historialcarta` (
+  `id` bigint NOT NULL AUTO_INCREMENT,
+  `fecha` datetime(6) NOT NULL,
+  `estado_anterior` varchar(10) NOT NULL,
+  `estado_nuevo` varchar(10) NOT NULL,
+  `observacion` varchar(500) NOT NULL,
+  `carta_id` bigint NOT NULL,
+  `usuario_id` bigint DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  KEY `cartas_historialcarta_carta_id_dc01fbc0_fk_cartas_carta_id` (`carta_id`),
+  KEY `cartas_historialcarta_usuario_id_33905935_fk_cuentas_usuario_id` (`usuario_id`),
+  CONSTRAINT `cartas_historialcarta_carta_id_dc01fbc0_fk_cartas_carta_id` FOREIGN KEY (`carta_id`) REFERENCES `cartas_carta` (`id`),
+  CONSTRAINT `cartas_historialcarta_usuario_id_33905935_fk_cuentas_usuario_id` FOREIGN KEY (`usuario_id`) REFERENCES `cuentas_usuario` (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 CREATE TABLE `catalogos_cargo` (
   `id` bigint NOT NULL AUTO_INCREMENT,
@@ -331,8 +380,10 @@ CREATE TABLE `gestion_actividad` (
   `organizacion_id` bigint DEFAULT NULL,
   `periodo_id` bigint NOT NULL,
   `sector_id` bigint DEFAULT NULL,
+  `atencion_id` bigint DEFAULT NULL,
   PRIMARY KEY (`id`),
   UNIQUE KEY `token_envio` (`token_envio`),
+  UNIQUE KEY `atencion_id` (`atencion_id`),
   KEY `gestion_actividad_organizacion_id_2e06eb96_fk_gestion_o` (`organizacion_id`),
   KEY `gestion_actividad_periodo_id_9ff80ccb_fk_gestion_periodo_id` (`periodo_id`),
   KEY `act_ingresos_diarios` (`funcionario_id`,`ingresada_el`),
@@ -342,6 +393,7 @@ CREATE TABLE `gestion_actividad` (
   KEY `gestion_actividad_item_id_5fb24d1c_fk_catalogos_itemmedicion_id` (`item_id`),
   KEY `gestion_actividad_validada_por_id_a1024ef8_fk_cuentas_usuario_id` (`validada_por_id`),
   KEY `gestion_actividad_sector_id_30a01104_fk_catalogos_sector_id` (`sector_id`),
+  CONSTRAINT `gestion_actividad_atencion_id_ed32eac2_fk_atenciones_atencion_id` FOREIGN KEY (`atencion_id`) REFERENCES `atenciones_atencion` (`id`),
   CONSTRAINT `gestion_actividad_delegacion_id_cc54793c_fk_catalogos` FOREIGN KEY (`delegacion_id`) REFERENCES `catalogos_delegacion` (`id`),
   CONSTRAINT `gestion_actividad_funcionario_id_f28aa9a1_fk_cuentas_usuario_id` FOREIGN KEY (`funcionario_id`) REFERENCES `cuentas_usuario` (`id`),
   CONSTRAINT `gestion_actividad_item_id_5fb24d1c_fk_catalogos_itemmedicion_id` FOREIGN KEY (`item_id`) REFERENCES `catalogos_itemmedicion` (`id`),
@@ -368,6 +420,19 @@ CREATE TABLE `gestion_ausencia` (
   CONSTRAINT `gestion_ausencia_periodo_id_84b14f08_fk_gestion_periodo_id` FOREIGN KEY (`periodo_id`) REFERENCES `gestion_periodo` (`id`),
   CONSTRAINT `gestion_ausencia_registrada_por_id_208e361c_fk_cuentas_u` FOREIGN KEY (`registrada_por_id`) REFERENCES `cuentas_usuario` (`id`),
   CONSTRAINT `ausencia_fechas_validas` CHECK ((`hasta` >= `desde`))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+CREATE TABLE `gestion_dirigenteorganizacion` (
+  `id` bigint NOT NULL AUTO_INCREMENT,
+  `cargo` varchar(10) NOT NULL,
+  `asignado_el` datetime(6) NOT NULL,
+  `organizacion_id` bigint NOT NULL,
+  `vecino_id` bigint NOT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `directiva_cargo_unico` (`organizacion_id`,`cargo`),
+  UNIQUE KEY `directiva_vecino_sin_repetir` (`organizacion_id`,`vecino_id`),
+  KEY `gestion_dirigenteorg_vecino_id_b881efd5_fk_atencione` (`vecino_id`),
+  CONSTRAINT `gestion_dirigenteorg_organizacion_id_72a32158_fk_gestion_o` FOREIGN KEY (`organizacion_id`) REFERENCES `gestion_organizacion` (`id`),
+  CONSTRAINT `gestion_dirigenteorg_vecino_id_b881efd5_fk_atencione` FOREIGN KEY (`vecino_id`) REFERENCES `atenciones_solicitante` (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 CREATE TABLE `gestion_encargadoorganizacion` (
   `id` bigint NOT NULL AUTO_INCREMENT,

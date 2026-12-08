@@ -111,3 +111,34 @@ class TuboArrastrableTests(BaseMatriz):
         self.entrar('arojas')
         r = self.client.get(reverse('agenda'))
         self.assertContains(r, reverse('actividad_mover', args=[ajena.pk]))
+
+    def test_tarjeta_vencida(self):
+        """PW-07 · Tarjeta vencida (corrección del profesor): resumen «Vencidas», tarjeta roja con días de atraso
+        y marca «Vence en N días» para lo próximo"""
+        vencida = self.compromiso(titulo='Poda atrasada', fecha_compromiso=HOY - timedelta(days=4))
+        proxima = self.compromiso(titulo='Poda de esta semana', fecha_compromiso=HOY + timedelta(days=3))
+        self.compromiso(titulo='Poda lejana', fecha_compromiso=HOY + timedelta(days=20))
+        self.compromiso(titulo='Poda hecha', estado=Actividad.REALIZADO, fecha_compromiso=HOY - timedelta(days=4))
+        self.assertEqual(vencida.plazo, {'texto': 'Vencida · 4 días de atraso', 'clase': 'vencido'})
+        self.assertEqual(proxima.plazo, {'texto': 'Vence en 3 días', 'clase': 'proximo'})
+        self.entrar('ftest')
+        r = self.client.get(reverse('agenda'))
+        self.assertEqual(r.context['vencidas'], 1)
+        html = r.content.decode()
+        self.assertIn('tubo-vencidas rojo', html)
+        self.assertIn(f'data-folio="{vencida.folio}" data-vencida', html)
+        self.assertIn('Vencida · 4 días de atraso', html)
+        self.assertIn('Vence en 3 días', html)
+        # La tarjeta «Vencidas» filtra solo esas
+        r = self.client.get(reverse('agenda'), {'plazo': 'vencidas', 'vista': 'tabla'})
+        self.assertEqual([a.pk for a in r.context['pagina'].object_list], [vencida.pk])
+        self.assertContains(r, 'compromiso-vencido')
+
+    def test_mover_informa_el_plazo(self):
+        """PW-08 · Al mover una tarjeta, el servidor devuelve su marca de plazo para repintarla"""
+        a = self.compromiso(fecha_compromiso=HOY - timedelta(days=2))
+        self.entrar('ftest')
+        r = self.mover(a, Actividad.EN_PROCESO).json()
+        self.assertEqual((r['vencida'], r['plazo']['clase']), (True, 'vencido'))
+        r = self.mover(a, Actividad.REALIZADO).json()
+        self.assertEqual((r['vencida'], r['plazo']), (False, None))

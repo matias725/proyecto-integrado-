@@ -447,6 +447,19 @@ class Actividad(models.Model):
         return -dias if dias is not None and dias < 0 else 0
 
     @property
+    def plazo(self):
+        """Marca de la tarjeta del TUBO: {'texto', 'clase'} si está vencida o vence en 7 días; si no, None.
+        Equivale al relleno rojo que la hoja TUBO pone a la FECHA DE COMPROMISO ya pasada."""
+        dias = self.dias_compromiso
+        if dias is None or dias > 7:
+            return None
+        if dias < 0:
+            return {'texto': f'Vencida · {-dias} día{"s" if dias != -1 else ""} de atraso', 'clase': 'vencido'}
+        if dias == 0:
+            return {'texto': 'Vence hoy', 'clase': 'hoy'}
+        return {'texto': f'Vence en {dias} día{"s" if dias != 1 else ""}', 'clase': 'proximo'}
+
+    @property
     def lugar(self):
         return texto_territorio(self.delegacion, self.sector, self.territorio)
 

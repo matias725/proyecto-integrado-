@@ -8,10 +8,8 @@ from datetime import date, timedelta
 from functools import reduce
 from operator import or_
 
-from django.conf import settings
 from django.contrib import messages
 from django.core.exceptions import ValidationError
-from django.core.paginator import Paginator
 from django.db import IntegrityError, transaction
 from django.db.models import Case, Count, IntegerField, Q, Sum, Value, When
 from django.db.models.functions import TruncMonth
@@ -25,6 +23,7 @@ from atenciones.models import Atencion, SeguimientoAtencion, Solicitante
 from catalogos.models import Cargo, Delegacion, ItemMedicion, Sector
 from core.excel import respuesta_excel
 from core.models import registrar
+from core.paginacion import paginar
 from cuentas.models import Usuario
 from cuentas.permisos import denegar, permiso_requerido
 
@@ -161,7 +160,7 @@ def _filtrar_actividades(request):
 @permiso_requerido('actividades', 'ver')
 def actividades(request):
     consulta, texto, _filtros = _filtrar_actividades(request)
-    pagina = Paginator(consulta, settings.SGR_POR_PAGINA).get_page(request.GET.get('pagina'))
+    pagina = paginar(request, consulta)
     return render(request, 'gestion/actividades.html', {
         'pagina': pagina, 'texto': texto, 'estados': Actividad.ESTADOS, 'estado': request.GET.get('estado', ''),
         'puntaje': request.GET.get('puntaje', ''), 'funcionario': request.GET.get('funcionario', ''),
@@ -342,7 +341,7 @@ def actividad_mover(request, pk):
         f'Movida en el TUBO de «{estados[actividad.estado]}» a «{estados[estado]}».')
     cambiar_estado(request, actividad, estado, observacion)
     return JsonResponse({'ok': True, 'folio': actividad.folio, 'estado': estado, 'nombre': estados[estado],
-                         'vencida': actividad.vencida,
+                         'vencida': actividad.vencida, 'plazo': actividad.plazo,
                          'mensaje': f'{actividad.folio} quedó «{estados[estado]}».'})
 
 
@@ -372,7 +371,7 @@ def evidencia_subir(request, pk):
 def evidencias(request):
     consulta = Evidencia.objects.filter(actividad__in=actividades_visibles(request)).select_related(
         'actividad', 'actividad__funcionario', 'subida_por')
-    pagina = Paginator(consulta, settings.SGR_POR_PAGINA).get_page(request.GET.get('pagina'))
+    pagina = paginar(request, consulta)
     return render(request, 'gestion/evidencias.html', {'pagina': pagina})
 
 
@@ -394,7 +393,7 @@ def validacion(request):
     consulta = actividades_visibles(request).filter(validacion=Actividad.VALIDACION_PENDIENTE,
                                                     periodo__estado=Periodo.ABIERTO).annotate(
         total_evidencias=Count('evidencias')).order_by('fecha', 'id')
-    pagina = Paginator(consulta, settings.SGR_POR_PAGINA).get_page(request.GET.get('pagina'))
+    pagina = paginar(request, consulta)
     return render(request, 'gestion/validacion.html', {
         'pagina': pagina, 'puede_validar': request.user.tiene_permiso('validacion', 'editar')})
 
@@ -536,7 +535,7 @@ def agenda(request):
         contexto['tubo_abierto'] = abierto
         contexto['hay_movibles'] = any(f.movible for c in contexto['columnas'] for f in c['filas'])
     else:
-        contexto['pagina'] = Paginator(consulta, settings.SGR_POR_PAGINA).get_page(request.GET.get('pagina'))
+        contexto['pagina'] = paginar(request, consulta)
     return render(request, 'gestion/agenda.html', contexto)
 
 
@@ -636,7 +635,7 @@ def atencion_social(request):
         total=Count('atenciones', filter=Q(atenciones__delegacion=delegacion))).order_by('-total', 'nombre')
     if texto:
         consulta = consulta.filter(Q(nombre__icontains=texto) | Q(rut__icontains=texto))
-    pagina = Paginator(consulta.distinct(), settings.SGR_POR_PAGINA).get_page(request.GET.get('pagina'))
+    pagina = paginar(request, consulta.distinct())
     elegido = request.GET.get('rut', '')
     caso = None
     if elegido:
