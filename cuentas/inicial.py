@@ -40,12 +40,14 @@ ROLES = [
     },
     {
         'codigo': 'ROL02', 'nombre': 'Coordinador', 'alcance': Rol.GLOBAL,
-        'descripcion': 'Coordinación de Delegaciones: configura períodos, metas y catálogos, y supervisa la matriz '
-                       'SGR de todas las delegaciones.',
+        'descripcion': 'Coordinación de Delegaciones: configura períodos, metas y catálogos, supervisa la matriz '
+                       'SGR de todas las delegaciones y aprueba las evidencias de los compromisos.',
         'permisos': _crud('items', 'tipos_atencion', 'sub_atenciones', 'cargos', 'organizaciones', 'sectores')
         | _ver('delegaciones', 'roles', 'usuarios', 'atenciones', 'auditoria', 'tablero', 'actividades',
                'agenda', 'cartas', 'evidencias', 'informes', 'ausencias', 'observaciones', 'atencion_social')
-        | {'validacion.ver', 'periodos.ver', 'periodos.crear', 'periodos.editar', 'metas.ver', 'metas.editar'},
+        | {'validacion.ver', 'periodos.ver', 'periodos.crear', 'periodos.editar', 'metas.ver', 'metas.editar'}
+        # EV4: la coordinación también aprueba o rechaza las evidencias de los compromisos (web y app móvil)
+        | {'validacion.editar'},
     },
     {
         'codigo': 'ROL03', 'nombre': 'Delegado municipal', 'alcance': Rol.DELEGACION,

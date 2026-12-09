@@ -40,7 +40,7 @@ Si trabaja en más de una delegación, elija la **delegación activa** en el sel
 |---|---|---|
 | **Funcionario** | Registrar sus actividades, adjuntar evidencias, ver su ficha y sus compromisos, registrar cartas y hacer su seguimiento en el TUBO de cartas, ver organizaciones de su territorio | Ver actividades de otros, validar, registrar ausencias o felicitaciones |
 | **Delegado municipal** | Todo lo del funcionario, más: ver al equipo, validar o rechazar, registrar ausencias, felicitaciones y reclamos, eliminar cartas, exportar informes | Cambiar metas o períodos; validar sus propias actividades |
-| **Coordinador** | Configurar períodos, metas por cargo, cargos, ítems y catálogos; ver todas las delegaciones | Registrar actividades a nombre de otros |
+| **Coordinador** | Configurar períodos, metas por cargo, cargos, ítems y catálogos; ver todas las delegaciones; **aprobar o rechazar las evidencias de los compromisos** (web y app móvil) | Registrar actividades a nombre de otros; mover tarjetas del TUBO |
 | **Consultor** | Ver tablero, informes y catálogos | Registrar o modificar |
 | **Superadministrador** | Todo, incluidos usuarios, roles, permisos y auditoría | Ver o cambiar la contraseña de otra persona |
 
@@ -118,7 +118,9 @@ Para cerrar un compromiso, arrástrelo a **Realizado** en el TUBO, o abra la act
 
 ### 3.4 Adjuntar evidencias
 
-En el detalle de la actividad, sección **Evidencias**, adjunte fotos (JPG, PNG) o documentos PDF de hasta 2 MB. El sistema revisa que el archivo sea realmente del tipo indicado.
+En el detalle de la actividad, sección **Evidencias**, adjunte fotos (JPG, PNG) o documentos PDF de hasta 2 MB. El sistema revisa que el archivo sea realmente del tipo indicado. Las fotos se ven en miniatura y se abren en grande al pulsarlas. También se pueden subir desde el teléfono con la **app móvil del SGR**.
+
+Si quien valida **rechaza** la actividad, el motivo aparece en la ficha. Adjunte una nueva evidencia que corrija lo pedido: la actividad **vuelve a revisión** y se marca «Corregida tras un rechazo». Con el período cerrado ya no se adjuntan evidencias.
 
 ### 3.5 Mis actividades
 
@@ -166,7 +168,7 @@ Las **alertas** (regla 6) no bloquean: avisan cuando alguien llega al tope diari
 
 ### 4.2 Validar
 
-**Validación** muestra las actividades pendientes de su delegación. Puede **validar** o **rechazar** indicando el motivo. Una actividad rechazada deja de sumar. No puede validar sus propias actividades.
+**Validación** muestra las actividades pendientes de su delegación, **primero las que ya traen evidencia**, con la foto en miniatura (púlsela para verla en grande). Puede **validar** (aprobar) o **rechazar** indicando el motivo. Una actividad rechazada deja de sumar hasta que el funcionario la corrija con una nueva evidencia; entonces vuelve a la bandeja marcada «Corregida tras un rechazo». No puede validar sus propias actividades. La **coordinación** también aprueba desde esta bandeja (sección 5.4).
 
 ![Bandeja de validación](capturas/07-bandeja-validacion.png)
 
@@ -249,6 +251,21 @@ python manage.py sgr_importar_organizaciones base_jjvv.xlsx             # import
 ```
 
 ---
+
+### 5.4 Aprobar evidencias de compromisos (EV4)
+
+La coordinación revisa y aprueba las evidencias que suben los funcionarios, desde la web o desde la app móvil.
+
+1. Elija la delegación en el selector de la cabecera (por ejemplo **DEL06 · Delegación Rural**).
+2. Abra **Validación**: arriba aparecen los compromisos que ya tienen **foto**, en miniatura.
+3. Pulse la foto para verla en grande. Si corresponde, **Validar**; si no, abra **Rechazar…**, escriba el motivo
+   (por ejemplo «La foto no muestra el pasaje despejado») y confirme.
+4. Queda registrado quién aprobó o rechazó y cuándo. Si rechazó, cuando el funcionario suba la foto corregida el
+   compromiso vuelve a su bandeja marcado «Corregida tras un rechazo».
+
+En la **app móvil** el mismo trabajo está en la pantalla «Por aprobar».
+
+![Bandeja de la coordinación con las fotos de evidencia](../pruebas/evidencias/UI-27-bandeja-coordinacion.png)
 
 ## 6. Cómo se calcula el puntaje
 

@@ -1,12 +1,13 @@
 -- =====================================================================
--- SGR La Serena · EV3 (ev3-3.0.0) · esquema MySQL 8 generado desde las migraciones de Django
--- Generado con: python manage.py migrate (MySQL 8.0.46) + mysqldump --no-data (36 tablas)
+-- SGR La Serena · EV4 (ev4-4.0.0) · esquema MySQL 8 generado desde las migraciones de Django
+-- Generado con: python manage.py migrate (MySQL 8.0.46) + mysqldump --no-data (37 tablas)
 -- Incluye la matriz SGR (app gestion: períodos, metas por cargo, actividades,
 -- evidencias, ausencias, felicitaciones/reclamos y organizaciones) y el
 -- seguimiento de atenciones (estado abierta/cerrada y atenciones_seguimientoatencion),
 -- sectores del territorio (catalogos_sector), encargados municipales y directiva vecinal de
--- organizaciones (gestion_encargadoorganizacion, gestion_dirigenteorganizacion) y el
--- TUBO de cartas de la Oficina de Partes (cartas_carta, cartas_historialcarta).
+-- organizaciones (gestion_encargadoorganizacion, gestion_dirigenteorganizacion), el
+-- TUBO de cartas de la Oficina de Partes (cartas_carta, cartas_historialcarta) y las
+-- sesiones de la app móvil (api_tokenapp: solo la huella SHA-256 del token).
 -- Para crear la base desde cero se recomienda: python manage.py migrate
 -- Los datos iniciales se cargan con: python manage.py sgr_inicializar [--demo]
 -- Modelo, normalización e índices: docs/bd/modelo_de_datos.md
@@ -16,6 +17,21 @@ CREATE DATABASE IF NOT EXISTS sgr_laserena CHARACTER SET utf8mb4 COLLATE utf8mb4
 USE sgr_laserena;
 SET NAMES utf8mb4;
 SET FOREIGN_KEY_CHECKS = 0;
+
+CREATE TABLE `api_tokenapp` (
+  `id` bigint NOT NULL AUTO_INCREMENT,
+  `huella` varchar(64) NOT NULL,
+  `dispositivo` varchar(80) NOT NULL,
+  `creado` datetime(6) NOT NULL,
+  `usado` datetime(6) DEFAULT NULL,
+  `vence` datetime(6) NOT NULL,
+  `revocado` datetime(6) DEFAULT NULL,
+  `usuario_id` bigint NOT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `huella` (`huella`),
+  KEY `token_usuario_abierto` (`usuario_id`,`revocado`),
+  CONSTRAINT `api_tokenapp_usuario_id_939ee788_fk_cuentas_usuario_id` FOREIGN KEY (`usuario_id`) REFERENCES `cuentas_usuario` (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
 CREATE TABLE `atenciones_atencion` (
   `id` bigint NOT NULL AUTO_INCREMENT,
@@ -46,6 +62,7 @@ CREATE TABLE `atenciones_atencion` (
   CONSTRAINT `atenciones_atencion_subatencion_id_65e29858_fk_catalogos` FOREIGN KEY (`subatencion_id`) REFERENCES `catalogos_subatencion` (`id`),
   CONSTRAINT `atenciones_atencion_tipo_id_02b07ba8_fk_catalogos` FOREIGN KEY (`tipo_id`) REFERENCES `catalogos_tipoatencion` (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
 CREATE TABLE `atenciones_seguimientoatencion` (
   `id` bigint NOT NULL AUTO_INCREMENT,
   `tipo` varchar(10) NOT NULL,
@@ -59,6 +76,7 @@ CREATE TABLE `atenciones_seguimientoatencion` (
   CONSTRAINT `atenciones_seguimien_atencion_id_edd85d39_fk_atencione` FOREIGN KEY (`atencion_id`) REFERENCES `atenciones_atencion` (`id`),
   CONSTRAINT `atenciones_seguimien_usuario_id_9f22ddc8_fk_cuentas_u` FOREIGN KEY (`usuario_id`) REFERENCES `cuentas_usuario` (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
 CREATE TABLE `atenciones_solicitante` (
   `id` bigint NOT NULL AUTO_INCREMENT,
   `rut` varchar(12) NOT NULL,
@@ -68,12 +86,14 @@ CREATE TABLE `atenciones_solicitante` (
   PRIMARY KEY (`id`),
   UNIQUE KEY `rut` (`rut`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
 CREATE TABLE `auth_group` (
   `id` int NOT NULL AUTO_INCREMENT,
   `name` varchar(150) NOT NULL,
   PRIMARY KEY (`id`),
   UNIQUE KEY `name` (`name`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
 CREATE TABLE `auth_group_permissions` (
   `id` bigint NOT NULL AUTO_INCREMENT,
   `group_id` int NOT NULL,
@@ -84,6 +104,7 @@ CREATE TABLE `auth_group_permissions` (
   CONSTRAINT `auth_group_permissio_permission_id_84c5c92e_fk_auth_perm` FOREIGN KEY (`permission_id`) REFERENCES `auth_permission` (`id`),
   CONSTRAINT `auth_group_permissions_group_id_b120cbf9_fk_auth_group_id` FOREIGN KEY (`group_id`) REFERENCES `auth_group` (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
 CREATE TABLE `auth_permission` (
   `id` int NOT NULL AUTO_INCREMENT,
   `name` varchar(255) NOT NULL,
@@ -93,6 +114,7 @@ CREATE TABLE `auth_permission` (
   UNIQUE KEY `auth_permission_content_type_id_codename_01ab375a_uniq` (`content_type_id`,`codename`),
   CONSTRAINT `auth_permission_content_type_id_2f476e4b_fk_django_co` FOREIGN KEY (`content_type_id`) REFERENCES `django_content_type` (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
 CREATE TABLE `cartas_carta` (
   `id` bigint NOT NULL AUTO_INCREMENT,
   `fecha` date NOT NULL,
@@ -126,6 +148,7 @@ CREATE TABLE `cartas_carta` (
   CONSTRAINT `cartas_carta_registrada_por_id_3ecdda81_fk_cuentas_usuario_id` FOREIGN KEY (`registrada_por_id`) REFERENCES `cuentas_usuario` (`id`),
   CONSTRAINT `cartas_carta_chk_1` CHECK ((`numero` >= 0))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
 CREATE TABLE `cartas_historialcarta` (
   `id` bigint NOT NULL AUTO_INCREMENT,
   `fecha` datetime(6) NOT NULL,
@@ -140,6 +163,7 @@ CREATE TABLE `cartas_historialcarta` (
   CONSTRAINT `cartas_historialcarta_carta_id_dc01fbc0_fk_cartas_carta_id` FOREIGN KEY (`carta_id`) REFERENCES `cartas_carta` (`id`),
   CONSTRAINT `cartas_historialcarta_usuario_id_33905935_fk_cuentas_usuario_id` FOREIGN KEY (`usuario_id`) REFERENCES `cuentas_usuario` (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
 CREATE TABLE `catalogos_cargo` (
   `id` bigint NOT NULL AUTO_INCREMENT,
   `activo` tinyint(1) NOT NULL,
@@ -154,6 +178,7 @@ CREATE TABLE `catalogos_cargo` (
   UNIQUE KEY `nombre` (`nombre`),
   UNIQUE KEY `cargo_nombre_unico_ci` ((lower(`nombre`)))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
 CREATE TABLE `catalogos_delegacion` (
   `id` bigint NOT NULL AUTO_INCREMENT,
   `activo` tinyint(1) NOT NULL,
@@ -168,6 +193,7 @@ CREATE TABLE `catalogos_delegacion` (
   UNIQUE KEY `nombre` (`nombre`),
   UNIQUE KEY `delegacion_nombre_unico_ci` ((lower(`nombre`)))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
 CREATE TABLE `catalogos_itemmedicion` (
   `id` bigint NOT NULL AUTO_INCREMENT,
   `activo` tinyint(1) NOT NULL,
@@ -182,6 +208,7 @@ CREATE TABLE `catalogos_itemmedicion` (
   UNIQUE KEY `nombre` (`nombre`),
   UNIQUE KEY `item_nombre_unico_ci` ((lower(`nombre`)))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
 CREATE TABLE `catalogos_sector` (
   `id` bigint NOT NULL AUTO_INCREMENT,
   `activo` tinyint(1) NOT NULL,
@@ -197,6 +224,7 @@ CREATE TABLE `catalogos_sector` (
   KEY `catalogos_sector_delegacion_id_dd9f1fe4_fk_catalogos` (`delegacion_id`),
   CONSTRAINT `catalogos_sector_delegacion_id_dd9f1fe4_fk_catalogos` FOREIGN KEY (`delegacion_id`) REFERENCES `catalogos_delegacion` (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
 CREATE TABLE `catalogos_subatencion` (
   `id` bigint NOT NULL AUTO_INCREMENT,
   `activo` tinyint(1) NOT NULL,
@@ -211,6 +239,7 @@ CREATE TABLE `catalogos_subatencion` (
   KEY `catalogos_subatencio_tipo_id_65f80e79_fk_catalogos` (`tipo_id`),
   CONSTRAINT `catalogos_subatencio_tipo_id_65f80e79_fk_catalogos` FOREIGN KEY (`tipo_id`) REFERENCES `catalogos_tipoatencion` (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
 CREATE TABLE `catalogos_tipoatencion` (
   `id` bigint NOT NULL AUTO_INCREMENT,
   `activo` tinyint(1) NOT NULL,
@@ -224,6 +253,7 @@ CREATE TABLE `catalogos_tipoatencion` (
   UNIQUE KEY `nombre` (`nombre`),
   UNIQUE KEY `tipo_nombre_unico_ci` ((lower(`nombre`)))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
 CREATE TABLE `core_auditoria` (
   `id` bigint NOT NULL AUTO_INCREMENT,
   `fecha` datetime(6) NOT NULL,
@@ -241,6 +271,7 @@ CREATE TABLE `core_auditoria` (
   KEY `core_auditoria_evento_602f26cd` (`evento`),
   CONSTRAINT `core_auditoria_usuario_id_124e9f95_fk_cuentas_usuario_id` FOREIGN KEY (`usuario_id`) REFERENCES `cuentas_usuario` (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
 CREATE TABLE `cuentas_codigorecuperacion` (
   `id` bigint NOT NULL AUTO_INCREMENT,
   `codigo_hash` varchar(128) NOT NULL,
@@ -256,6 +287,7 @@ CREATE TABLE `cuentas_codigorecuperacion` (
   CONSTRAINT `cuentas_codigorecupe_usuario_id_1fd123d9_fk_cuentas_u` FOREIGN KEY (`usuario_id`) REFERENCES `cuentas_usuario` (`id`),
   CONSTRAINT `cuentas_codigorecuperacion_chk_1` CHECK ((`intentos` >= 0))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
 CREATE TABLE `cuentas_correosaliente` (
   `id` bigint NOT NULL AUTO_INCREMENT,
   `destinatario` varchar(254) NOT NULL,
@@ -264,6 +296,7 @@ CREATE TABLE `cuentas_correosaliente` (
   `enviado` datetime(6) NOT NULL,
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
 CREATE TABLE `cuentas_permiso` (
   `id` bigint NOT NULL AUTO_INCREMENT,
   `modulo` varchar(30) NOT NULL,
@@ -271,6 +304,7 @@ CREATE TABLE `cuentas_permiso` (
   PRIMARY KEY (`id`),
   UNIQUE KEY `permiso_unico` (`modulo`,`accion`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
 CREATE TABLE `cuentas_rol` (
   `id` bigint NOT NULL AUTO_INCREMENT,
   `activo` tinyint(1) NOT NULL,
@@ -286,6 +320,7 @@ CREATE TABLE `cuentas_rol` (
   UNIQUE KEY `nombre` (`nombre`),
   UNIQUE KEY `rol_nombre_unico_ci` ((lower(`nombre`)))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
 CREATE TABLE `cuentas_rol_permisos` (
   `id` bigint NOT NULL AUTO_INCREMENT,
   `rol_id` bigint NOT NULL,
@@ -296,6 +331,7 @@ CREATE TABLE `cuentas_rol_permisos` (
   CONSTRAINT `cuentas_rol_permisos_permiso_id_7769c370_fk_cuentas_permiso_id` FOREIGN KEY (`permiso_id`) REFERENCES `cuentas_permiso` (`id`),
   CONSTRAINT `cuentas_rol_permisos_rol_id_c015f93e_fk_cuentas_rol_id` FOREIGN KEY (`rol_id`) REFERENCES `cuentas_rol` (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
 CREATE TABLE `cuentas_usuario` (
   `id` bigint NOT NULL AUTO_INCREMENT,
   `password` varchar(128) NOT NULL,
@@ -319,6 +355,7 @@ CREATE TABLE `cuentas_usuario` (
   CONSTRAINT `cuentas_usuario_rol_id_2fc1a534_fk_cuentas_rol_id` FOREIGN KEY (`rol_id`) REFERENCES `cuentas_rol` (`id`),
   CONSTRAINT `cuentas_usuario_chk_1` CHECK ((`intentos_fallidos` >= 0))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
 CREATE TABLE `cuentas_usuario_delegaciones` (
   `id` bigint NOT NULL AUTO_INCREMENT,
   `usuario_id` bigint NOT NULL,
@@ -329,6 +366,7 @@ CREATE TABLE `cuentas_usuario_delegaciones` (
   CONSTRAINT `cuentas_usuario_dele_delegacion_id_ac5f3da3_fk_catalogos` FOREIGN KEY (`delegacion_id`) REFERENCES `catalogos_delegacion` (`id`),
   CONSTRAINT `cuentas_usuario_dele_usuario_id_801a885f_fk_cuentas_u` FOREIGN KEY (`usuario_id`) REFERENCES `cuentas_usuario` (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
 CREATE TABLE `django_content_type` (
   `id` int NOT NULL AUTO_INCREMENT,
   `app_label` varchar(100) NOT NULL,
@@ -336,6 +374,7 @@ CREATE TABLE `django_content_type` (
   PRIMARY KEY (`id`),
   UNIQUE KEY `django_content_type_app_label_model_76bd3d3b_uniq` (`app_label`,`model`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
 CREATE TABLE `django_migrations` (
   `id` bigint NOT NULL AUTO_INCREMENT,
   `app` varchar(255) NOT NULL,
@@ -343,6 +382,7 @@ CREATE TABLE `django_migrations` (
   `applied` datetime(6) NOT NULL,
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
 CREATE TABLE `django_session` (
   `session_key` varchar(40) NOT NULL,
   `session_data` longtext NOT NULL,
@@ -350,6 +390,7 @@ CREATE TABLE `django_session` (
   PRIMARY KEY (`session_key`),
   KEY `django_session_expire_date_a5c62663` (`expire_date`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
 CREATE TABLE `gestion_actividad` (
   `id` bigint NOT NULL AUTO_INCREMENT,
   `naturaleza` varchar(8) NOT NULL,
@@ -402,6 +443,7 @@ CREATE TABLE `gestion_actividad` (
   CONSTRAINT `gestion_actividad_sector_id_30a01104_fk_catalogos_sector_id` FOREIGN KEY (`sector_id`) REFERENCES `catalogos_sector` (`id`),
   CONSTRAINT `gestion_actividad_validada_por_id_a1024ef8_fk_cuentas_usuario_id` FOREIGN KEY (`validada_por_id`) REFERENCES `cuentas_usuario` (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
 CREATE TABLE `gestion_ausencia` (
   `id` bigint NOT NULL AUTO_INCREMENT,
   `tipo` varchar(10) NOT NULL,
@@ -421,6 +463,7 @@ CREATE TABLE `gestion_ausencia` (
   CONSTRAINT `gestion_ausencia_registrada_por_id_208e361c_fk_cuentas_u` FOREIGN KEY (`registrada_por_id`) REFERENCES `cuentas_usuario` (`id`),
   CONSTRAINT `ausencia_fechas_validas` CHECK ((`hasta` >= `desde`))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
 CREATE TABLE `gestion_dirigenteorganizacion` (
   `id` bigint NOT NULL AUTO_INCREMENT,
   `cargo` varchar(10) NOT NULL,
@@ -434,6 +477,7 @@ CREATE TABLE `gestion_dirigenteorganizacion` (
   CONSTRAINT `gestion_dirigenteorg_organizacion_id_72a32158_fk_gestion_o` FOREIGN KEY (`organizacion_id`) REFERENCES `gestion_organizacion` (`id`),
   CONSTRAINT `gestion_dirigenteorg_vecino_id_b881efd5_fk_atencione` FOREIGN KEY (`vecino_id`) REFERENCES `atenciones_solicitante` (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
 CREATE TABLE `gestion_encargadoorganizacion` (
   `id` bigint NOT NULL AUTO_INCREMENT,
   `orden` smallint unsigned NOT NULL,
@@ -449,6 +493,7 @@ CREATE TABLE `gestion_encargadoorganizacion` (
   CONSTRAINT `encargado_maximo_tres` CHECK (((`orden` >= 1) and (`orden` <= 3))),
   CONSTRAINT `gestion_encargadoorganizacion_chk_1` CHECK ((`orden` >= 0))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
 CREATE TABLE `gestion_evidencia` (
   `id` bigint NOT NULL AUTO_INCREMENT,
   `archivo` varchar(100) NOT NULL,
@@ -466,6 +511,7 @@ CREATE TABLE `gestion_evidencia` (
   CONSTRAINT `gestion_evidencia_subida_por_id_4ba27aad_fk_cuentas_usuario_id` FOREIGN KEY (`subida_por_id`) REFERENCES `cuentas_usuario` (`id`),
   CONSTRAINT `gestion_evidencia_chk_1` CHECK ((`tamano` >= 0))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
 CREATE TABLE `gestion_historialactividad` (
   `id` bigint NOT NULL AUTO_INCREMENT,
   `fecha` datetime(6) NOT NULL,
@@ -480,6 +526,7 @@ CREATE TABLE `gestion_historialactividad` (
   CONSTRAINT `gestion_historialact_actividad_id_97f038d5_fk_gestion_a` FOREIGN KEY (`actividad_id`) REFERENCES `gestion_actividad` (`id`),
   CONSTRAINT `gestion_historialact_usuario_id_ebc9d5c1_fk_cuentas_u` FOREIGN KEY (`usuario_id`) REFERENCES `cuentas_usuario` (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
 CREATE TABLE `gestion_metacargo` (
   `id` bigint NOT NULL AUTO_INCREMENT,
   `meta` int unsigned NOT NULL,
@@ -496,6 +543,7 @@ CREATE TABLE `gestion_metacargo` (
   CONSTRAINT `gestion_metacargo_periodo_id_a210cfee_fk_gestion_periodo_id` FOREIGN KEY (`periodo_id`) REFERENCES `gestion_periodo` (`id`),
   CONSTRAINT `gestion_metacargo_chk_1` CHECK ((`meta` >= 0))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
 CREATE TABLE `gestion_observacion` (
   `id` bigint NOT NULL AUTO_INCREMENT,
   `tipo` varchar(12) NOT NULL,
@@ -517,6 +565,7 @@ CREATE TABLE `gestion_observacion` (
   CONSTRAINT `gestion_observacion_periodo_id_2e63e774_fk_gestion_periodo_id` FOREIGN KEY (`periodo_id`) REFERENCES `gestion_periodo` (`id`),
   CONSTRAINT `gestion_observacion_registrada_por_id_00fcaff6_fk_cuentas_u` FOREIGN KEY (`registrada_por_id`) REFERENCES `cuentas_usuario` (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
 CREATE TABLE `gestion_organizacion` (
   `id` bigint NOT NULL AUTO_INCREMENT,
   `nombre` varchar(200) NOT NULL,
@@ -546,6 +595,7 @@ CREATE TABLE `gestion_organizacion` (
   CONSTRAINT `gestion_organizacion_chk_2` CHECK ((`registro_pj` >= 0)),
   CONSTRAINT `gestion_organizacion_chk_3` CHECK ((`registro_directiva` >= 0))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
 CREATE TABLE `gestion_periodo` (
   `id` bigint NOT NULL AUTO_INCREMENT,
   `nombre` varchar(40) NOT NULL,
@@ -573,6 +623,7 @@ CREATE TABLE `gestion_periodo` (
   CONSTRAINT `gestion_periodo_chk_7` CHECK ((`cumplimiento_minimo` >= 0)),
   CONSTRAINT `periodo_fechas_validas` CHECK ((`termino` > `inicio`))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
 CREATE TABLE `gestion_tipoorganizacion` (
   `id` bigint NOT NULL AUTO_INCREMENT,
   `activo` tinyint(1) NOT NULL,

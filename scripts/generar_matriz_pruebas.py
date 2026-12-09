@@ -40,6 +40,7 @@ NOTA_ESTRES = ('Lectura: el cuello de botella es el inicio de sesión simultáne
                    'Mejora propuesta: más vCPU o un balanceador con dos instancias para absorber los ingresos simultáneos.')
 
 ALEXIS, MATIAS, CARLOS = 'Alexis Muñoz', 'Matías Zepeda', 'Carlos Araya'
+EQUIPO_AWS = 'Equipo de sistema y AWS'      # EV4: la parte de sistema y AWS (la app y el informe los hacen otros integrantes)
 HOY = date.today().strftime('%d-%m-%Y')
 
 # ---------------------------------------------------------------------------
@@ -419,6 +420,35 @@ CASOS = [
      'a tiempo o sin fecha no entra; la edición inconsistente se rechaza; «Vencidas» cuenta las de la columna y las que '
      'faltan por mover; la carta vencida cuenta como pendiente en los porcentajes y al finalizarla se cierra hoy.',
      ['PY-12', 'PY-13', 'PY-14', 'PY-15', 'UI-26'], 'UI-26-cartas-columna-vencida.png', ALEXIS),
+    # ----- Entrega final EV4 (ev4-4.0.0): API de la app móvil, aprobación de la coordinación, HTTPS -----
+    ('CF-81', 'Sesión de la app móvil (API)', 'API /api/v1/sesion', 'Cuentas de evaluación activas, una inactiva',
+     '1. Iniciar sesión desde la app con usuario y con correo. 2. Probar clave errónea, cuenta inexistente, 5 fallos '
+     'seguidos y cuenta inactiva. 3. Usar el token, cerrarlo, dejarlo vencer y desactivar la cuenta. 4. Abrir 6 '
+     'sesiones de la misma cuenta. 5. Repetir inicios de sesión desde la misma conexión detrás de CloudFront.',
+     'Token con vencimiento (en la base solo su huella SHA-256) y auditoría; mismo mensaje para clave errónea o '
+     'cuenta inexistente; bloqueo 423; inactiva 403; token cerrado, vencido o de cuenta desactivada responde 401; '
+     'máximo 5 sesiones abiertas; límite por IP 429 en JSON, contado por visitante y no por borde de CloudFront; la '
+     'cookie de la web no sirve en la API.',
+     ['AM-01', 'AM-02', 'AM-03', 'AM-04', 'AM-05', 'AM-06', 'AM-07', 'AM-08'], '', EQUIPO_AWS),
+    ('CF-82', 'Evidencia desde la app y corrección', 'API /api/v1/compromisos', 'Funcionaria con compromisos; '
+     'delegada; período abierto y cerrado',
+     '1. Listar los compromisos con filtros. 2. Abrir uno propio y uno ajeno. 3. Subir una foto JPG; luego un '
+     'archivo de otro formato, uno falso y uno de más de 2 MB. 4. Marcarlo realizado y probar «Vencido» a tiempo. '
+     '5. Tras un rechazo, subir una nueva foto.',
+     'Solo los compromisos propios (el ajeno responde 404 y queda en auditoría), sin datos de vecinos; la foto se '
+     'guarda con nombre aleatorio y se ve con el token; formatos y tamaño rechazados con mensaje; período cerrado '
+     '409; el estado cambia con historial y fecha de cierre; la nueva foto devuelve el compromiso a revisión marcado '
+     'como corregido.',
+     ['AM-09', 'AM-10', 'AM-11', 'AM-12', 'AM-14', 'AM-16', 'AM-17', 'AC-03'], '', EQUIPO_AWS),
+    ('CF-83', 'Aprobación de la coordinación', 'Validación (web) y API /api/v1/aprobaciones',
+     'Coordinadora emunoz; delegada arojas; compromisos con foto de demostración',
+     '1. Abrir la bandeja de Validación con la Delegación Rural. 2. Ver la foto y aprobar. 3. Rechazar otro sin motivo '
+     'y con motivo. 4. Intentar aprobar lo propio (delegada) y aprobar desde la cuenta de consulta. 5. Aprobar dos '
+     'veces el mismo compromiso desde la app.',
+     'La bandeja muestra primero los compromisos con foto, con su miniatura; la aprobación registra quién y cuándo; '
+     'el rechazo exige motivo; nadie aprueba lo propio y la consulta no aprueba (403); la segunda decisión responde '
+     '409; la coordinación no mueve tarjetas del TUBO.',
+     ['AM-13', 'AM-15', 'AC-01', 'AC-02', 'AC-04', 'AC-05', 'UI-27'], 'UI-27-bandeja-coordinacion.png', EQUIPO_AWS),
 ]
 
 GRUPOS = {
@@ -429,7 +459,7 @@ GRUPOS = {
     'PE': 'Evidencias', 'PO': 'Organizaciones e importación', 'PF': 'Rendimiento', 'SG': 'Seguridad', 'PB': 'Correo de bienvenida',
     'PN': 'Períodos', 'PK': 'Compromisos del TUBO', 'PG': 'Encargados y sectores',
     'PJ': 'Correcciones tras la presentación', 'PW': 'TUBO en tarjetas', 'PY': 'TUBO de cartas',
-    'PH': 'Paginador',
+    'PH': 'Paginador', 'AM': 'API de la app móvil', 'AC': 'Aprobación de la coordinación',
 }
 
 

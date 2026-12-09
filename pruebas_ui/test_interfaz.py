@@ -10,11 +10,14 @@ Requiere:  pip install -r requirements-dev.txt  y  playwright install chromium
 """
 
 import os
+import tempfile
 from pathlib import Path
 
 from django.conf import settings
 from django.core.cache import cache
 from django.contrib.staticfiles.testing import StaticLiveServerTestCase
+from django.core.servers.basehttp import WSGIServer
+from django.test.testcases import LiveServerThread
 from django.test import override_settings
 
 from atenciones.models import Atencion
@@ -30,10 +33,27 @@ except ImportError:  # pragma: no cover
     sync_playwright = None
 
 
+class _WSGISecuencial(WSGIServer):
+    def __init__(self, *args, connections_override=None, **kwargs):   # el hilo del servidor ya usa la conexión compartida
+        super().__init__(*args, **kwargs)
+
+
+class ServidorSecuencial(LiveServerThread):
+    """
+    Atiende una petición a la vez. Con SQLite en memoria el servidor de pruebas comparte una sola conexión entre
+    hilos: si el navegador pide varias fotos en paralelo (bandeja de aprobación, EV4) la conexión falla. En el
+    servidor real (MySQL y Gunicorn) cada petición tiene su conexión.
+    """
+    server_class = _WSGISecuencial
+
+
 @override_settings(PASSWORD_HASHERS=['django.contrib.auth.hashers.MD5PasswordHasher'],
+                   MEDIA_ROOT=tempfile.mkdtemp(prefix='sgr-pruebas-ui-'),
+                   SGR_CLAVE_DEMO_VISIBLE=False,    # las capturas de evidencia no muestran la contraseña de demostración
                    STORAGES={'staticfiles': {'BACKEND': 'django.contrib.staticfiles.storage.StaticFilesStorage'},
                              'default': {'BACKEND': 'django.core.files.storage.FileSystemStorage'}})
 class InterfazTests(StaticLiveServerTestCase):
+    server_thread_class = ServidorSecuencial
 
     @classmethod
     def setUpClass(cls):
@@ -685,3 +705,31 @@ class InterfazTests(StaticLiveServerTestCase):
         self.p.mouse.move(5, 300)          # sin el puntero sobre una tarjeta (el resaltado al pasar confunde la captura)
         self.p.evaluate("document.querySelector('.resumen-tubo').scrollIntoView(); window.scrollBy(0, -90)")
         self.evidencia('UI-26-cartas-columna-vencida')
+
+    def test_ui27_coordinacion_aprueba_con_fotos(self):
+        """UI-27 · EV4: la coordinación revisa en la bandeja las fotografías de evidencia de los compromisos (primero los
+        que traen foto) y aprueba uno desde la web"""
+        from gestion.models import Actividad, Evidencia
+        self.entrar('emunoz')
+        self.p.select_option('#selectorDelegacion', label='DEL06 | Delegación Rural')
+        with self.p.expect_navigation():
+            self.dialogo().locator('.swal2-confirm').click()          # confirma el cambio de delegación
+        self.cerrar_avisos()
+        self.ir('/validacion/')
+        miniaturas = self.p.locator('table.tabla img.miniatura')
+        self.assertGreaterEqual(miniaturas.count(), 4)
+        self.esperar('() => [...document.querySelectorAll("img.miniatura")].every(i => i.complete && i.naturalWidth > 0)')
+        primera = self.p.locator('table.tabla tbody tr').first
+        folio = primera.locator('a.codigo').inner_text()
+        self.assertEqual(primera.locator('img.miniatura').count(), 1)
+        self.p.mouse.move(5, 300)
+        self.evidencia('UI-27-bandeja-coordinacion')
+        # Vista previa: la foto se abre en el navegador (no se descarga)
+        evidencia = Evidencia.objects.filter(actividad__pk=int(folio.split('-')[-1])).first()
+        respuesta = self.p.request.get(f'{self.live_server_url}/evidencias/{evidencia.pk}/ver/')
+        self.assertEqual(respuesta.headers['content-type'], 'image/jpeg')
+        primera.locator('button', has_text='Validar').click()
+        self.p.wait_for_url('**/validacion/')
+        self.p.wait_for_timeout(300)
+        actividad = Actividad.objects.get(pk=int(folio.split('-')[-1]))
+        self.assertEqual((actividad.validacion, actividad.validada_por.nombre_usuario), (Actividad.VALIDADA, 'emunoz'))

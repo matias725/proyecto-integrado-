@@ -15,6 +15,7 @@ urlpatterns = [
     path('actividades/<int:pk>/validar/', views.validar, name='validar'),
     path('evidencias/', views.evidencias, name='evidencias'),
     path('evidencias/<int:pk>/descargar/', views.evidencia_descargar, name='evidencia_descargar'),
+    path('evidencias/<int:pk>/ver/', views.evidencia_ver, name='evidencia_ver'),
     path('validacion/', views.validacion, name='validacion'),
     path('agenda/', views.agenda, name='agenda'),
     path('agenda/exportar/', views.agenda_exportar, name='agenda_exportar'),

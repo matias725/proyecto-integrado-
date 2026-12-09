@@ -2,7 +2,15 @@
 
 Sistema web para registrar y supervisar la gestión de las **delegaciones municipales de la Ilustre Municipalidad de La Serena**: atenciones a vecinos y vecinas, catálogos de atención, usuarios, roles y permisos por delegación.
 
-Proyecto Integrado · INACAP 2026 · **Tercera evaluación (EV3)** · versión `ev3-3.2.0`: incorpora la **matriz SGR** del nuevo requerimiento de la Coordinación de Delegaciones, con su TUBO de trabajo y su **TUBO de cartas**.
+Proyecto Integrado · INACAP 2026 · **Entrega final (EV4)** · versión `ev4-4.0.0`: incorpora la **matriz SGR** del nuevo requerimiento de la Coordinación de Delegaciones, con su TUBO de trabajo y su **TUBO de cartas**, la **API para la app móvil** y la publicación por **HTTPS** en AWS.
+
+**Entrega final (EV4, `ev4-4.0.0`):**
+- **API REST para la app móvil** (`/api/v1/`): inicio de sesión con token, compromisos del funcionario, **subida de fotografías de evidencia** desde el teléfono, mover en el TUBO y **aprobación o rechazo** por la coordinación o el delegado. Las reglas son las mismas de la web. Guía para quien programa la app: [`docs/movil/notas_app_movil.md`](docs/movil/notas_app_movil.md).
+- **La coordinación aprueba las evidencias** (antes solo el delegado), desde la web o la app. La bandeja de validación muestra primero las actividades con foto, con su **vista previa**; si se rechaza, el funcionario sube una nueva foto y vuelve a revisión marcada como corregida.
+- **HTTPS con Amazon CloudFront** delante del servidor (certificado de AWS, cookies seguras, HSTS); la IP sigue funcionando y redirige a la dirección segura.
+- La contraseña de las cuentas de demostración se define en el servidor (no en el repositorio) y la pantalla de acceso puede ocultarla.
+- Fotografías **sintéticas** de demostración para que la bandeja de aprobación muestre evidencias con sentido.
+- Instrucciones del docente para la entrega final y estado de cada punto: [`docs/entrega_final/checklist_ev4.md`](docs/entrega_final/checklist_ev4.md).
 
 **Correcciones de la revisión EV2 (`ev2-2.1.0`):** la comuna de la delegación se elige en una lista y viene en La Serena por defecto; las atenciones tienen seguimiento con estado abierta/cerrada; el administrador ya no puede definir ni cambiar contraseñas ajenas.
 
@@ -18,7 +26,9 @@ Proyecto Integrado · INACAP 2026 · **Tercera evaluación (EV3)** · versión `
 
 | Documento | Para qué |
 |---|---|
-| [Guía de instalación](docs/instalacion.md) | Paso a paso en Windows, Linux, MySQL y AWS |
+| [Entrega final EV4](docs/entrega_final/checklist_ev4.md) | Instrucciones del docente, reparto y dónde está cada material |
+| [Notas para la app móvil](docs/movil/notas_app_movil.md) | API, pantallas, ejemplos de código y guion de la demostración |
+| [Manual de configuración e instalación](docs/instalacion.md) | Requisitos, versiones, variables, base de datos, local, AWS con HTTPS y verificación |
 | [Manual de usuario](docs/manuales/manual_de_usuario.md) | Cómo usa el sistema cada perfil, con capturas |
 | [Manual técnico](docs/manuales/manual_tecnico.md) | Arquitectura, dónde vive cada regla, cómo extender |
 | [Modelo de datos](docs/bd/modelo_de_datos.md) | Diagrama ER, normalización, índices y EXPLAIN |
@@ -57,22 +67,23 @@ Proyecto Integrado · INACAP 2026 · **Tercera evaluación (EV3)** · versión `
 | Compromisos (TUBO) | **Operativo** | Solicitudes con fecha de compromiso en tarjetas arrastrables o tabla; tarjeta «Vencidas» y marca roja con días de atraso; ítem TUBO medido como % de resueltas |
 | **TUBO de cartas** | **Operativo** | Hoja «TUBO CARTAS»: cartas de Oficina de Partes con su seguimiento (En proceso, Aprobada, Finalizada, No aplica), pronunciamiento y derivación; tarjetas arrastrables, tabla con filtros, vencidas y Excel |
 | Evidencias | **Operativo** | JPG, PNG y PDF validados por contenido, nombre aleatorio, descarga solo con permiso sobre la actividad |
-| Validación | **Operativo** | El delegado valida o rechaza con motivo; nadie valida lo propio |
+| Validación | **Operativo** | El delegado o la coordinación aprueban o rechazan con motivo, viendo la foto de la evidencia; nadie valida lo propio; la corrección vuelve a revisión |
+| API para la app móvil | **Operativo** | `/api/v1/` con token: compromisos, subida de fotos, mover en el TUBO, aprobar o rechazar (EV4) |
 | Ausencias del equipo | **Operativo** | Solo el delegado; ajustan la meta a los días efectivos (9) |
 | Felicitaciones y reclamos | **Operativo** | Solo el delegado y con respaldo formal (8); +10 % (máx. 3) y −20 % |
 | Períodos y metas | **Operativo** | Trimestres con sus parámetros, un solo período abierto (también en la base), metas y ponderadores por cargo que suman 100 %, copia desde el período anterior |
 | Organizaciones | **Operativo** | Base JJVV y organizaciones funcionales por territorio; importador con limpieza y observaciones (`sgr_importar_organizaciones`) |
 | Informes e historial por vecino | **Operativo** | Matriz completa del período en pantalla y Excel; historial de atenciones por RUT |
-| Despliegue en AWS | **Operativo** | http://3.211.71.204/ · EC2 + Nginx + Gunicorn + MySQL 8 (sección 6) |
+| Despliegue en AWS | **Operativo** | HTTPS con CloudFront → EC2 + Nginx + Gunicorn + MySQL 8 (sección 6) |
 
 ### Perfiles de evaluación
 
-Contraseña de todas las cuentas: **`Serena#2026`** (se muestran en la pantalla de acceso mientras `SGR_CUENTAS_DEMO=1`).
+La contraseña de las cuentas de evaluación **no se publica aquí**: en una instalación local es la de `CLAVE_DEMO` (`cuentas/inicial.py`) o la que se indique con `SGR_CLAVE_DEMO`; en AWS se define en el `.env` del servidor y el equipo la entrega a la comisión. Los usuarios se muestran en la pantalla de acceso mientras `SGR_CUENTAS_DEMO=1`.
 
 | Usuario | Rol | Delegaciones | Qué demuestra |
 |---|---|---|---|
 | `admin` | Superadministrador | todas (global) | Todos los módulos, roles, auditoría y bandeja de correos |
-| `emunoz` | Coordinador | todas (global) | Mantiene catálogos de atención; consulta usuarios, roles y auditoría |
+| `emunoz` | Coordinador | todas (global) | Mantiene catálogos; **aprueba las evidencias de los compromisos** (web y app); consulta usuarios, roles y auditoría |
 | `arojas` | Delegado municipal | DEL06 Rural y DEL03 La Antena | **Selector de delegación**; valida, registra ausencias y felicitaciones, ve al equipo |
 | `bcastillo` | Funcionario | DEL06 Rural | **Contexto fijo**; registra actividades y atenciones de su delegación |
 | `lectura` | Consultor | todas (global) | Solo lectura |
@@ -144,9 +155,9 @@ La interfaz sigue las normas gráficas de la Municipalidad (color institucional 
 ## 5. Pruebas
 
 ```bash
-python manage.py test pruebas            # 285 pruebas funcionales automatizadas (≈ 60 s)
+python manage.py test pruebas            # 307 pruebas funcionales automatizadas (≈ 60 s)
 pip install -r requirements-dev.txt && playwright install chromium
-python manage.py test pruebas_ui         # 26 pruebas de interfaz en navegador real (SweetAlert2, CSP, doble envío, arrastrar en los TUBOs…)
+python manage.py test pruebas_ui         # 27 pruebas de interfaz en navegador real (SweetAlert2, CSP, doble envío, arrastrar en los TUBOs, fotos en la bandeja…)
 ```
 
 Plan de pruebas completo, trazabilidad con las reglas y comparación obtenido vs esperado: [`docs/pruebas/plan_de_pruebas_ev2.md`](docs/pruebas/plan_de_pruebas_ev2.md).
@@ -162,6 +173,7 @@ Plan de pruebas completo, trazabilidad con las reglas y comparación obtenido vs
 | PW | `pruebas/test_tubo_arrastrable.py` | TUBO en tarjetas: mover solicitudes, permisos, período cerrado, tarjeta «Vencidas» y marcas de plazo |
 | PY | `pruebas/test_tubo_cartas.py` | TUBO de cartas: registro y validaciones, resumen como la hoja, vencidas, mover, permisos, ficha, filtros y Excel |
 | PH | `pruebas/test_paginacion.py` | Paginador 10/20/50/100 en todos los listados, conservando búsqueda y filtros |
+| AM · AC | `pruebas/test_api_movil.py` | API de la app: token, bloqueo, límite por IP detrás de CloudFront, alcance, fotos válidas e inválidas, aprobación y corrección; aprobación de la coordinación en la web y contraseña de demostración |
 | RG · PM · PV · PE · PO · PF | `pruebas/test_matriz.py` | Las 10 reglas con sus bordes, cálculo de la matriz, validación, acceso por objeto, evidencias, importación JJVV, consultas sin N+1 |
 | SG | `pruebas/test_seguridad.py` | CSP y cabeceras, `no-store`, límite de intentos por IP, `X-Forwarded-For` falso |
 | UI | `pruebas_ui/test_interfaz.py` | Diálogos y confirmaciones en el navegador, con capturas en `docs/pruebas/evidencias/` |
@@ -194,7 +206,7 @@ Locust desde un equipo en Chile contra http://34.232.208.74, 4 etapas de 90 s. D
 
 ## 6. Despliegue en AWS
 
-Arquitectura prevista: **EC2 (Ubuntu 24.04) + Nginx + Gunicorn + MySQL 8**, con los secretos solo en `/opt/sgr/.env` del servidor.
+Arquitectura: **Amazon CloudFront (HTTPS) → EC2 (Ubuntu 24.04) con Nginx + Gunicorn + MySQL 8**, con los secretos solo en `/opt/sgr/.env` del servidor. Detalle paso a paso: [manual de configuración e instalación](docs/instalacion.md).
 
 | Archivo | Función |
 |---|---|
@@ -202,6 +214,9 @@ Arquitectura prevista: **EC2 (Ubuntu 24.04) + Nginx + Gunicorn + MySQL 8**, con 
 | `deploy/sgr.service` | Servicio systemd de Gunicorn |
 | `deploy/nginx-sgr.conf` | Proxy inverso y archivos estáticos |
 | `deploy/actualizar.sh` | Publica una nueva versión (`git pull` + migraciones + reinicio) |
+| `deploy/crear_cloudfront.sh` | (EV4, en CloudShell) Crea la distribución de CloudFront que entrega el sistema por HTTPS |
+| `deploy/configurar_cloudfront.sh` | (EV4, en la instancia) Deja Django y Nginx listos detrás de CloudFront |
+| `scripts/verificar_despliegue.py` | (EV4) Comprueba el sistema publicado: salud, HTTPS, cabeceras de seguridad, sesión y API |
 | `gunicorn.conf.py` | Procesos y tiempos de Gunicorn |
 
 Pasos resumidos:
@@ -212,7 +227,7 @@ Pasos resumidos:
    También acepta una carpeta: subir el código con `scp` y ejecutar `sudo bash deploy/instalar_ec2.sh /tmp/sgr`.
 4. Verificar `http://IP-ELÁSTICA/salud/` → `{"estado": "ok"}` e ingresar con las cuentas de evaluación.
 
-**URL pública:** http://3.211.71.204/ · **Versión publicada:** `ev3-3.2.0` · **Salud:** http://3.211.71.204/salud/ · **Acceso:** cuentas de la sección 1.
+**URL pública:** https://DOMINIO-CLOUDFRONT/ (la IP http://3.211.71.204/ redirige a ella) · **Versión publicada:** `ev4-4.0.0` · **Salud:** http://3.211.71.204/salud/ · **Acceso:** cuentas de la sección 1.
 
 ### Componentes publicados (AWS Academy Learner Lab, región us-east-1)
 

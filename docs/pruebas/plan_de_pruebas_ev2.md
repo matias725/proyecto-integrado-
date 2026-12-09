@@ -2,9 +2,9 @@
 
 | | |
 |---|---|
-| Versión del sistema | `ev3-3.2.0` (matriz SGR, correcciones de la EV2, correcciones tras la presentación y de la evaluación de la unidad 3, con las columnas de vencidas en los dos TUBOs) |
-| Fecha de ejecución | 04-11-2026 (EV2) · 08-12-2026 (correcciones de la unidad 3) |
-| Resultado | **311 de 311** pruebas aprobadas en SQLite (285 funcionales + 26 en navegador) · **285 de 285** contra MySQL 8.0 · **80 de 80** casos funcionales aprobados (incluye la revisión EV2, CF-66 a CF-71; las correcciones tras la presentación, CF-72 a CF-75; y las de la unidad 3: tarjeta vencida, TUBO de cartas, paginador y columnas de vencidas, CF-76 a CF-80) |
+| Versión del sistema | `ev4-4.0.0` (entrega final: matriz SGR, correcciones de la EV2, tras la presentación y de la unidad 3, API de la app móvil, aprobación de la coordinación y HTTPS con CloudFront) |
+| Fecha de ejecución | 04-11-2026 (EV2) · 08-12-2026 (correcciones de la unidad 3) · 09-12-2026 (entrega final EV4) |
+| Resultado | **334 de 334** pruebas aprobadas en SQLite (307 funcionales + 27 en navegador) · **307 de 307** contra MySQL 8.0 · **83 de 83** casos funcionales aprobados (incluye la revisión EV2, CF-66 a CF-71; las correcciones tras la presentación, CF-72 a CF-75; las de la unidad 3: tarjeta vencida, TUBO de cartas, paginador y columnas de vencidas, CF-76 a CF-80; y la entrega final: sesión de la app, evidencia desde la app y aprobación de la coordinación, CF-81 a CF-83) |
 | Matriz con el detalle | [`matriz_pruebas_sgr_ev2.xlsx`](matriz_pruebas_sgr_ev2.xlsx) (hojas: Matriz funcional, Pruebas automatizadas, Estrés, Umbrales, Pendientes) |
 
 ---
@@ -24,7 +24,7 @@ Verificar que el SGR cumple el **nuevo requerimiento** de la Coordinación de De
 | Nivel | Qué verifica | Herramienta | Dónde | Cantidad |
 |---|---|---|---|---|
 | Reglas y cálculo | Cada regla con su caso normal y su **borde** (7.º/8.º ingreso, lunes/martes, exactamente 120 %) | `django.test` | `pruebas/test_matriz.py` | 62 |
-| Funcional de pantallas | Flujo completo por HTTP: formulario → servidor → base → respuesta | `django.test.Client` | `pruebas/*.py` | 285 en total |
+| Funcional de pantallas | Flujo completo por HTTP: formulario → servidor → base → respuesta | `django.test.Client` | `pruebas/*.py` | 307 en total |
 | Permisos y acceso por objeto | 403 al salir del perfil, de la delegación o del dueño | `django.test.Client` | `test_permisos.py`, `test_matriz.py` | 30+ |
 | Seguridad | CSP, cabeceras, límite por IP, archivos maliciosos, CSRF | `django.test.Client` | `test_seguridad.py`, `test_matriz.py`, `test_sistema.py` | 20+ |
 | Interfaz | SweetAlert2, confirmaciones, doble clic, lista dependiente, medidores, arrastrar tarjetas en los TUBOs, paginador, **sin errores de CSP** | Playwright + Chromium | `pruebas_ui/test_interfaz.py` | 24 |
@@ -91,6 +91,9 @@ La fecha del sistema se fija en el **miércoles 04-11-2026** (`SGR_FECHA_HOY`) p
 | Unidad 3 · paginador 10/20/50/100 | CF-78 | PH-01 a PH-03, UI-24 | Valor fuera de la lista (7, 100000, texto, negativo), búsqueda y filtros conservados |
 | Unidad 3 · columna «Vencido» en el TUBO | CF-79 | PW-09 a PW-12, UI-25 | Solicitud a tiempo o que vence hoy (no entra), estado forzado por la URL o desde la ficha, alta directa como vencida, filtro «vencen en 7 días», tasa de resolución, demostración con la columna ya ocupada |
 | Unidad 3 · columna «Vencida» en el TUBO de cartas | CF-80 | PY-12 a PY-15, UI-26 | Carta a tiempo o sin fecha de actividad (no entra), estado forzado por la URL o desde la ficha, alta como vencida, edición con la actividad movida al futuro, porcentajes con la vencida pendiente |
+| EV4 · sesión de la app móvil (token) | CF-81 | AM-01 a AM-08 | Clave errónea vs cuenta inexistente, bloqueo, cuenta inactiva, token inventado, vencido, cerrado o de cuenta desactivada, cookie de la web en la API, sexta sesión, JSON mal formado, método no permitido, límite por IP detrás de CloudFront |
+| EV4 · evidencia desde la app y corrección | CF-82 | AM-09 a AM-12, AM-14, AM-16, AM-17, AC-03 | Compromiso ajeno (404), otro formato, contenido falso, más de 2 MB, período cerrado, «Vencido» a tiempo, mismo estado, nueva foto tras un rechazo |
+| EV4 · aprobación de la coordinación (web y app) | CF-83 | AM-13, AM-15, AC-01, AC-02, AC-04, AC-05, UI-27 | Aprobar lo propio, cuenta de consulta, rechazo sin motivo, doble decisión, PDF en la vista previa, evidencia fuera de alcance, contraseña de demostración oculta |
 
 Los casos CF-01 a CF-42 (acceso, recuperación, mantenedores, atenciones, permisos, interfaz) se mantienen de la primera parte de la EV2 y siguen aprobados. Las pruebas de las correcciones tras la presentación pasaron a tener el prefijo PJ (antes PD, PC, PT y PQ, que ya identificaban otras pruebas y la matriz no podía distinguir).
 
@@ -107,7 +110,7 @@ python scripts/generar_matriz_pruebas.py --ui       # ejecuta todo y rehace la m
 
 Evidencias:
 
-- Capturas de las pruebas de interfaz: [`evidencias/`](evidencias/) (UI-01 a UI-26).
+- Capturas de las pruebas de interfaz: [`evidencias/`](evidencias/) (UI-01 a UI-27).
 - Salida completa contra MySQL: [`ejecucion_mysql8.txt`](ejecucion_mysql8.txt).
 - Planes de ejecución: [`../bd/explain_mysql8_antes_de_optimizar.txt`](../bd/explain_mysql8_antes_de_optimizar.txt) y [`../bd/explain_mysql8.txt`](../bd/explain_mysql8.txt).
 - Estrés en AWS: [`estres/aws/`](estres/aws/).
@@ -120,14 +123,23 @@ Evidencias:
 
 | Indicador | Esperado | Obtenido | Estado |
 |---|---|---|---|
-| Casos funcionales aprobados | 100 % | 80 de 80 | Cumple |
-| Pruebas automáticas (SQLite) | 0 fallas | 311 de 311 | Cumple |
-| Pruebas automáticas (MySQL 8) | 0 fallas | 285 de 285 | Cumple |
-| Errores de JavaScript o CSP en el navegador | 0 | 0 en 26 pruebas | Cumple |
+| Casos funcionales aprobados | 100 % | 83 de 83 | Cumple |
+| Pruebas automáticas (SQLite) | 0 fallas | 334 de 334 | Cumple |
+| Pruebas automáticas (MySQL 8) | 0 fallas | 307 de 307 | Cumple |
+| Errores de JavaScript o CSP en el navegador | 0 | 0 en 27 pruebas | Cumple |
 | Consultas del tablero al crecer el volumen | Constantes | Iguales con 10 y 500 actividades | Cumple |
 | Consulta más lenta de la matriz con 60.000 actividades | ≤ 10 ms | 2,1 ms (avance por ítem) | Cumple tras optimizar |
 | Tasa de errores bajo carga (AWS, 100 usuarios) | < 1 % | 0 % | Cumple |
 | Latencia p95 de páginas bajo carga | ≤ 800 ms | 320 ms con 10 usuarios; 3,7 s con 25 | Cumple hasta ~10-25 usuarios |
+
+### 7.1.1 Pruebas exitosas, fallidas y no ejecutadas (entrega final)
+
+| Resultado | Cantidad | Detalle |
+|---|---|---|
+| **Exitosas** | 334 automáticas (307 funcionales + 27 en navegador) · 83 casos funcionales | Última ejecución completa: 09-12-2026, SQLite; las 307 funcionales también en MySQL 8.0.46 (`ejecucion_mysql8.txt`) |
+| **Fallidas** | 0 en la última ejecución | Las que fallaron durante el desarrollo están en la tabla 7.2 con su causa, corrección y re-ejecución |
+| **No ejecutadas** | Pruebas de la app móvil · app en iPhone · estrés con la versión EV4 | La app la desarrolla otro integrante (su checklist de pruebas está en `docs/movil/notas_app_movil.md`, sección 7); iPhone queda para después; la prueba de estrés vigente es la de la EV2 (sección 7.4): la EV4 no cambió las consultas de las pantallas medidas |
+| **Verificación del sistema publicado** | 18 controles por ejecución | `python scripts/verificar_despliegue.py https://…` contra AWS (funcionamiento y OWASP Top 10); su salida se adjunta como evidencia |
 
 ### 7.2 Diferencias encontradas durante las pruebas y su causa
 
@@ -150,6 +162,8 @@ Cada diferencia entre lo esperado y lo obtenido se analizó y se corrigió o se 
 | 13 | El arrastre en la prueba de interfaz toma la tarjeta indicada | Con columnas largas movía otra tarjeta o ninguna | Para soltar en el centro de una columna larga, el navegador desplazaba la página con el botón apretado | Se suelta sobre el encabezado de la columna con la ventana agrandada durante el arrastre (utilidad `arrastrar`) |
 | 14 | UI-25 confirma que la opción «Vencido» está deshabilitada para una tarjeta a tiempo | La prueba decía que no lo estaba | El HTML sí traía `disabled`, pero `is_disabled()` de Playwright no lo considera en un `<option>` | La prueba lee la propiedad `disabled` del elemento. La regla también la valida el servidor (PW-10) |
 | 15 | Con 5 columnas, cada tarjeta queda dentro de su columna | En el TUBO de cartas las tarjetas vencidas se montaban sobre la columna vecina | La marca «Vencida · actividad hace N días» no se partía en líneas y la tarjeta tomaba su ancho | En tableros de 5 columnas la marca se parte en dos líneas y la tarjeta puede achicarse. Revisado en la captura de UI-26 (`ev3-3.2.0`) |
+| 16 | UI-27 · la bandeja de la coordinación muestra las fotos de evidencia | Una foto no cargaba y el servidor de pruebas registraba «bad parameter or other API misuse» | El navegador pide las miniaturas en paralelo y el servidor de pruebas, con SQLite en memoria, comparte una sola conexión entre hilos | Las pruebas de interfaz usan un servidor que atiende una petición a la vez (`ServidorSecuencial`). En AWS (MySQL y Gunicorn) cada petición tiene su conexión; la bandeja publicada se revisó con varias fotos (`ev4-4.0.0`) |
+| 17 | AM-07 · el límite por IP detrás de CloudFront cuenta a cada visitante por separado | Con la regla anterior, todos los visitantes que pasaran por el mismo borde de CloudFront compartirían el conteo (la última IP de X-Forwarded-For es la del borde) | Detrás de CloudFront la IP del visitante llega en `CloudFront-Viewer-Address` | `ip_cliente` usa ese encabezado cuando `SGR_CLOUDFRONT=1`; probado con dos visitantes por el mismo borde (`ev4-4.0.0`) |
 
 ### 7.3 Diferencias entre el requerimiento y el Excel trimestral
 

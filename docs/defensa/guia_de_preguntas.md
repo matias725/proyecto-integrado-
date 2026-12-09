@@ -1,11 +1,13 @@
-# Guía para la defensa · EV2
+# Guía para la defensa · EV4 (entrega final)
 
 Preguntas probables de la comisión, la respuesta corta y **qué mostrar** en pantalla para respaldarla. Ordenadas según los criterios de la rúbrica.
 
 **Antes de empezar**
 
 - Iniciar el Learner Lab (botón «Start Lab») unos 15 minutos antes: la instancia arranca sola y conserva la IP elástica.
-- Abrir http://3.211.71.204 (o local con `SGR_FECHA_HOY=2026-11-04`) con tres pestañas: `bcastillo` (funcionario), `arojas` (delegada, en DEL06 Rural) y `emunoz` (coordinador). Clave: `Serena#2026`.
+- Abrir la dirección **HTTPS** del sistema (ver `README.md`; la IP http://3.211.71.204 redirige a ella) con tres pestañas: `bcastillo` (funcionario), `arojas` (delegada, en DEL06 Rural) y `emunoz` (coordinadora, con la Delegación Rural elegida). La contraseña de las cuentas la tiene el equipo: **no se escribe en el informe ni en las diapositivas**.
+- App móvil instalada en el teléfono (APK) con la sesión de `bcastillo` iniciada; la de `emunoz` en otro teléfono o en la web.
+- Ejecutar `python scripts/verificar_despliegue.py https://…`: todo en «OK» antes de entrar a la sala.
 - Tener abiertos: el Excel trimestral original, `docs/pruebas/matriz_pruebas_sgr_ev2.xlsx` y `docs/bd/modelo_de_datos.md`.
 - Terminal lista con `python manage.py test pruebas.test_matriz` (tarda ≈ 4 s).
 
@@ -124,6 +126,26 @@ La tarjeta vuelve a su columna y se explica el motivo (sin permiso, período cer
 **¿Y el paginador de la pizarra?**
 Todos los listados permiten ver 10, 20, 50 o 100 registros por página sin perder la búsqueda ni los filtros. El servidor solo acepta esos valores: pedir 100.000 por la URL vuelve a 10 (PH-01 a PH-03). La búsqueda ya filtraba sola en los mantenedores; ahora también en Compromisos.
 
+## 4.4 Entrega final (EV4, `ev4-4.0.0`)
+
+**¿Cómo se conecta la app móvil con el sistema?**
+Por una API REST del mismo servidor (`/api/v1/`), en JSON. La app inicia sesión con usuario y contraseña y recibe un token que envía en cada llamada; el servidor guarda solo la huella SHA-256 del token, que vence en 7 días y se invalida al cerrar sesión o cambiar la contraseña. *Mostrar*: `docs/movil/notas_app_movil.md` y las pruebas AM-02 a AM-08.
+
+**¿La app tiene sus propias reglas?**
+No: la web y la API usan las mismas funciones (`gestion/servicios.py`). Quién sube evidencias, quién aprueba, el tamaño y tipo de archivo, el período cerrado: todo lo decide el servidor. Aunque alguien modificara la app, no podría saltarse una regla (AM-09 a AM-16).
+
+**¿Quién aprueba las evidencias?**
+El delegado y, desde esta entrega, la coordinación, en la web o en la app. Nadie aprueba lo propio. La bandeja muestra primero lo que trae foto, con la miniatura. Si se rechaza, el motivo es obligatorio; cuando el funcionario sube la foto corregida, vuelve a revisión marcada como corregida (AM-13, AM-14, AC-01 a AC-03, UI-27).
+
+**¿Por qué HTTPS con CloudFront y no con un certificado en la instancia?**
+El Learner Lab no tiene dominio propio, y un certificado gratuito exige uno. CloudFront entrega el sitio con el certificado de AWS (`*.cloudfront.net`), sin costo de dominio, y es necesario para la app: Android y iPhone bloquean por defecto las conexiones sin cifrar. Nginx le pasa a Django el protocolo y la IP real del visitante; sin eso, todos los que pasan por el mismo borde de CloudFront compartirían el límite de intentos (AM-07).
+
+**¿Cómo comprobaron la seguridad de lo publicado?**
+Con pruebas basadas en OWASP Top 10: las automáticas (AM, AC, SG, PP, PD, PE) y `scripts/verificar_despliegue.py` contra la URL de AWS, que revisa HTTPS, cabeceras, cookies seguras, que las pantallas y la API exijan sesión y que no haya panel ni carpeta de archivos expuestos. *Mostrar*: su salida y `docs/seguridad/owasp_top10.md`.
+
+**¿Los datos de la demostración son reales?**
+No. Nombres verosímiles pero ficticios, correos `@example.test`, metas tomadas de la matriz y 4 fotos de evidencia sintéticas (ilustraciones marcadas como de demostración). La base JJVV y el Excel reales no están en AWS ni en el repositorio.
+
 ## 5. Trabajo en equipo y entorno
 
 **¿Cómo se organizaron?**
@@ -135,13 +157,13 @@ Cinco comandos con SQLite o el script `instalar_ec2.sh` en AWS. *Mostrar*: `docs
 ## 6. Pruebas
 
 **¿Cuántas pruebas tienen y qué cubren?**
-311 automáticas (285 funcionales + 26 en navegador), todas aprobadas, también contra MySQL 8. 80 casos funcionales con trazabilidad a cada regla. *Mostrar*: hoja «Matriz funcional».
+334 automáticas (307 funcionales + 27 en navegador), todas aprobadas, también contra MySQL 8. 83 casos funcionales con trazabilidad a cada regla. *Mostrar*: hoja «Matriz funcional».
 
 **¿Probaron los bordes?**
 Sí: 7.º y 8.º ingreso, lunes y martes del cierre, exactamente 120 % y más, ausencia que empieza antes del período, 4 felicitaciones (cuentan 3), total que no baja de 0. *Mostrar*: sección 5 del plan de pruebas.
 
 **¿Qué resultados no fueron los esperados?**
-Quince diferencias encontradas y corregidas o documentadas, entre ellas la restricción ignorada por MySQL y dos consultas lentas. También diferencias entre el correo y el Excel (tope 120 % vs 150 %, ponderadores que sumaban 85 %), que dejamos configurables por período. *Mostrar*: sección 7 del plan.
+Diecisiete diferencias encontradas y corregidas o documentadas, entre ellas la restricción ignorada por MySQL y dos consultas lentas. También diferencias entre el correo y el Excel (tope 120 % vs 150 %, ponderadores que sumaban 85 %), que dejamos configurables por período. *Mostrar*: sección 7 del plan.
 
 **¿Cuánta carga soporta?**
 En la t3.small, 0 % de errores hasta 100 usuarios simultáneos; responde bien hasta unos 25 y degrada después por los inicios de sesión simultáneos. La carga real esperada (≈ 40 funcionarios que no entran todos en el mismo segundo) está dentro de ese margen.
@@ -149,11 +171,18 @@ En la t3.small, 0 % de errores hasta 100 usuarios simultáneos; responde bien ha
 ## 7. Recomendaciones
 
 **¿Qué recomiendan a la municipalidad?**
-Confirmar los parámetros que difieren entre el correo y el Excel, verificar las organizaciones «por verificar», publicar con HTTPS, subir a 2 vCPU si se agregan delegaciones, respaldo diario y CI con pruebas en cada cambio. *Mostrar*: sección 8 del plan.
+Confirmar los parámetros que difieren entre el correo y el Excel, verificar las organizaciones «por verificar», usar un dominio municipal en CloudFront, publicar la app para iPhone, subir a 2 vCPU si se agregan delegaciones, respaldo diario y CI con pruebas en cada cambio. *Mostrar*: sección 8 del plan.
 
 ---
 
 ## Demostración sugerida (5 minutos)
+
+Para la presentación final (10 minutos en total) el guion corto está en `docs/entrega_final/checklist_ev4.md` (sección 4). Pasos del flujo EV4:
+
+- **App** (`bcastillo`): abrir un compromiso → tomar y subir la foto → marcarlo realizado.
+- **Web o app** (`emunoz`, Delegación Rural): **Validación** → el compromiso aparece primero con su foto → aprobar (o rechazar con motivo y mostrar que vuelve corregido).
+
+Demostración larga de la matriz:
 
 1. `bcastillo`: registrar una atención social con nombre y teléfono → suma. Registrar una coordinación → no suma, con motivo.
 2. `bcastillo`: intentar una fecha de la semana pasada → mensaje de semana cerrada.
@@ -162,4 +191,4 @@ Confirmar los parámetros que difieren entre el correo y el Excel, verificar las
 5. `arojas`: registrar una ausencia → la meta ajustada baja en el semáforo.
 6. `arojas`: Compromisos → tarjeta «Vencidas» (en rojo con sus días de atraso) → arrastrar una tarjeta roja de «Pendiente» a la columna **«Vencido»** con el motivo del atraso → intentar con una que está a tiempo (no entra) → arrastrar una de «Vencido» a «Realizado» → el contador baja.
 7. `bcastillo`: TUBO de cartas → «Registrar carta» con la fecha de la actividad de ayer → aparece vencida → arrastrarla a la columna **«Vencida»** con el motivo → después a «Finalizada» → sube el porcentaje de resueltas.
-8. Terminal: `python manage.py test pruebas.test_matriz pruebas.test_tubo_cartas pruebas.test_tubo_arrastrable` → pruebas en verde.
+8. Terminal: `python manage.py test pruebas.test_matriz pruebas.test_tubo_cartas pruebas.test_tubo_arrastrable pruebas.test_api_movil` → pruebas en verde.

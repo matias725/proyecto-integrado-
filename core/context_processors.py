@@ -53,6 +53,9 @@ def trimestre_actual():
 def sgr(request):
     contexto = {'sgr_version': settings.SGR_VERSION, 'mostrar_cuentas_demo': settings.SGR_CUENTAS_DEMO,
                 'logo_institucional': logo_institucional()}
+    if settings.SGR_CUENTAS_DEMO and settings.SGR_CLAVE_DEMO_VISIBLE:
+        from cuentas.inicial import CLAVE_DEMO
+        contexto['clave_demo'] = settings.SGR_CLAVE_DEMO or CLAVE_DEMO
     if not request.user.is_authenticated:
         return contexto
     contexto.update({

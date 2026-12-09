@@ -11,16 +11,15 @@ from operator import or_
 from django.contrib import messages
 from django.core.exceptions import ValidationError
 from django.db import IntegrityError, transaction
-from django.db.models import Case, Count, IntegerField, Q, Sum, Value, When
+from django.db.models import Case, Count, IntegerField, Prefetch, Q, Sum, Value, When
 from django.db.models.functions import TruncMonth
 from django.http import FileResponse, Http404, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
-from django.utils import timezone
 from django.views.decorators.http import require_POST
 
 from atenciones.models import Atencion, SeguimientoAtencion, Solicitante
-from catalogos.models import Cargo, Delegacion, ItemMedicion, Sector
+from catalogos.models import Cargo, Delegacion, Sector
 from core.excel import respuesta_excel
 from core.models import registrar
 from core.paginacion import paginar
@@ -33,16 +32,14 @@ from .forms import (ActividadForm, AusenciaForm, EnviarCompromisoForm, EstadoAct
 from .models import (Actividad, Ausencia, Evidencia, HistorialActividad, MetaCargo, Observacion, Periodo)
 from .reglas import (MAX_INGRESOS_DIARIOS, aplicar_reglas_de_puntaje, fecha_minima_de_ingreso, hoy,
                      ingresos_del_dia, validar_cupo_diario, validar_fecha_actividad)
+# Reglas compartidas con la API de la app móvil (EV4): mismas condiciones en la web y en el teléfono
+from .servicios import (adjuntar_evidencia, cambiar_estado, decidir_validacion, puede_mover,  # noqa: F401
+                        puede_subir_evidencia, puede_validar, ve_equipo)
 
 
 # ---------------------------------------------------------------------------
 # Utilidades de alcance
 # ---------------------------------------------------------------------------
-def ve_equipo(usuario):
-    """Delegado, coordinación y consulta ven a todo el equipo; el funcionario, lo suyo."""
-    return usuario.alcance_global or usuario.tiene_permiso('validacion', 'ver')
-
-
 def equipo(request):
     """Funcionarios activos de la delegación activa."""
     if not request.delegacion_activa:
@@ -260,35 +257,16 @@ def actividad_ver(request, pk):
     actividad = obtener_actividad(request, pk)
     if actividad is None:
         return denegar(request, f'actividad {pk} fuera de alcance')
-    es_responsable = actividad.funcionario_id == request.user.pk
-    puede_seguir = es_responsable or request.user.tiene_permiso('validacion', 'editar')
+    puede_seguir = puede_mover(request.user, actividad)
     return render(request, 'gestion/actividad_ver.html', {
         'a': actividad, 'historial': actividad.historial.select_related('usuario'),
         'evidencias': actividad.evidencias.select_related('subida_por'),
         'form_estado': EstadoActividadForm(actividad=actividad) if puede_seguir and actividad.periodo.abierto else None,
-        'form_evidencia': EvidenciaForm() if (es_responsable and request.user.tiene_permiso('evidencias', 'crear')
+        'form_evidencia': EvidenciaForm() if (puede_subir_evidencia(request.user, actividad)
                                               and actividad.periodo.abierto) else None,
-        'puede_validar': (request.user.tiene_permiso('validacion', 'editar') and not es_responsable
-                          and actividad.periodo.abierto),
+        'puede_validar': puede_validar(request.user, actividad) and actividad.periodo.abierto,
         'nueva': request.GET.get('nueva') == '1',
     })
-
-
-def puede_mover(usuario, actividad):
-    """Cambia el estado del TUBO el responsable de la solicitud o quien valida (delegado o coordinación)."""
-    return usuario.tiene_permiso('actividades', 'crear') and (
-        actividad.funcionario_id == usuario.pk or usuario.tiene_permiso('validacion', 'editar'))
-
-
-def cambiar_estado(request, actividad, estado, observacion):
-    """Cambio de estado común a la ficha y al TUBO en tarjetas: fecha de cierre, historial y auditoría."""
-    anterior = actividad.estado
-    actividad.estado = estado
-    actividad.fecha_cierre = hoy() if estado == Actividad.REALIZADO else None
-    actividad.save(update_fields=['estado', 'fecha_cierre'])
-    HistorialActividad.objects.create(actividad=actividad, usuario=request.user, estado_anterior=anterior,
-                                      estado_nuevo=estado, observacion=observacion)
-    registrar(request, 'CAMBIO_ESTADO', 'actividades', actividad.pk, f'{anterior} → {estado}')
 
 
 @require_POST
@@ -354,16 +332,17 @@ def actividad_mover(request, pk):
 @permiso_requerido('evidencias', 'crear')
 def evidencia_subir(request, pk):
     actividad = obtener_actividad(request, pk)
-    if actividad is None or actividad.funcionario_id != request.user.pk:
+    if actividad is None or not puede_subir_evidencia(request.user, actividad):
         return denegar(request, f'evidencia para actividad {pk} ajena')
+    if not actividad.periodo.abierto:
+        messages.error(request, 'El período está cerrado: ya no se adjuntan evidencias.')
+        return redirect('actividad_ver', pk=pk)
     form = EvidenciaForm(request.POST, request.FILES)
     if form.is_valid():
-        archivo = form.cleaned_data['archivo']
-        evidencia = Evidencia.objects.create(
-            actividad=actividad, archivo=archivo, nombre_original=archivo.name[:150], tipo_mime=form.tipo_mime,
-            tamano=archivo.size, descripcion=form.cleaned_data['descripcion'], subida_por=request.user)
-        registrar(request, 'ALTA', 'evidencias', evidencia.pk, f'{actividad.folio} · {evidencia.nombre_original}')
-        messages.success(request, 'Evidencia adjuntada.')
+        _, volvio = adjuntar_evidencia(request, actividad, form.cleaned_data['archivo'], form.tipo_mime,
+                                       form.cleaned_data['descripcion'])
+        messages.success(request, 'Evidencia adjuntada. La actividad volvió a revisión.' if volvio
+                         else 'Evidencia adjuntada.')
     else:
         messages.error(request, ' '.join(e for errores in form.errors.values() for e in errores))
     return redirect('actividad_ver', pk=pk)
@@ -387,14 +366,33 @@ def evidencia_descargar(request, pk):
                         content_type=evidencia.tipo_mime)
 
 
+@permiso_requerido('evidencias', 'ver')
+def evidencia_ver(request, pk):
+    """
+    Vista previa de una fotografía (EV4: quien aprueba revisa la evidencia en la misma bandeja).
+    Mismo control de alcance que la descarga; solo JPG y PNG se muestran en el navegador, el resto se descarga.
+    """
+    evidencia = get_object_or_404(Evidencia.objects.select_related('actividad'), pk=pk)
+    if obtener_actividad(request, evidencia.actividad_id) is None:
+        return denegar(request, f'evidencia {pk} fuera de alcance')
+    if not evidencia.es_imagen:
+        return redirect('evidencia_descargar', pk=pk)
+    return FileResponse(evidencia.archivo.open('rb'), as_attachment=False, filename=evidencia.nombre_original,
+                        content_type=evidencia.tipo_mime)
+
+
 # ---------------------------------------------------------------------------
 # Validación por el delegado
 # ---------------------------------------------------------------------------
 @permiso_requerido('validacion', 'ver')
 def validacion(request):
+    # EV4: primero las que ya traen evidencia (listas para revisar la foto y aprobar), luego por fecha
     consulta = actividades_visibles(request).filter(validacion=Actividad.VALIDACION_PENDIENTE,
                                                     periodo__estado=Periodo.ABIERTO).annotate(
-        total_evidencias=Count('evidencias')).order_by('fecha', 'id')
+        total_evidencias=Count('evidencias'),
+        sin_evidencia=Case(When(total_evidencias=0, then=Value(1)), default=Value(0), output_field=IntegerField()),
+    ).prefetch_related(Prefetch('evidencias', queryset=Evidencia.objects.order_by('-subida_en'))).order_by(
+        'sin_evidencia', 'fecha', 'id')
     pagina = paginar(request, consulta)
     return render(request, 'gestion/validacion.html', {
         'pagina': pagina, 'puede_validar': request.user.tiene_permiso('validacion', 'editar')})
@@ -406,18 +404,13 @@ def validar(request, pk):
     actividad = obtener_actividad(request, pk)
     if actividad is None:
         return denegar(request, f'validación de actividad {pk} fuera de alcance')
-    if actividad.funcionario_id == request.user.pk:
+    if not puede_validar(request.user, actividad):
         return denegar(request, f'actividad {pk}: nadie valida sus propias actividades')
     form = ValidacionForm(request.POST)
     if not actividad.periodo.abierto:
         messages.error(request, 'El período está cerrado.')
     elif form.is_valid():
-        actividad.validacion = form.cleaned_data['decision']
-        actividad.motivo_rechazo = form.cleaned_data['motivo'] if actividad.validacion == Actividad.RECHAZADA else ''
-        actividad.validada_por, actividad.validada_en = request.user, timezone.now()
-        actividad.save(update_fields=['validacion', 'motivo_rechazo', 'validada_por', 'validada_en'])
-        registrar(request, 'MODIFICACION', 'validacion', actividad.pk,
-                  f'{actividad.folio} {actividad.validacion} {actividad.motivo_rechazo}'[:500])
+        decidir_validacion(request, actividad, form.cleaned_data['decision'], form.cleaned_data['motivo'].strip())
         messages.success(request, f'{actividad.folio} {actividad.get_validacion_display().lower()}.')
     else:
         messages.error(request, ' '.join(e for errores in form.errors.values() for e in errores))

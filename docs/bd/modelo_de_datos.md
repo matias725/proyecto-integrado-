@@ -1,6 +1,6 @@
 # Modelo de datos · SGR La Serena (EV2)
 
-Base de datos relacional en **MySQL 8.0** (producción, AWS EC2) y SQLite (desarrollo y pruebas). El esquema lo generan las migraciones de Django; el volcado equivalente está en [`sgr_ev2_esquema_mysql.sql`](sgr_ev2_esquema_mysql.sql) (36 tablas, `utf8mb4_0900_ai_ci`, InnoDB; actualizado en la EV3 con la directiva vecinal y el TUBO de cartas).
+Base de datos relacional en **MySQL 8.0** (producción, AWS EC2) y SQLite (desarrollo y pruebas). El esquema lo generan las migraciones de Django; el volcado equivalente está en [`sgr_ev2_esquema_mysql.sql`](sgr_ev2_esquema_mysql.sql) (37 tablas, `utf8mb4_0900_ai_ci`, InnoDB; actualizado en la EV3 con la directiva vecinal y el TUBO de cartas, y en la EV4 con las sesiones de la app móvil).
 
 | Archivo | Contenido |
 |---|---|
@@ -67,6 +67,7 @@ erDiagram
     USUARIO |o--o{ CARTA : "hace el seguimiento"
     CARTA ||--o{ HISTORIAL_CARTA : "cambia de estado"
     USUARIO |o--o{ AUDITORIA : genera
+    USUARIO ||--o{ TOKEN_APP : "inicia sesión en la app"
 
     USUARIO {
         bigint id PK
@@ -214,6 +215,16 @@ erDiagram
         varchar estado_nuevo
         varchar observacion
     }
+    TOKEN_APP {
+        bigint id PK
+        bigint usuario_id FK
+        char huella UK "SHA-256 del token; el token nunca se guarda"
+        varchar dispositivo
+        datetime creado
+        datetime usado "último uso"
+        datetime vence
+        datetime revocado "null mientras está abierta"
+    }
 ```
 
 ### Entidades por módulo
@@ -227,6 +238,7 @@ erDiagram
 | Organizaciones | `gestion_tipoorganizacion`, `gestion_organizacion`, `gestion_encargadoorganizacion`, `gestion_dirigenteorganizacion` | Base JJVV y organizaciones funcionales por territorio y sector, con hasta 3 funcionarios municipales encargados (revisión EV2) y su directiva vecinal por RUT |
 | TUBO de cartas | `cartas_carta`, `cartas_historialcarta` | Hoja «TUBO CARTAS»: cartas de Oficina de Partes de cada delegación y su seguimiento (EV3) |
 | Control | `core_auditoria` | Bitácora de operaciones y accesos denegados |
+| App móvil | `api_tokenapp` | Sesiones de la app (EV4): huella SHA-256 del token, dispositivo, vencimiento y cierre |
 
 ### Del Excel a la base
 
@@ -288,6 +300,8 @@ erDiagram
 | Una organización por registro de personalidad jurídica | `UNIQUE (registro_pj)` |
 | Carta de la delegación activa y su seguimiento | `cartas_carta.delegacion_id` lo asigna el servidor; el encargado y la organización deben ser de esa delegación (formulario, prueba PY-02); `fecha_cierre` se fija al cerrar y se borra al reabrir; cada cambio de estado deja una fila en `cartas_historialcarta` (PY-05, PY-07) |
 | Cupo diario (regla 3) bajo concurrencia | `SELECT … FOR UPDATE` sobre el usuario dentro de la transacción del registro |
+| Sesiones de la app | `UNIQUE (huella)` en `api_tokenapp`; índice `token_usuario_abierto (usuario_id, revocado)` para contar las sesiones abiertas (máximo 5 por cuenta) y cerrarlas todas al cambiar la contraseña (AM-04, AM-06) |
+| Aprobación y corrección de evidencias | Al aprobar o rechazar quedan `validacion`, `validada_por_id` y `validada_en` en la actividad, más la fila de auditoría; una nueva evidencia sobre una actividad rechazada la devuelve a «Por validar» conservando `motivo_rechazo` (AM-14, AC-03) |
 
 ---
 

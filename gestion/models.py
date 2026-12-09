@@ -519,6 +519,11 @@ class Evidencia(models.Model):
         ordering = ['-subida_en']
         verbose_name = 'evidencia'
 
+    @property
+    def es_imagen(self):
+        """JPG o PNG (validados por contenido al subir): se pueden mostrar como vista previa."""
+        return self.tipo_mime in ('image/jpeg', 'image/png')
+
 
 # ---------------------------------------------------------------------------
 # Semáforo: ausencias que ajustan la meta (regla 9)

@@ -8,7 +8,9 @@ Para quien mantiene o extiende el sistema. La instalación está en [`../instala
 
 ```mermaid
 flowchart LR
-    N[Navegador<br/>HTML + sgr.js + SweetAlert2] -->|HTTP| X[Nginx<br/>estáticos y proxy]
+    N[Navegador<br/>HTML + sgr.js + SweetAlert2] -->|HTTPS| CF[Amazon CloudFront<br/>certificado de AWS]
+    APP[App móvil Android<br/>React Native · Expo] -->|HTTPS · token| CF
+    CF -->|HTTP 80| X[Nginx<br/>estáticos y proxy]
     X --> G[Gunicorn<br/>3 procesos]
     G --> D[Django 5.2]
     D --> M[(MySQL 8)]
@@ -17,7 +19,9 @@ flowchart LR
     D -.->|SMTP| S[Correo]
 ```
 
-- **Monolito Django** con plantillas del servidor: no hay API pública ni framework de JavaScript. El JavaScript (`static/js/sgr.js`) solo mejora la experiencia (validación previa, confirmaciones, lista dependiente, medidores) y el sistema funciona igual si falla.
+- **Monolito Django** con plantillas del servidor y sin framework de JavaScript. El JavaScript (`static/js/sgr.js`) solo mejora la experiencia (validación previa, confirmaciones, lista dependiente, medidores, TUBO arrastrable) y el sistema funciona igual si falla.
+- **API REST para la app móvil (EV4)** en la app `api` (`/api/v1/`): JSON con autenticación por token. No usa la sesión de la web y aplica las mismas reglas que las pantallas, porque ambas llaman a `gestion/servicios.py`.
+- **HTTPS con Amazon CloudFront (EV4)** delante de la instancia: certificado de AWS, redirección a HTTPS, cookies `Secure` y HSTS; Nginx pasa a Django el protocolo y la IP del visitante que informa CloudFront.
 - **Sin dependencias en CDN**: Bootstrap Icons y SweetAlert2 están en `static/vendor/`, lo que permite una CSP `'self'`.
 - **Configuración por variables de entorno** (`.env`), nunca en el código.
 
@@ -48,12 +52,15 @@ atenciones/     Atención a vecinos por RUT (EV1), con estado y seguimiento (Seg
 gestion/        Matriz SGR: modelos, reglas.py, calculos.py, forms.py, views.py,
                 importacion.py (base JJVV), inicial.py (períodos, metas y demostración)
 cartas/         TUBO de cartas (hoja «TUBO CARTAS»): Carta, HistorialCarta, vistas, formularios y demostración
+api/            API de la app móvil (EV4): TokenApp (models.py), autenticacion.py, serializacion.py, views.py, urls.py
+gestion/servicios.py   reglas compartidas por la web y la API: mover en el TUBO, adjuntar evidencia, aprobar o rechazar
 templates/      layouts/, parciales/, una carpeta por app
 static/         css/sgr.css, js/sgr.js, vendor/, img/
-pruebas/        pruebas funcionales (285)            pruebas_ui/  navegador real (26)
+pruebas/        pruebas funcionales (307)            pruebas_ui/  navegador real (27)
 pruebas_estres/ Locust y monitor de recursos       scripts/     matriz de pruebas, EXPLAIN, SQL
-deploy/         instalar_ec2.sh, actualizar.sh, sgr.service, nginx-sgr.conf
-docs/           bd/, seguridad/, pruebas/, manuales/
+deploy/         instalar_ec2.sh, actualizar.sh, sgr.service, nginx-sgr.conf,
+                crear_cloudfront.sh, configurar_cloudfront.sh, nginx-sgr-cloudfront.conf (EV4)
+docs/           bd/, seguridad/, pruebas/, manuales/, movil/ (notas de la app), entrega_final/ (EV4)
 ```
 
 ---
@@ -106,6 +113,41 @@ Permisos nuevos: `sectores.*` (coordinador: todos; delegado: ver, crear y editar
 | Columna «Vencida» en el TUBO de cartas (`ev3-3.2.0`) | `Carta.VENCIDA` (migración `cartas/0002`), `Carta.ABIERTOS`, `Carta.filtro_vencidas()`, `Carta.error_al_pasar_a()`, `carta_mover`, `CartaForm`, `EstadoCartaForm`, `templates/cartas/tubo.html`, `inicial._demo_columna_vencida` | Mismo criterio que en Compromisos: solo pasa a `VENCIDA` una carta con la fecha de actividad ya pasada (servidor, columna con `data-solo-vencidas` y opción deshabilitada); no se ofrece al registrar y, al editar, una carta «Vencida» no puede quedar con la actividad en el futuro. No es un estado cerrado (no fija `fecha_cierre`) y cuenta entre las que aplican, como pendiente. En tableros de 5 columnas la marca de plazo se parte en dos líneas en vez de ensanchar la tarjeta |
 
 Permisos nuevos: `cartas.*` (delegado: todos; funcionario: ver, crear y editar; coordinador y consultor: ver). `sgr_inicializar` los aplica al actualizar; con `--demo` crea cartas ficticias si no hay ninguna.
+
+### Entrega final EV4 (`ev4-4.0.0`)
+
+| Cambio | Dónde | Detalle |
+|---|---|---|
+| Reglas compartidas web y API | `gestion/servicios.py` | `ve_equipo`, `puede_mover`, `puede_subir_evidencia`, `puede_validar` (nadie valida lo propio), `cambiar_estado`, `adjuntar_evidencia` y `decidir_validacion`. Las vistas web (`gestion/views.py`) y la API los usan, así una regla no puede quedar distinta en un camino |
+| Aprobación por la coordinación | `cuentas/inicial.py` (Coordinador con `validacion.editar`), `gestion/views.py` (`validacion`, `validar`, `evidencia_ver`), `templates/gestion/validacion.html`, `actividad_ver.html` | La bandeja ordena primero las actividades con evidencia y muestra hasta 3 miniaturas por fila; `evidencias/<pk>/ver/` entrega JPG/PNG para verse en el navegador (con el mismo control de alcance que la descarga) y manda a descargar los PDF. La coordinación no mueve tarjetas: la ficha le ofrece aprobar, no cambiar el estado |
+| Corrección tras un rechazo | `adjuntar_evidencia` | Una evidencia nueva sobre una actividad rechazada la devuelve a «Por validar» (borra quién y cuándo, conserva el motivo) y lo registra en la auditoría; la ficha y la bandeja muestran «Corregida tras un rechazo · se pidió: …». En un período cerrado ya no se adjuntan evidencias (antes solo se ocultaba el formulario) |
+| API de la app | `api/` (migración `api/0001`) | Ver la tabla de la sección 3.1 |
+| HTTPS con CloudFront | `deploy/crear_cloudfront.sh` (CloudShell), `deploy/configurar_cloudfront.sh` (instancia), `deploy/nginx-sgr-cloudfront.conf`, `SGR_CLOUDFRONT` | Distribución sin caché para páginas y API (reenvía todos los encabezados, incluido `Authorization`) y con caché para `/static/*`. Nginx traduce `CloudFront-Forwarded-Proto` a `X-Forwarded-Proto` (Django lo usa con `SGR_HTTPS=1`) y redirige la IP a la dirección HTTPS salvo `/salud/`. `core.seguridad.ip_cliente` toma la IP del visitante de `CloudFront-Viewer-Address`: sin esto, todos los visitantes que pasan por el mismo borde de CloudFront compartirían el límite de intentos |
+| Contraseña de demostración fuera del repositorio | `SGR_CLAVE_DEMO`, `SGR_CLAVE_DEMO_VISIBLE`, `sgr_inicializar --renovar-claves-demo`, `core/context_processors.py`, `cuentas/acceso.html` | En AWS la contraseña de las cuentas de evaluación se define en el `.env`; la pantalla de acceso puede mostrar los usuarios sin la contraseña; el comando la renueva en las cuentas existentes y cierra sus sesiones de app |
+| Evidencias de demostración | `gestion/demo_evidencias/*.jpg`, `scripts/generar_fotos_demo.py`, `inicial._demo_evidencias` | 4 ilustraciones sintéticas (marcadas como tales) asociadas a compromisos realizados de la Delegación Rural, por aprobar; solo se cargan si no existen |
+| Verificación del despliegue | `scripts/verificar_despliegue.py` | Controles de funcionamiento y OWASP contra la URL publicada, solo con la biblioteca estándar |
+
+### 3.1 API de la app móvil
+
+Referencia completa con ejemplos: [`../movil/notas_app_movil.md`](../movil/notas_app_movil.md).
+
+| Método y ruta (`/api/v1/…`) | Permiso | Qué hace |
+|---|---|---|
+| `GET /` | — | Prueba de conexión (versión) |
+| `POST /sesion/` · `DELETE /sesion/` | — | Inicia sesión (usa `AccesoForm`: bloqueo, mensaje genérico, auditoría; cuenta en el límite por IP) · cierra la sesión del dispositivo |
+| `GET /yo/` | sesión | Perfil, delegaciones y qué puede hacer |
+| `GET /resumen/` | `agenda.ver` | Conteos del período para la pantalla de inicio |
+| `GET /compromisos/` · `GET /compromisos/{id}/` | `agenda.ver` | Lista paginada con filtros · ficha con evidencias, historial y permisos |
+| `POST /compromisos/{id}/evidencias/` | `evidencias.crear` | Sube la foto (multipart; `EvidenciaForm` y `adjuntar_evidencia`) |
+| `POST /compromisos/{id}/estado/` | `actividades.crear` | Mueve en el TUBO (`cambiar_estado`, `error_al_pasar_a`) |
+| `GET /aprobaciones/` | `validacion.editar` | Bandeja por aprobar (por defecto solo con evidencia, sin los propios) |
+| `POST /compromisos/{id}/aprobacion/` | `validacion.editar` | Aprueba o rechaza con motivo (`ValidacionForm`, `decidir_validacion`) |
+| `GET /evidencias/{id}/archivo` | `evidencias.ver` | La foto, con el mismo alcance |
+
+- **Token:** `TokenApp.emitir()` crea `sgr_` + 43 caracteres aleatorios (`secrets.token_urlsafe(32)`) y guarda solo su SHA-256 (`huella`, única). `TokenApp.vigente()` exige que no esté vencido (`SGR_API_TOKEN_HORAS`, 168 por defecto) ni cerrado y que la cuenta y su rol sigan activos. Máximo 5 sesiones abiertas por cuenta; cambiar la contraseña (recuperación o bienvenida) cierra todas.
+- **Puerta de entrada:** el decorador `api()` (`api/autenticacion.py`) responde las peticiones previas CORS, valida el método (405 con `Allow`), el token (401) y el permiso (403, con auditoría), arma `request.user` y `request.delegaciones_autorizadas` y exime de CSRF (no hay cookies en juego). Todas las respuestas llevan `Cache-Control: no-store` y CORS abierto solo en `/api/`.
+- **Alcance:** `_compromisos_visibles` = actividades con fecha de compromiso de las delegaciones autorizadas; el funcionario solo las suyas. Fuera de alcance responde 404 y queda en la auditoría.
+- **Datos personales:** los JSON no incluyen nombre ni teléfono del vecino (`api/serializacion.py`).
 
 ---
 
@@ -222,8 +264,8 @@ for a in Actividad.objects.all():
 ## 8. Pruebas
 
 ```bash
-python manage.py test pruebas          # 285 pruebas funcionales (≈ 60 s en SQLite, ≈ 130 s en MySQL)
-python manage.py test pruebas_ui       # 26 pruebas en Chromium con capturas en docs/pruebas/evidencias/
+python manage.py test pruebas          # 307 pruebas funcionales (≈ 60 s en SQLite, ≈ 130 s en MySQL)
+python manage.py test pruebas_ui       # 27 pruebas en Chromium con capturas en docs/pruebas/evidencias/
 ```
 
 Cada prueba lleva un identificador en la primera línea de su docstring (`RG-07 · …`) que la matriz de pruebas cruza con los casos funcionales. El plan completo está en [`../pruebas/plan_de_pruebas_ev2.md`](../pruebas/plan_de_pruebas_ev2.md).
@@ -240,3 +282,5 @@ Cada prueba lleva un identificador en la primera línea de su docstring (`RG-07 
 | Respaldo de evidencias | `tar czf evidencias_$(date +%F).tgz -C /opt/sgr archivos` |
 | Publicar versión nueva | `sudo bash /opt/sgr/app/deploy/actualizar.sh` |
 | Salud | `curl http://127.0.0.1:8000/salud/` |
+| Verificar lo publicado (desde cualquier equipo) | `python scripts/verificar_despliegue.py https://DOMINIO-CLOUDFRONT` |
+| Sesiones abiertas de la app de una cuenta | `sudo -u sgr /opt/sgr/venv/bin/python manage.py shell -c "from api.models import TokenApp; print(TokenApp.objects.filter(usuario__nombre_usuario='bcastillo', revocado__isnull=True).count())"` |

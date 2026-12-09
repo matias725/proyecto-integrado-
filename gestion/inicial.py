@@ -6,14 +6,15 @@ Es idempotente. Ningún dato corresponde a personas reales.
 
 import random
 from datetime import date, timedelta
+from pathlib import Path
 
 from django.core.files.base import ContentFile
 from django.db import transaction
 
 from catalogos.models import Cargo, Delegacion, ItemMedicion, Sector
 
-from .models import (Actividad, Ausencia, EncargadoOrganizacion, HistorialActividad, MetaCargo, Observacion,
-                     Organizacion, Periodo, TipoOrganizacion)
+from .models import (Actividad, Ausencia, EncargadoOrganizacion, Evidencia, HistorialActividad, MetaCargo,
+                     Observacion, Organizacion, Periodo, TipoOrganizacion)
 from .reglas import MAX_INGRESOS_DIARIOS, aplicar_reglas_de_puntaje, hoy, ultimo_dia_de_ingreso
 
 PDF_DEMO = b'%PDF-1.4\n% Respaldo de demostracion SGR\n1 0 obj<<>>endobj\ntrailer<<>>\n%%EOF\n'
@@ -164,6 +165,46 @@ def _demo_columna_vencido(periodo):
     Actividad.objects.bulk_update(elegidas, ['estado'], batch_size=500)
 
 
+# EV4 · fotografías sintéticas (scripts/generar_fotos_demo.py) para compromisos de la Delegación Rural:
+# archivo, palabra del título del compromiso que la recibe y descripción de la evidencia
+FOTOS_DEMO = [
+    ('registro-operativo-limpieza.jpg', 'Operativo de limpieza', 'Microbasural retirado: sitio despejado'),
+    ('registro-taller-proyectos.jpg', 'Taller de formulación', 'Taller realizado con dirigentes de la sede vecinal'),
+    ('registro-desmalezado.jpg', 'desmalezado', 'Maleza y ramas retiradas, vereda despejada'),
+    ('registro-alumbrado.jpg', 'alumbrado', 'Luminaria encendida después de la reparación'),
+]
+
+
+def _demo_evidencias(periodo):
+    """EV4, demostración: cuatro compromisos realizados de la Delegación Rural ya tienen su fotografía de evidencia y
+    esperan aprobación, para mostrar la bandeja de la coordinación y la app móvil desde el primer momento.
+    Solo actúa si todavía no hay evidencias de demostración (no toca las que suba el equipo)."""
+    if Evidencia.objects.filter(nombre_original__in=[f[0] for f in FOTOS_DEMO]).exists():
+        return
+    carpeta = Path(__file__).resolve().parent / 'demo_evidencias'
+    preferidos = ['bcastillo', 'cvega']
+    usadas = set()
+    for nombre, palabra, descripcion in FOTOS_DEMO:
+        candidatos = list(Actividad.objects.filter(
+            periodo=periodo, delegacion__codigo='DEL06', fecha_compromiso__isnull=False,
+            estado=Actividad.REALIZADO, titulo__icontains=palabra,
+        ).exclude(pk__in=usadas).select_related('funcionario').order_by('-fecha', '-id'))
+        if not candidatos or not (carpeta / nombre).exists():
+            continue
+        # Primero uno que espere aprobación; si no, el más reciente (de Bruno o Camila si se puede)
+        candidatos.sort(key=lambda a: (a.validacion != Actividad.VALIDACION_PENDIENTE,
+                                       a.funcionario.nombre_usuario not in preferidos))
+        actividad = candidatos[0]
+        if actividad.validacion != Actividad.VALIDACION_PENDIENTE:      # la foto recién llegó: queda por aprobar
+            Actividad.objects.filter(pk=actividad.pk).update(
+                validacion=Actividad.VALIDACION_PENDIENTE, validada_por=None, validada_en=None, motivo_rechazo='')
+        contenido = (carpeta / nombre).read_bytes()
+        Evidencia.objects.create(actividad=actividad, archivo=ContentFile(contenido, name=nombre),
+                                 nombre_original=nombre, tipo_mime='image/jpeg', tamano=len(contenido),
+                                 descripcion=descripcion, subida_por=actividad.funcionario)
+        usadas.add(actividad.pk)
+
+
 def cargar_demo_matriz():
     """Datos de demostración del período abierto, generados respetando las 10 reglas."""
     from cuentas.models import Usuario
@@ -183,6 +224,7 @@ def cargar_demo_matriz():
         return
     if Actividad.objects.filter(periodo=periodo).exists():
         _demo_columna_vencido(periodo)
+        _demo_evidencias(periodo)
         return
     azar = random.Random(2026)
     dia_fin = min(hoy() - timedelta(days=1), periodo.termino)
@@ -246,6 +288,7 @@ def cargar_demo_matriz():
         HistorialActividad(actividad=a, usuario=a.funcionario, estado_nuevo=a.estado, observacion='Ingreso')
         for a in Actividad.objects.filter(periodo=periodo)], batch_size=500)
     _demo_columna_vencido(periodo)
+    _demo_evidencias(periodo)
 
     rural = delegaciones['DEL06']
     jefa = delegado.get('DEL06')

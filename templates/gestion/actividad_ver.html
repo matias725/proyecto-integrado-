@@ -9,7 +9,7 @@
 
 {% block contenido %}
 {% if a.puntua %}
-<div class="aviso exito"><i class="bi bi-check-circle" aria-hidden="true"></i><div>Esta actividad suma puntaje en «{{ a.item.nombre }}»{% if a.estado != 'REALIZADO' %} cuando quede realizada{% endif %}{% if a.validacion == 'RECHAZADA' %}, salvo que fue rechazada por el delegado{% endif %}.</div></div>
+<div class="aviso exito"><i class="bi bi-check-circle" aria-hidden="true"></i><div>Esta actividad suma puntaje en «{{ a.item.nombre }}»{% if a.estado != 'REALIZADO' %} cuando quede realizada{% endif %}{% if a.validacion == 'RECHAZADA' %}, salvo que fue rechazada al validarla{% endif %}.</div></div>
 {% else %}
 <div class="aviso alerta"><i class="bi bi-dash-circle" aria-hidden="true"></i><div><b>No suma puntaje.</b> {{ a.motivo_sin_puntaje }}</div></div>
 {% endif %}
@@ -26,7 +26,7 @@
             <tr><th>Territorio</th><td>{{ a.lugar }}{% if a.area_apoyo %} <span class="ruta">· apoyo: {{ a.area_apoyo }}</span>{% endif %}</td></tr>
             <tr><th>Estado</th><td>{% estado a.estado %}{% if a.fecha_compromiso %} <span class="ruta">· compromiso {{ a.fecha_compromiso|date:"d-m-Y" }}{% if a.vencida %} (vencido){% endif %}</span>{% endif %}</td></tr>
             <tr><th>Validación</th><td>{% if a.validacion == 'PENDIENTE' %}{% estado 'POR_VALIDAR' %}{% else %}{% estado a.validacion %} <span class="ruta">· {{ a.validada_por.nombre }} {{ a.validada_en|date:"d-m-Y H:i" }}</span>{% endif %}
-                {% if a.motivo_rechazo %}<div class="ruta">Motivo: {{ a.motivo_rechazo }}</div>{% endif %}</td></tr>
+                {% if a.motivo_rechazo %}<div class="ruta">{% if a.validacion == 'PENDIENTE' %}Corregida tras un rechazo · se pidió: {% else %}Motivo: {% endif %}{{ a.motivo_rechazo }}</div>{% endif %}</td></tr>
         </table>
         {% if puede_validar and a.validacion == 'PENDIENTE' %}
         <div class="panel-pie">
@@ -61,7 +61,7 @@
             <div class="panel-cabecera"><h2>Evidencias</h2><span class="espacio"></span><span class="ruta">{{ evidencias|length }} archivo{{ evidencias|length|pluralize }}</span></div>
             {% if evidencias %}
             <table class="tabla">
-                {% for e in evidencias %}<tr><td><a href="{% url 'evidencia_descargar' e.pk %}"><i class="bi bi-paperclip" aria-hidden="true"></i> {{ e.nombre_original }}</a><div class="ruta">{{ e.descripcion }}</div></td><td class="num">{{ e.tamano|filesizeformat }}</td><td>{{ e.subida_en|date:"d-m-Y H:i" }}</td></tr>{% endfor %}
+                {% for e in evidencias %}<tr>{% if e.es_imagen %}<td class="celda-miniatura"><a href="{% url 'evidencia_ver' e.pk %}" target="_blank" rel="noopener" title="Ver la fotografía"><img class="miniatura" src="{% url 'evidencia_ver' e.pk %}" alt="Fotografía {{ e.nombre_original }}" loading="lazy"></a></td>{% else %}<td class="celda-miniatura"><span class="miniatura-archivo"><i class="bi bi-file-earmark-pdf" aria-hidden="true"></i></span></td>{% endif %}<td><a href="{% url 'evidencia_descargar' e.pk %}"><i class="bi bi-paperclip" aria-hidden="true"></i> {{ e.nombre_original }}</a><div class="ruta">{{ e.descripcion|default:'Sin descripción' }} · {{ e.subida_por.nombre }}</div></td><td class="num">{{ e.tamano|filesizeformat }}</td><td>{{ e.subida_en|date:"d-m-Y H:i" }}</td></tr>{% endfor %}
             </table>
             {% endif %}
             {% if form_evidencia %}

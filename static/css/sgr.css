@@ -774,3 +774,13 @@ body.menu-abierto::after { content: ""; position: fixed; inset: 0; background: r
 @media (max-width: 1180px) { .columnas-tubo.columnas-5 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 900px) { .columnas-tubo.columnas-5 { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 560px) { .columnas-tubo.columnas-5 { grid-template-columns: 1fr; } }
+
+/* ---------- EV4: vista previa de evidencias para quien aprueba ---------- */
+.miniaturas { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.miniatura { width: 56px; height: 56px; object-fit: cover; border-radius: 6px; border: 1px solid var(--linea);
+    display: block; background: var(--fondo); }
+.miniaturas a:hover .miniatura, .celda-miniatura a:hover .miniatura { outline: 2px solid var(--inst); outline-offset: 1px; }
+.miniatura-archivo { width: 56px; height: 56px; border-radius: 6px; border: 1px solid var(--linea); display: inline-flex;
+    align-items: center; justify-content: center; font-size: 1.4rem; color: var(--rojo); background: var(--fondo); }
+.celda-miniatura { width: 64px; }
+.ruta.corregida { color: var(--ambar); }

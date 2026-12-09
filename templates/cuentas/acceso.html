@@ -24,7 +24,7 @@
 {% block despues %}
 {% if mostrar_cuentas_demo %}
 <div class="tarjeta-acceso cuentas-demo">
-    <strong>Cuentas de evaluación</strong> · contraseña <code>Serena#2026</code>
+    <strong>Cuentas de evaluación</strong> · {% if clave_demo %}contraseña <code>{{ clave_demo }}</code>{% else %}la contraseña la entrega el equipo del proyecto{% endif %}
     <table>
         <tr><td>Superadministrador</td><td><button type="button" data-cuenta="admin">admin</button></td></tr>
         <tr><td>Coordinador</td><td><button type="button" data-cuenta="emunoz">emunoz</button></td></tr>
