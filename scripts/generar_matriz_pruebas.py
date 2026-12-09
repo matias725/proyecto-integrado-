@@ -399,6 +399,16 @@ CASOS = [
      'cambiar de página. 4. Escribir en la búsqueda de Compromisos sin pulsar «Filtrar».',
      'El listado muestra la cantidad elegida y conserva búsqueda y filtros; un valor ajeno vuelve a 10; la búsqueda filtra '
      'sola al dejar de escribir.', ['PH-01', 'PH-02', 'PH-03', 'UI-24'], '', MATIAS),
+    # ----- Columna «Vencido» (ev3-3.1.0) -----
+    ('CF-79', 'Columna «Vencido» en el TUBO', 'Compromisos (TUBO)', 'Funcionario bcastillo y funcionaria ftest',
+     '1. Arrastrar una solicitud con la fecha de compromiso pasada a la columna «Vencido» y anotar el motivo. '
+     '2. Intentar lo mismo con una que vence en unos días y con una que vence hoy (arrastrando, con «Mover a…», '
+     'por la URL y desde la ficha). 3. Revisar el resumen, el filtro de vencidas y la tasa de resolución. '
+     '4. Pasar la solicitud de «Vencido» a «Realizado».',
+     'El TUBO tiene 5 columnas; la vencida queda en «Vencido» con el motivo en el historial; la que está a tiempo no '
+     'entra (columna bloqueada, opción deshabilitada y rechazo del servidor); «Vencidas» cuenta las de la columna y '
+     'las que faltan por mover; «Vencido» cuenta como no resuelta y al realizarla se cierra con la fecha de hoy.',
+     ['PW-09', 'PW-10', 'PW-11', 'PW-12', 'UI-25'], 'UI-25-columna-vencido.png', CARLOS),
 ]
 
 GRUPOS = {

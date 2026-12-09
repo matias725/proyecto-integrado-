@@ -86,10 +86,10 @@ Puede registrar **hasta 7 actividades por día**. Al llegar al límite, el botó
 
 ### 3.3 Cerrar un compromiso (TUBO)
 
-**Compromisos (TUBO)** reúne todo el TUBO de trabajo. Abre en **TUBO en tarjetas**: las solicitudes con fecha de compromiso en 4 columnas (Ingresado, Pendiente, En proceso, Realizado). La pestaña **Tabla** muestra lo mismo con filtros:
+**Compromisos (TUBO)** reúne todo el TUBO de trabajo. Abre en **TUBO en tarjetas**: las solicitudes con fecha de compromiso en 5 columnas (Ingresado, Pendiente, En proceso, **Vencido**, Realizado). La pestaña **Tabla** muestra lo mismo con filtros:
 
 - **Filtros**: búsqueda (folio, actividad, solicitante o área de apoyo), período, estado, **plazo** (vencidas, vencen en 7 días, al día, realizadas), **sector**, responsable (delegado y coordinación) y rango de **fecha de compromiso**. Las listas filtran al elegir una opción; «Limpiar filtros» vuelve a mostrar todo.
-- **Resumen**: cuántas hay en el TUBO, cuántas realizadas (con la tasa de resolución frente a la meta habitual de 80 %), en proceso, ingresadas o pendientes y la tarjeta **Vencidas**: las solicitudes cuya fecha de compromiso ya pasó sin realizarse. Al pulsarla se muestran solo esas; al pulsarla de nuevo, todas.
+- **Resumen**: cuántas hay en el TUBO, cuántas realizadas (con la tasa de resolución frente a la meta habitual de 80 %), en proceso, ingresadas o pendientes y la tarjeta **Vencidas**: las solicitudes cuya fecha de compromiso ya pasó sin realizarse, estén ya en la columna «Vencido» o todavía en otra (la tarjeta indica cuántas ya están en la columna). Al pulsarla se muestran solo esas; al pulsarla de nuevo, todas.
 - **Tabla**: lo pendiente primero, ordenado por fecha de compromiso; cada fila indica los días que faltan o los días de atraso, y lo realizado aparece tachado al final.
 - **TUBO en tarjetas**: las mismas solicitudes por estado, con los filtros aplicados. **Arrastre una tarjeta a otra columna** para cambiar su estado (por ejemplo, de Pendiente a En proceso); los contadores y la tasa de resolución se actualizan al instante. Sin mouse (celular o teclado), use el menú **Mover a…** de la tarjeta. Al soltar en **Realizado** se pide confirmar y se puede anotar la respuesta entregada al vecino. Solo se pueden mover las solicitudes propias (o las del equipo, si es delegado) y solo con el período abierto; cada movimiento queda en el historial de la actividad.
 - **Exportar a Excel** descarga exactamente lo filtrado, con sector y plazo.
@@ -105,6 +105,10 @@ Para cerrar un compromiso, arrástrelo a **Realizado** en el TUBO, o abra la act
 **Tarjeta vencida.** Una solicitud vencida se ve **roja en cualquier columna**, con la marca «Vencida · N días de atraso» (como el relleno rojo de la fecha de compromiso en la hoja TUBO). Las que vencen en los próximos 7 días llevan una marca ámbar («Vence hoy», «Vence en 3 días»). Al realizarla, la marca desaparece y la tarjeta «Vencidas» baja en uno; en la tabla, la fecha de compromiso vencida aparece con fondo rojo.
 
 ![Tarjeta vencida en el TUBO](../pruebas/evidencias/UI-24-tarjeta-vencida.png)
+
+**Columna «Vencido».** Cuando una solicitud pasó su fecha de compromiso sin realizarse, **arrástrela a la columna Vencido** (o elija «Vencido» en **Mover a…**). Se pide confirmar y se puede anotar el **motivo del atraso**, que queda en el historial de la actividad. Solo entran a esa columna las solicitudes vencidas: si arrastra una que todavía está a tiempo, la columna no la recibe y en el menú la opción aparece deshabilitada. Una solicitud en «Vencido» sigue contando como no resuelta; cuando se cumpla, muévala a **Realizado**.
+
+![Tarjeta movida a la columna Vencido](../pruebas/evidencias/UI-25-columna-vencido.png)
 
 **Enviar una atención a compromiso.** Al registrar una atención puede pulsar **Guardar y enviar a compromiso**, o abrir la atención y usar el panel **Enviar a compromiso**: indique la fecha de compromiso y, si corresponde, el área de apoyo, el sector y la organización. La atención llega al TUBO como solicitud *Ingresada*, con el nombre y teléfono del vecino, y en su seguimiento queda el folio del compromiso. Una atención se envía una sola vez y debe estar abierta.
 

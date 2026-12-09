@@ -146,6 +146,24 @@ def _telefono(azar):
 
 
 @transaction.atomic
+def _demo_columna_vencido(periodo):
+    """EV3, demostración: la mitad de las solicitudes que ya pasaron su fecha de compromiso queda en la columna
+    «Vencido» del TUBO; la otra mitad sigue en su columna, marcada en rojo, para mostrar cómo se arrastran.
+    Solo actúa si la columna está vacía, así no deshace lo que se haya movido a mano."""
+    base = Actividad.objects.filter(periodo=periodo)
+    if base.filter(estado=Actividad.VENCIDO).exists():
+        return
+    elegidas = list(base.filter(fecha_compromiso__lt=hoy()).exclude(estado=Actividad.REALIZADO).order_by('id'))[::2]
+    HistorialActividad.objects.bulk_create([
+        HistorialActividad(actividad=a, usuario=a.funcionario, estado_anterior=a.estado,
+                           estado_nuevo=Actividad.VENCIDO,
+                           observacion='Movida a «Vencido»: la fecha de compromiso pasó sin realizarse.')
+        for a in elegidas])
+    for a in elegidas:
+        a.estado = Actividad.VENCIDO
+    Actividad.objects.bulk_update(elegidas, ['estado'], batch_size=500)
+
+
 def cargar_demo_matriz():
     """Datos de demostración del período abierto, generados respetando las 10 reglas."""
     from cuentas.models import Usuario
@@ -161,7 +179,10 @@ def cargar_demo_matriz():
     _cargar_demo_territorio_y_encargados()
 
     periodo = Periodo.objects.filter(estado=Periodo.ABIERTO).first()
-    if periodo is None or Actividad.objects.filter(periodo=periodo).exists():
+    if periodo is None:
+        return
+    if Actividad.objects.filter(periodo=periodo).exists():
+        _demo_columna_vencido(periodo)
         return
     azar = random.Random(2026)
     dia_fin = min(hoy() - timedelta(days=1), periodo.termino)
@@ -224,6 +245,7 @@ def cargar_demo_matriz():
     HistorialActividad.objects.bulk_create([
         HistorialActividad(actividad=a, usuario=a.funcionario, estado_nuevo=a.estado, observacion='Ingreso')
         for a in Actividad.objects.filter(periodo=periodo)], batch_size=500)
+    _demo_columna_vencido(periodo)
 
     rural = delegaciones['DEL06']
     jefa = delegado.get('DEL06')

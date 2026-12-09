@@ -128,7 +128,7 @@ erDiagram
         varchar solicitante_nombre "regla 2"
         varchar solicitante_telefono "regla 2"
         bool solicitante_es_delegado "regla 1"
-        varchar estado
+        varchar estado "ingresado, pendiente, en proceso, vencido, realizado"
         date fecha_compromiso "TUBO"
         varchar validacion
         bool puntua

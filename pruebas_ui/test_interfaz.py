@@ -575,3 +575,62 @@ class InterfazTests(StaticLiveServerTestCase):
         filas = self.p.locator('main table tbody tr').count()
         self.assertGreater(filas, 10)
         self.assertLessEqual(filas, 20)
+
+    def test_ui25_columna_vencido(self):
+        """UI-25 · Columna «Vencido»: la tarjeta vencida se arrastra ahí con el motivo del atraso; una tarjeta
+        que está a tiempo no entra (ni arrastrando ni con «Mover a…»)"""
+        from datetime import timedelta
+        from cuentas.models import Usuario
+        from gestion.models import Actividad, Periodo
+        from gestion.reglas import evaluar_puntaje, hoy
+        dueno = Usuario.objects.get(nombre_usuario='bcastillo')
+
+        def solicitud(titulo, estado, compromiso):
+            a = Actividad(periodo=Periodo.objects.get(estado=Periodo.ABIERTO), delegacion=dueno.delegaciones.first(),
+                          funcionario=dueno, item=ItemMedicion.objects.filter(medicion=ItemMedicion.TUBO).first(),
+                          fecha=hoy() - timedelta(days=10), ingresada_el=hoy() - timedelta(days=10), titulo=titulo,
+                          descripcion='Solicitud de prueba de la columna Vencido.', solicitante_nombre='Vecina',
+                          estado=estado, fecha_compromiso=compromiso)
+            a.puntua, a.motivo_sin_puntaje = evaluar_puntaje(a)
+            a.save()
+            return a
+
+        atrasada = solicitud('Retiro de escombros atrasado', Actividad.PENDIENTE, hoy() - timedelta(days=2))
+        a_tiempo = solicitud('Limpieza de canal a tiempo', Actividad.INGRESADO, hoy() + timedelta(days=5))
+        self.entrar('bcastillo')
+        self.ir('/agenda/')
+        self.assertEqual(self.p.inner_text('section.estado-vencido h3').split()[0:2], ['4.', 'VENCIDO'])
+        en_columna = int(self.p.inner_text('[data-contador="VENCIDO"]'))
+        vencidas = int(self.p.inner_text('[data-vencidas] .valor'))
+        # La que está a tiempo: la opción está deshabilitada y al arrastrarla no se mueve
+        tarjeta_ok = self.p.locator(f'li[data-folio="{a_tiempo.folio}"]')
+        self.assertTrue(tarjeta_ok.locator('option[value="VENCIDO"]').evaluate('o => o.disabled'))
+        self.arrastrar(tarjeta_ok, 'section.estado-vencido h3')
+        self.p.wait_for_timeout(400)
+        if self.p.locator('.swal2-popup').is_visible():
+            self.assertIn('todavía está a tiempo', self.dialogo().inner_text())
+            self.dialogo().locator('.swal2-confirm').click()
+        a_tiempo.refresh_from_db()
+        self.assertEqual(a_tiempo.estado, Actividad.INGRESADO)
+        self.assertEqual(self.p.locator(f'ul[data-columna="INGRESADO"] li[data-folio="{a_tiempo.folio}"]').count(), 1)
+        # La atrasada: se arrastra a «Vencido», pide el motivo y queda guardada
+        tarjeta = self.p.locator(f'li[data-folio="{atrasada.folio}"]')
+        self.arrastrar(tarjeta, 'section.estado-vencido h3')
+        dlg = self.dialogo()
+        self.assertIn(atrasada.folio, dlg.inner_text())
+        dlg.locator('textarea').fill('El área de apoyo no tuvo camión disponible.')
+        dlg.locator('.swal2-confirm').click()
+        self.p.wait_for_selector(f'ul[data-columna="VENCIDO"] li[data-folio="{atrasada.folio}"]:not(.moviendo)')
+        self.esperar('() => !document.querySelector(".tarjeta-tubo.moviendo")')
+        self.p.wait_for_timeout(300)
+        atrasada.refresh_from_db()
+        self.assertEqual(atrasada.estado, Actividad.VENCIDO)
+        self.assertEqual(atrasada.historial.latest('pk').observacion, 'El área de apoyo no tuvo camión disponible.')
+        self.assertEqual(int(self.p.inner_text('[data-contador="VENCIDO"]')), en_columna + 1)
+        self.assertEqual(int(self.p.inner_text('[data-vencidas] [data-suma="VENCIDO"]')), en_columna + 1)
+        self.assertEqual(int(self.p.inner_text('[data-vencidas] .valor')), vencidas)
+        self.assertIn('vencida', tarjeta.get_attribute('class'))
+        self.cerrar_avisos()
+        self.p.wait_for_timeout(700)
+        self.p.evaluate("document.querySelector('.resumen-tubo').scrollIntoView(); window.scrollBy(0, -90)")
+        self.evidencia('UI-25-columna-vencido')

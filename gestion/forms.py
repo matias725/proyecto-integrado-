@@ -95,6 +95,8 @@ class ActividadForm(forms.ModelForm):
         self.fields['solicitante_telefono'].help_text = 'Obligatorio para que sume. Móvil o fijo, con o sin +56.'
         self.fields['fecha_compromiso'].help_text = 'Solo si es una solicitud que queda en seguimiento (TUBO).'
         self.fields['estado'].initial = Actividad.REALIZADO
+        # Una solicitud nueva no nace vencida: a «Vencido» se pasa desde el TUBO cuando su fecha de compromiso pasó
+        self.fields['estado'].choices = [(c, n) for c, n in self.fields['estado'].choices if c != Actividad.VENCIDO]
 
     def clean_fecha(self):
         fecha = self.cleaned_data['fecha']
@@ -175,11 +177,16 @@ class EstadoActividadForm(forms.Form):
     def __init__(self, *args, actividad=None, **kwargs):
         super().__init__(*args, **kwargs)
         self.actividad = actividad
+        if actividad and actividad.error_al_pasar_a(Actividad.VENCIDO):
+            # «Vencido» solo se ofrece cuando la fecha de compromiso ya pasó
+            self.fields['estado'].choices = [(c, n) for c, n in Actividad.ESTADOS if c != Actividad.VENCIDO]
 
     def clean_estado(self):
         estado = self.cleaned_data['estado']
         if self.actividad and estado == self.actividad.estado:
             raise ValidationError('Elija un estado distinto del actual.')
+        if self.actividad and (motivo := self.actividad.error_al_pasar_a(estado)):
+            raise ValidationError(motivo)
         return estado
 
 

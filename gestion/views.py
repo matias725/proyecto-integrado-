@@ -114,7 +114,7 @@ def tablero(request):
         if ve_equipo(request.user) and request.delegacion_activa else [],
         'total_actividades': base.count(),
         'por_validar': base.filter(validacion=Actividad.VALIDACION_PENDIENTE).count(),
-        'vencidas': base.filter(fecha_compromiso__lt=hoy()).exclude(estado=Actividad.REALIZADO).count(),
+        'vencidas': base.filter(Actividad.filtro_vencidas()).count(),
         'sin_puntaje': base.filter(puntua=False).count(),
         'ingresos_hoy': ingresos_del_dia(request.user), 'max_diario': MAX_INGRESOS_DIARIOS,
     })
@@ -337,6 +337,8 @@ def actividad_mover(request, pk):
         return error('Estado no válido.', 400)
     if estado == actividad.estado:
         return error(f'{actividad.folio} ya está en «{estados[estado]}».', 400)
+    if motivo := actividad.error_al_pasar_a(estado):
+        return error(motivo, 400)
     observacion = ' '.join(request.POST.get('observacion', '').split())[:500] or (
         f'Movida en el TUBO de «{estados[actividad.estado]}» a «{estados[estado]}».')
     cambiar_estado(request, actividad, estado, observacion)
@@ -476,9 +478,10 @@ def _filtrar_compromisos(request):
         filtros.append(('Sector', Sector.objects.filter(pk=sector).first()))
         elegidos['sector'] = sector
     plazo, dia = request.GET.get('plazo', ''), hoy()
-    pendientes = consulta.exclude(estado=Actividad.REALIZADO)
+    # «Vencido» es columna propia: no entra en «vencen en 7 días» ni en «al día»
+    pendientes = consulta.exclude(estado__in=[Actividad.REALIZADO, Actividad.VENCIDO])
     if plazo == 'vencidas':
-        consulta = pendientes.filter(fecha_compromiso__lt=dia)
+        consulta = consulta.filter(Actividad.filtro_vencidas(dia))
     elif plazo == 'semana':
         consulta = pendientes.filter(fecha_compromiso__gte=dia, fecha_compromiso__lte=dia + timedelta(days=7))
     elif plazo == 'al_dia':
@@ -511,7 +514,7 @@ def agenda(request):
     por_estado = dict(consulta.order_by().values_list('estado').annotate(n=Count('id')))
     total = sum(por_estado.values())
     resueltas = por_estado.get(Actividad.REALIZADO, 0)
-    vencidas = consulta.filter(fecha_compromiso__lt=hoy()).exclude(estado=Actividad.REALIZADO).count()
+    vencidas = consulta.filter(Actividad.filtro_vencidas()).count()
     contexto = {
         'periodo': periodo, 'periodos': Periodo.objects.all(), 'hoy': hoy(), 'vista': vista, 'texto': texto,
         'estados': Actividad.ESTADOS, 'plazos': PLAZOS, 'desde': desde, 'hasta': hasta, **elegidos,
@@ -522,6 +525,7 @@ def agenda(request):
         'total': total, 'resueltas': resueltas, 'vencidas': vencidas,
         'porcentaje': resueltas / total * 100 if total else 0,
         'en_proceso': por_estado.get(Actividad.EN_PROCESO, 0),
+        'en_vencido': por_estado.get(Actividad.VENCIDO, 0),
         'por_iniciar': por_estado.get(Actividad.INGRESADO, 0) + por_estado.get(Actividad.PENDIENTE, 0),
     }
     if vista == 'tubo':
@@ -788,7 +792,7 @@ def periodos(request):
             total=Count('id'), realizadas=Count('id', filter=Q(estado=Actividad.REALIZADO)),
             suman=Count('id', filter=Q(puntua=True)),
             por_validar=Count('id', filter=Q(validacion=Actividad.VALIDACION_PENDIENTE)),
-            vencidas=Count('id', filter=Q(fecha_compromiso__lt=hoy()) & ~Q(estado=Actividad.REALIZADO)))
+            vencidas=Count('id', filter=Actividad.filtro_vencidas()))
         resumen['funcionarios'] = base.values('funcionario').distinct().count()
     return render(request, 'gestion/periodos.html', {
         'form': form, 'periodos': lista, 'abierto': abierto, 'resumen': resumen,
@@ -820,7 +824,7 @@ def periodo_ver(request, pk):
         rechazadas=Count('id', filter=Q(validacion=Actividad.RECHAZADA)),
         por_validar=Count('id', filter=Q(validacion=Actividad.VALIDACION_PENDIENTE)),
         compromisos=Count('id', filter=Q(fecha_compromiso__isnull=False)),
-        vencidas=Count('id', filter=Q(fecha_compromiso__lt=hoy()) & ~Q(estado=Actividad.REALIZADO)))
+        vencidas=Count('id', filter=Actividad.filtro_vencidas()))
     # Resultado del equipo por delegación (regla 10), con el mismo cálculo del tablero
     por_delegacion = []
     conteo_delegacion = {f['delegacion_id']: f for f in base.order_by().values('delegacion_id').annotate(

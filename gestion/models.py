@@ -332,9 +332,11 @@ class Actividad(models.Model):
     INGRESADO = 'INGRESADO'
     PENDIENTE = 'PENDIENTE'
     EN_PROCESO = 'EN_PROCESO'
+    VENCIDO = 'VENCIDO'
     REALIZADO = 'REALIZADO'
+    # EV3: columna «Vencido» del TUBO, a la que se mueve una solicitud cuya fecha de compromiso pasó sin realizarse
     ESTADOS = [(INGRESADO, 'Ingresado'), (PENDIENTE, 'Pendiente'), (EN_PROCESO, 'En proceso'),
-               (REALIZADO, 'Realizado')]
+               (VENCIDO, 'Vencido'), (REALIZADO, 'Realizado')]
 
     ACCION = 'ACCION'
     GESTION = 'GESTION'
@@ -428,10 +430,29 @@ class Actividad(models.Model):
     def cuenta_para_avance(self):
         return self.puntua and self.validacion != self.RECHAZADA and self.estado == self.REALIZADO
 
+    @classmethod
+    def filtro_vencidas(cls, dia=None):
+        """Q de las solicitudes vencidas: las que están en la columna «Vencido» y las que, en otra columna
+        abierta, ya pasaron su fecha de compromiso (todavía por mover)."""
+        from .reglas import hoy
+        return Q(estado=cls.VENCIDO) | (Q(fecha_compromiso__lt=dia or hoy()) & ~Q(estado=cls.REALIZADO))
+
     @property
     def vencida(self):
         from .reglas import hoy
-        return bool(self.fecha_compromiso and self.estado != self.REALIZADO and self.fecha_compromiso < hoy())
+        return self.estado == self.VENCIDO or bool(
+            self.fecha_compromiso and self.estado != self.REALIZADO and self.fecha_compromiso < hoy())
+
+    def error_al_pasar_a(self, estado):
+        """Motivo por el que la solicitud no puede pasar a ese estado, o '' si puede.
+        Solo va a «Vencido» una solicitud cuya fecha de compromiso ya pasó."""
+        if estado == self.VENCIDO and not (self.fecha_compromiso and self.dias_compromiso is not None
+                                           and self.dias_compromiso < 0):
+            if not self.fecha_compromiso:
+                return f'{self.folio} no tiene fecha de compromiso: no puede quedar vencida.'
+            return (f'{self.folio} todavía está a tiempo (compromiso al {self.fecha_compromiso:%d-%m-%Y}): '
+                    'solo va a «Vencido» cuando la fecha de compromiso ya pasó.')
+        return ''
 
     @property
     def dias_compromiso(self):

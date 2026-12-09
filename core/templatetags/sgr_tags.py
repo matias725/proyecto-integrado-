@@ -24,6 +24,7 @@ ESTADOS = {
     'EN_CORRECCION': ('pendiente', 'En corrección'),
     'INGRESADO': ('neutro', 'Ingresado'),
     'EN_PROCESO': ('proceso', 'En proceso'),
+    'VENCIDO': ('error', 'Vencido'),
     'REALIZADO': ('ok', 'Realizado'),
     'FINALIZADA': ('ok', 'Finalizada'),
     'NO_APLICA': ('neutro', 'No aplica'),

@@ -142,3 +142,103 @@ class TuboArrastrableTests(BaseMatriz):
         self.assertEqual((r['vencida'], r['plazo']['clase']), (True, 'vencido'))
         r = self.mover(a, Actividad.REALIZADO).json()
         self.assertEqual((r['vencida'], r['plazo']), (False, None))
+
+    # --- EV3 · Columna «Vencido» (corrección del profesor: mover la tarjeta vencida a su propia columna) ---
+
+    def test_mover_a_vencido(self):
+        """PW-09 · Columna «Vencido»: una solicitud con la fecha de compromiso pasada se mueve ahí con el motivo
+        del atraso; sigue contando como vencida y después se puede cerrar como realizada"""
+        a = self.compromiso(estado=Actividad.EN_PROCESO, fecha_compromiso=HOY - timedelta(days=3))
+        self.entrar('ftest')
+        r = self.mover(a, Actividad.VENCIDO, observacion='El área de apoyo no respondió a tiempo.')
+        self.assertEqual(r.status_code, 200)
+        datos = r.json()
+        self.assertEqual((datos['estado'], datos['nombre'], datos['vencida']), (Actividad.VENCIDO, 'Vencido', True))
+        self.assertEqual(datos['plazo']['clase'], 'vencido')
+        a.refresh_from_db()
+        self.assertEqual(a.estado, Actividad.VENCIDO)
+        self.assertIsNone(a.fecha_cierre)
+        h = a.historial.get()
+        self.assertEqual((h.estado_anterior, h.estado_nuevo), (Actividad.EN_PROCESO, Actividad.VENCIDO))
+        self.assertEqual(h.observacion, 'El área de apoyo no respondió a tiempo.')
+        r = self.client.get(reverse('agenda'))
+        self.assertEqual(r.context['vencidas'], 1)
+        self.assertEqual(r.context['en_vencido'], 1)
+        columna = next(c for c in r.context['columnas'] if c['codigo'] == Actividad.VENCIDO)
+        self.assertEqual([f.pk for f in columna['filas']], [a.pk])
+        # Desde «Vencido» se cierra como realizada (fuera de plazo)
+        r = self.mover(a, Actividad.REALIZADO).json()
+        self.assertEqual((r['estado'], r['vencida']), (Actividad.REALIZADO, False))
+        a.refresh_from_db()
+        self.assertEqual(a.fecha_cierre, HOY)
+
+    def test_vencido_solo_si_la_fecha_paso(self):
+        """PW-10 · No pasa a «Vencido» una solicitud que todavía está a tiempo: ni arrastrando, ni por la URL,
+        ni desde la ficha; en el menú «Mover a…» la opción aparece deshabilitada"""
+        a_tiempo = self.compromiso(fecha_compromiso=HOY + timedelta(days=2), titulo='A tiempo')
+        hoy_vence = self.compromiso(fecha_compromiso=HOY, titulo='Vence hoy')
+        self.entrar('ftest')
+        for actividad in (a_tiempo, hoy_vence):
+            r = self.mover(actividad, Actividad.VENCIDO)
+            self.assertEqual(r.status_code, 400)
+            self.assertIn('todavía está a tiempo', r.json()['error'])
+            actividad.refresh_from_db()
+            self.assertEqual(actividad.estado, Actividad.INGRESADO)
+            self.assertFalse(actividad.historial.exists())
+        # Ficha de la actividad: «Vencido» no se ofrece y, si se fuerza, se rechaza
+        r = self.client.get(reverse('actividad_ver', args=[a_tiempo.pk]))
+        self.assertNotIn(Actividad.VENCIDO, dict(r.context['form_estado'].fields['estado'].choices))
+        self.client.post(reverse('actividad_estado', args=[a_tiempo.pk]),
+                         {'estado': Actividad.VENCIDO, 'observacion': 'Intento forzado'})
+        a_tiempo.refresh_from_db()
+        self.assertEqual(a_tiempo.estado, Actividad.INGRESADO)
+        # Tablero: la columna declara la regla y la opción del menú queda deshabilitada para esta tarjeta
+        html = self.client.get(reverse('agenda')).content.decode()
+        self.assertIn('data-columna="VENCIDO" data-nombre="Vencido" data-solo-vencidas=', html)
+        self.assertIn('<option value="VENCIDO" data-solo-vencidas disabled>Vencido</option>', html)
+        # Una actividad nueva no nace vencida
+        r = self.client.get(reverse('actividad_nueva'))
+        self.assertNotIn(Actividad.VENCIDO, dict(r.context['form'].fields['estado'].choices))
+
+    def test_vencido_en_columnas_filtros_y_resumen(self):
+        """PW-11 · El TUBO tiene 5 columnas (Vencido entre En proceso y Realizado); «Vencido» cuenta como vencida
+        en el resumen y en el filtro, y como no resuelta en la tasa de resolución"""
+        en_columna = self.compromiso(estado=Actividad.VENCIDO, fecha_compromiso=HOY - timedelta(days=6))
+        por_mover = self.compromiso(estado=Actividad.PENDIENTE, fecha_compromiso=HOY - timedelta(days=1))
+        self.compromiso(estado=Actividad.PENDIENTE, fecha_compromiso=HOY + timedelta(days=3))
+        self.compromiso(estado=Actividad.REALIZADO, fecha_compromiso=HOY - timedelta(days=2))
+        self.entrar('ftest')
+        r = self.client.get(reverse('agenda'))
+        self.assertEqual([c['codigo'] for c in r.context['columnas']],
+                         ['INGRESADO', 'PENDIENTE', 'EN_PROCESO', 'VENCIDO', 'REALIZADO'])
+        self.assertEqual((r.context['vencidas'], r.context['en_vencido']), (2, 1))
+        self.assertEqual(r.context['porcentaje'], 25)
+        self.assertContains(r, 'data-tasa="REALIZADO|INGRESADO PENDIENTE EN_PROCESO VENCIDO REALIZADO"')
+        self.assertContains(r, 'columnas-tubo columnas-5')
+        r = self.client.get(reverse('agenda'), {'plazo': 'vencidas', 'vista': 'tabla'})
+        self.assertEqual({a.pk for a in r.context['pagina'].object_list}, {en_columna.pk, por_mover.pk})
+        r = self.client.get(reverse('agenda'), {'plazo': 'semana', 'vista': 'tabla'})
+        self.assertNotIn(en_columna.pk, [a.pk for a in r.context['pagina'].object_list])
+        # Tablero del funcionario: el mismo criterio de vencidas
+        self.assertEqual(self.client.get(reverse('tablero')).context['vencidas'], 2)
+
+    def test_demo_columna_vencido(self):
+        """PW-12 · Datos de demostración: la mitad de lo vencido parte en «Vencido» y la otra mitad queda por
+        mover; si la columna ya tiene tarjetas no se toca nada"""
+        from gestion.inicial import _demo_columna_vencido
+        base = Actividad.objects.filter(periodo=self.periodo)
+        base.filter(estado=Actividad.VENCIDO).update(estado=Actividad.PENDIENTE)   # columna vacía
+        for d in (1, 2, 3, 4):
+            self.compromiso(estado=Actividad.PENDIENTE, fecha_compromiso=HOY - timedelta(days=d))
+        a_tiempo = self.compromiso(estado=Actividad.PENDIENTE, fecha_compromiso=HOY + timedelta(days=4))
+        vencidas = list(base.filter(fecha_compromiso__lt=HOY).exclude(estado=Actividad.REALIZADO).order_by('id'))
+        _demo_columna_vencido(self.periodo)
+        movidas = set(base.filter(estado=Actividad.VENCIDO).values_list('pk', flat=True))
+        self.assertEqual(movidas, {a.pk for a in vencidas[::2]})
+        self.assertEqual(len(movidas), (len(vencidas) + 1) // 2)
+        self.assertTrue(HistorialActividad.objects.filter(actividad_id__in=movidas, estado_nuevo=Actividad.VENCIDO)
+                        .count() >= len(movidas))
+        a_tiempo.refresh_from_db()
+        self.assertEqual(a_tiempo.estado, Actividad.PENDIENTE)
+        _demo_columna_vencido(self.periodo)
+        self.assertEqual(set(base.filter(estado=Actividad.VENCIDO).values_list('pk', flat=True)), movidas)

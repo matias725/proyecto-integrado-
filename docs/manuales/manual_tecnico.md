@@ -50,7 +50,7 @@ gestion/        Matriz SGR: modelos, reglas.py, calculos.py, forms.py, views.py,
 cartas/         TUBO de cartas (hoja «TUBO CARTAS»): Carta, HistorialCarta, vistas, formularios y demostración
 templates/      layouts/, parciales/, una carpeta por app
 static/         css/sgr.css, js/sgr.js, vendor/, img/
-pruebas/        pruebas funcionales (277)            pruebas_ui/  navegador real (24)
+pruebas/        pruebas funcionales (281)            pruebas_ui/  navegador real (25)
 pruebas_estres/ Locust y monitor de recursos       scripts/     matriz de pruebas, EXPLAIN, SQL
 deploy/         instalar_ec2.sh, actualizar.sh, sgr.service, nginx-sgr.conf
 docs/           bd/, seguridad/, pruebas/, manuales/
@@ -102,6 +102,7 @@ Permisos nuevos: `sectores.*` (coordinador: todos; delegado: ver, crear y editar
 | Tablero arrastrable común | `static/js/sgr.js` (bloque «TUBO en tarjetas») | El mismo código sirve a los dos TUBOs. Cada tablero declara en el HTML los estados que cierran (`data-cierres`), las columnas que piden confirmación (`data-confirmar…`) y su resumen: `data-suma="A B"` (cantidad), `data-tasa="A B|C D"` (porcentaje, con `data-verde`/`data-ambar` para el color) y `data-vencidas`. El servidor responde `vencida` y `plazo` y la tarjeta se repinta con eso |
 | Paginador 10/20/50/100 | `core/paginacion.py` (`paginar`, `OPCIONES_POR_PAGINA`), `templates/parciales/_paginador.html` | Todas las vistas con listado usan `paginar(request, consulta)`. `?por_pagina=` solo acepta 10, 20, 50 o 100; otro valor vuelve al predeterminado. El selector conserva los demás parámetros como campos ocultos y se envía al cambiar |
 | Búsqueda automática en Compromisos | `agenda.html` (`data-busqueda-viva`) | Igual que en los demás listados: filtra 550 ms después de dejar de escribir |
+| Columna «Vencido» (`ev3-3.1.0`) | `Actividad.VENCIDO` (migración `gestion/0005`), `Actividad.filtro_vencidas()`, `Actividad.error_al_pasar_a()`, `actividad_mover`, `EstadoActividadForm`, `agenda.html`, `sgr.js`, `inicial._demo_columna_vencido` | Quinto estado del TUBO, entre En proceso y Realizado. Solo pasa a `VENCIDO` una solicitud con la fecha de compromiso ya pasada: lo valida el servidor (JSON 400 en el TUBO, error en la ficha) y en la página la columna lleva `data-solo-vencidas` (no recibe la tarjeta y su opción del menú queda deshabilitada). `ActividadForm` no ofrece el estado al crear. `vencida` y `filtro_vencidas()` cuentan las que están en la columna y las vencidas por fecha en otra columna; esa misma Q se usa en el resumen, el filtro `plazo=vencidas`, el tablero y los períodos. «Vencido» no cierra la solicitud (no fija `fecha_cierre`) y cuenta como no resuelta en la tasa. Con `--demo`, si la columna está vacía, la mitad de las vencidas parte en ella |
 
 Permisos nuevos: `cartas.*` (delegado: todos; funcionario: ver, crear y editar; coordinador y consultor: ver). `sgr_inicializar` los aplica al actualizar; con `--demo` crea cartas ficticias si no hay ninguna.
 
@@ -220,8 +221,8 @@ for a in Actividad.objects.all():
 ## 8. Pruebas
 
 ```bash
-python manage.py test pruebas          # 277 pruebas funcionales (≈ 60 s en SQLite, ≈ 130 s en MySQL)
-python manage.py test pruebas_ui       # 24 pruebas en Chromium con capturas en docs/pruebas/evidencias/
+python manage.py test pruebas          # 281 pruebas funcionales (≈ 60 s en SQLite, ≈ 130 s en MySQL)
+python manage.py test pruebas_ui       # 25 pruebas en Chromium con capturas en docs/pruebas/evidencias/
 ```
 
 Cada prueba lleva un identificador en la primera línea de su docstring (`RG-07 · …`) que la matriz de pruebas cruza con los casos funcionales. El plan completo está en [`../pruebas/plan_de_pruebas_ev2.md`](../pruebas/plan_de_pruebas_ev2.md).

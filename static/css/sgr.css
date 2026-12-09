@@ -757,3 +757,15 @@ body.menu-abierto::after { content: ""; position: fixed; inset: 0; background: r
 .por-pagina label { font-weight: 400; margin: 0; }
 .por-pagina select { padding: 4px 8px; min-height: 32px; border: 1px solid var(--linea); border-radius: var(--radio);
     background: #fff; font: inherit; font-size: .85rem; }
+
+/* ---------- EV3: columna «Vencido» del TUBO de compromisos ---------- */
+.columnas-tubo.columnas-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.columna-tubo.estado-vencido { background: #FDF4F3; border-color: #E9B8B2; }
+.columna-tubo.estado-vencido h3 { color: #9B1C1C; }
+.columna-tubo.estado-vencido h3::before { content: "\F33A"; font-family: "bootstrap-icons"; margin-right: 6px; font-weight: normal; }
+.columna-tubo.estado-vencido li a { border-left: 3px solid #9B1C1C; }
+.columna-tubo.destino-bloqueado { opacity: .55; outline: 2px dashed var(--linea); outline-offset: -2px; cursor: not-allowed; }
+.pista .relleno.estado-vencido { background: #9B1C1C; }
+@media (max-width: 1180px) { .columnas-tubo.columnas-5 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 900px) { .columnas-tubo.columnas-5 { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 560px) { .columnas-tubo.columnas-5 { grid-template-columns: 1fr; } }

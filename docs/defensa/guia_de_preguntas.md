@@ -95,7 +95,7 @@ Es la parte del territorio de una delegación, como la columna «TERRITORIO» de
 **¿Encontraron errores al hacer estos cambios?**
 Sí. La ficha de una organización con fecha de constitución daba **error 500**, porque la ficha común mostraba todas las fechas con hora. Se corrigió y quedó una prueba (PG-06). También se corrigió Alfalfares: la base JJVV lo trae como si fuera delegación, pero la matriz lo lista como sector de La Antena. Ambos están en el plan de pruebas, sección 7.2.
 
-## 4.3 Correcciones de la evaluación de la unidad 3 (`ev3-3.0.0`)
+## 4.3 Correcciones de la evaluación de la unidad 3 (`ev3-3.0.0` y `ev3-3.1.0`)
 
 **¿Qué es el TUBO de cartas?**
 Es la hoja «TUBO CARTAS» de la matriz («TUBO de seguimiento de cartas · Oficina de Partes»), ahora dentro del sistema. Cada carta que llega a la delegación queda con las mismas columnas de la hoja: fecha, N.º de Oficina de Partes, a quién va dirigida (alcaldesa, delegado u otro), quién la envía y su contacto, la actividad o tema, la fecha de la actividad, el encargado del seguimiento, el estado (en proceso, aprobada, finalizada, no aplica), quién se pronuncia y a qué unidad se derivó. Se ve como TUBO en tarjetas arrastrables o como tabla con filtros, y se exporta a Excel con esas columnas (PY-01 a PY-11, UI-23). *Demostrar*: con `bcastillo`, «Registrar carta» y arrastrarla a «Finalizada».
@@ -109,8 +109,14 @@ Una solicitud del TUBO está vencida cuando pasó su fecha de compromiso sin rea
 **¿Por qué antes no se notaba la tarjeta vencida?**
 La regla de estilo del color de cada columna tenía la misma prioridad que la de vencida y, por estar después en el CSS, la anulaba: en «En proceso» la vencida quedaba amarilla y en «Pendiente» todas eran rojas. Ahora la regla de vencida es más específica y agrega fondo rojo y la marca con días de atraso (plan de pruebas, sección 7.2, fila 11).
 
+**¿Cómo funciona la columna «Vencido»?**
+El TUBO de Compromisos tiene 5 columnas: Ingresado, Pendiente, En proceso, **Vencido** y Realizado. Cuando una solicitud pasa su fecha de compromiso sin realizarse, su tarjeta se pone roja donde esté y se arrastra a «Vencido»; se confirma y se anota el motivo del atraso, que queda en el historial. A esa columna solo entran solicitudes cuya fecha ya pasó: si se intenta con una que está a tiempo, la columna no la recibe, la opción del menú aparece deshabilitada y el servidor la rechaza aunque se fuerce por la URL (PW-09 a PW-12, UI-25). La tarjeta «Vencidas» del resumen cuenta todas las vencidas e indica cuántas ya están en la columna. «Vencido» no cierra la solicitud: sigue contando como no resuelta y, cuando se cumple, pasa a Realizado. *Demostrar*: con `bcastillo`, Compromisos → arrastrar una tarjeta roja de «Pendiente» a «Vencido».
+
+**¿Por qué no se mueven solas a «Vencido»?**
+Porque lo pedido es poder moverlas, y el movimiento deja registrado quién lo hizo y el motivo del atraso. Mientras tanto la tarjeta ya se distingue en rojo y la tarjeta «Vencidas» del resumen muestra cuántas faltan por mover.
+
 **¿Qué pasa si el servidor rechaza un movimiento en el tablero?**
-La tarjeta vuelve a su columna y se explica el motivo (sin permiso, período cerrado, mismo estado). El servidor revisa todo de nuevo aunque el navegador ya haya movido la tarjeta, y cada movimiento queda en el historial y en la auditoría (PW-03 a PW-05, PY-05, PY-06).
+La tarjeta vuelve a su columna y se explica el motivo (sin permiso, período cerrado, mismo estado, o «Vencido» para una solicitud que está a tiempo). El servidor revisa todo de nuevo aunque el navegador ya haya movido la tarjeta, y cada movimiento queda en el historial y en la auditoría (PW-03 a PW-05, PY-05, PY-06).
 
 **¿Y el paginador de la pizarra?**
 Todos los listados permiten ver 10, 20, 50 o 100 registros por página sin perder la búsqueda ni los filtros. El servidor solo acepta esos valores: pedir 100.000 por la URL vuelve a 10 (PH-01 a PH-03). La búsqueda ya filtraba sola en los mantenedores; ahora también en Compromisos.
@@ -126,13 +132,13 @@ Cinco comandos con SQLite o el script `instalar_ec2.sh` en AWS. *Mostrar*: `docs
 ## 6. Pruebas
 
 **¿Cuántas pruebas tienen y qué cubren?**
-265 automáticas (245 funcionales + 20 en navegador), todas aprobadas, también contra MySQL 8. 71 casos funcionales con trazabilidad a cada regla. *Mostrar*: hoja «Matriz funcional».
+306 automáticas (281 funcionales + 25 en navegador), todas aprobadas, también contra MySQL 8. 79 casos funcionales con trazabilidad a cada regla. *Mostrar*: hoja «Matriz funcional».
 
 **¿Probaron los bordes?**
 Sí: 7.º y 8.º ingreso, lunes y martes del cierre, exactamente 120 % y más, ausencia que empieza antes del período, 4 felicitaciones (cuentan 3), total que no baja de 0. *Mostrar*: sección 5 del plan de pruebas.
 
 **¿Qué resultados no fueron los esperados?**
-Siete diferencias encontradas y corregidas, entre ellas la restricción ignorada por MySQL y dos consultas lentas. También diferencias entre el correo y el Excel (tope 120 % vs 150 %, ponderadores que sumaban 85 %), que dejamos configurables por período. *Mostrar*: sección 7 del plan.
+Catorce diferencias encontradas y corregidas o documentadas, entre ellas la restricción ignorada por MySQL y dos consultas lentas. También diferencias entre el correo y el Excel (tope 120 % vs 150 %, ponderadores que sumaban 85 %), que dejamos configurables por período. *Mostrar*: sección 7 del plan.
 
 **¿Cuánta carga soporta?**
 En la t3.small, 0 % de errores hasta 100 usuarios simultáneos; responde bien hasta unos 25 y degrada después por los inicios de sesión simultáneos. La carga real esperada (≈ 40 funcionarios que no entran todos en el mismo segundo) está dentro de ese margen.
@@ -151,6 +157,6 @@ Confirmar los parámetros que difieren entre el correo y el Excel, verificar las
 3. `arojas`: tablero del equipo, alertas, ficha con un ítem en «Tope 120 %».
 4. `arojas`: rechazar una actividad con motivo → baja el avance del funcionario.
 5. `arojas`: registrar una ausencia → la meta ajustada baja en el semáforo.
-6. `arojas`: Compromisos → tarjeta «Vencidas» (solo las vencidas, en rojo con sus días de atraso) → arrastrar una a «Realizado» → el contador baja.
+6. `arojas`: Compromisos → tarjeta «Vencidas» (en rojo con sus días de atraso) → arrastrar una tarjeta roja de «Pendiente» a la columna **«Vencido»** con el motivo del atraso → intentar con una que está a tiempo (no entra) → arrastrar una de «Vencido» a «Realizado» → el contador baja.
 7. `bcastillo`: TUBO de cartas → «Registrar carta» con la fecha de la actividad de ayer → aparece vencida → arrastrarla a «Finalizada» → sube el porcentaje de resueltas.
-8. Terminal: `python manage.py test pruebas.test_matriz pruebas.test_tubo_cartas` → pruebas en verde.
+8. Terminal: `python manage.py test pruebas.test_matriz pruebas.test_tubo_cartas pruebas.test_tubo_arrastrable` → pruebas en verde.
