@@ -143,14 +143,16 @@ Cada paso queda en el panel **Seguimiento** con su autor y fecha. Una atención 
 **TUBO de cartas** reemplaza la hoja «TUBO CARTAS» de la matriz: las cartas que llegan a la delegación, dirigidas a la alcaldesa o al delegado, y su seguimiento hasta que se resuelven.
 
 1. **Registrar carta**: fecha de recepción, N.º de Oficina de Partes (si lo tiene), a quién va dirigida, quién la envía (persona u organización de la delegación) y su teléfono o correo, la actividad o tema y, si pide apoyo para una actividad, su fecha. En **Seguimiento** elija al funcionario encargado, a qué unidad se derivó (Patrocinios, Patentes, DOM…), el estado y quién se pronuncia. El folio (CA-2026-…), la delegación y quién la registra se asignan solos.
-2. **Seguir la carta**: en el TUBO las cartas están en 4 columnas: **En proceso**, **Aprobada**, **Finalizada** y **No aplica** (solo para conocimiento). Arrastre la tarjeta a otra columna o use **Mover a…**; al cerrarla se pide confirmar y se puede anotar la respuesta. En la ficha de la carta, **Actualizar seguimiento** cambia en un solo paso el estado, el pronunciamiento y la derivación, con su observación. Todo queda en el historial de la carta.
-3. **Vencidas**: una carta que sigue en proceso cuando ya pasó la fecha de la actividad se ve roja («Vencida · actividad hace N días»); las que tienen la actividad en los próximos 7 días llevan marca ámbar.
-4. **Resumen**: igual que la hoja, muestra la cantidad por estado y el porcentaje de cada estado **sobre las cartas que aplican** («No aplica» no cuenta), más el porcentaje de resueltas (aprobadas y finalizadas) y la tarjeta de vencidas.
+2. **Seguir la carta**: en el TUBO las cartas están en 5 columnas: **En proceso**, **Vencida**, **Aprobada**, **Finalizada** y **No aplica** (solo para conocimiento). Arrastre la tarjeta a otra columna o use **Mover a…**; al cerrarla se pide confirmar y se puede anotar la respuesta. En la ficha de la carta, **Actualizar seguimiento** cambia en un solo paso el estado, el pronunciamiento y la derivación, con su observación. Todo queda en el historial de la carta.
+3. **Vencidas**: una carta que sigue en proceso cuando ya pasó la fecha de la actividad se ve roja («Vencida · actividad hace N días»); las que tienen la actividad en los próximos 7 días llevan marca ámbar. Igual que en Compromisos, **arrastre la carta vencida a la columna Vencida** (o use **Mover a…**): se pide confirmar y se puede anotar el motivo, que queda en el historial. Solo entran las cartas cuya fecha de actividad ya pasó. Desde «Vencida» la carta se puede aprobar o finalizar después.
+4. **Resumen**: igual que la hoja, muestra la cantidad por estado y el porcentaje de cada estado **sobre las cartas que aplican** («No aplica» no cuenta), más el porcentaje de resueltas (aprobadas y finalizadas) y la tarjeta de vencidas, que indica cuántas ya están en la columna «Vencida». Las cartas en «Vencida» cuentan como pendientes en los porcentajes.
 5. **Tabla y Excel**: la pestaña **Tabla** lista las cartas con filtros (búsqueda por N.º, folio, remitente o tema; período o todos los períodos, estado, destinatario, pronunciamiento, encargado, plazo y fechas de recepción). **Exportar a Excel** descarga lo filtrado con las columnas de la hoja.
 
 Funcionarios y delegados registran y siguen las cartas de su delegación; solo el delegado puede eliminarlas. La coordinación y la consulta las ven sin modificarlas.
 
 ![TUBO de cartas](../pruebas/evidencias/UI-23-tubo-de-cartas.png)
+
+![Carta movida a la columna Vencida](../pruebas/evidencias/UI-26-cartas-columna-vencida.png)
 
 ## 4. Delegado: validar, ausencias y felicitaciones
 

@@ -632,5 +632,56 @@ class InterfazTests(StaticLiveServerTestCase):
         self.assertIn('vencida', tarjeta.get_attribute('class'))
         self.cerrar_avisos()
         self.p.wait_for_timeout(700)
+        self.p.mouse.move(5, 300)          # sin el puntero sobre una tarjeta (el resaltado al pasar confunde la captura)
         self.p.evaluate("document.querySelector('.resumen-tubo').scrollIntoView(); window.scrollBy(0, -90)")
         self.evidencia('UI-25-columna-vencido')
+
+    def test_ui26_cartas_columna_vencida(self):
+        """UI-26 · TUBO de cartas: la carta cuya actividad ya pasó se arrastra a «Vencida» con el motivo; la que
+        está a tiempo no entra"""
+        from datetime import timedelta
+        from cartas.models import Carta
+        from cuentas.models import Usuario
+        from gestion.reglas import hoy
+        dueno = Usuario.objects.get(nombre_usuario='bcastillo')
+        delegacion = dueno.delegaciones.order_by('codigo').first()
+        atrasada = Carta.objects.create(delegacion=delegacion, fecha=hoy() - timedelta(days=9), numero=12001,
+                                        remitente='Club Deportivo Las Rojas', tema='Solicita apoyo para campeonato',
+                                        fecha_actividad=hoy() - timedelta(days=2), encargado=dueno)
+        a_tiempo = Carta.objects.create(delegacion=delegacion, fecha=hoy() - timedelta(days=2), numero=12002,
+                                        remitente='Centro de Madres El Romero', tema='Invita a feria navideña',
+                                        fecha_actividad=hoy() + timedelta(days=6), encargado=dueno)
+        self.entrar('bcastillo')
+        self.ir('/cartas/')
+        self.assertEqual(self.p.inner_text('section.estado-vencida h3').split()[0:2], ['2.', 'VENCIDA'])
+        en_columna = int(self.p.inner_text('[data-contador="VENCIDA"]'))
+        vencidas = int(self.p.inner_text('[data-vencidas] .valor'))
+        tarjeta_ok = self.p.locator(f'li[data-folio="{a_tiempo.folio}"]')
+        self.assertTrue(tarjeta_ok.locator('option[value="VENCIDA"]').evaluate('o => o.disabled'))
+        self.arrastrar(tarjeta_ok, 'section.estado-vencida h3')
+        self.p.wait_for_timeout(400)
+        if self.p.locator('.swal2-popup:not(.swal2-toast)').is_visible():
+            self.dialogo().locator('.swal2-confirm').click()
+        a_tiempo.refresh_from_db()
+        self.assertEqual(a_tiempo.estado, Carta.EN_PROCESO)
+        tarjeta = self.p.locator(f'li[data-folio="{atrasada.folio}"]')
+        self.arrastrar(tarjeta, 'section.estado-vencida h3')
+        dlg = self.dialogo()
+        self.assertIn(atrasada.folio, dlg.inner_text())
+        dlg.locator('textarea').fill('Deportes no confirmó el apoyo antes del campeonato.')
+        dlg.locator('.swal2-confirm').click()
+        self.p.wait_for_selector(f'ul[data-columna="VENCIDA"] li[data-folio="{atrasada.folio}"]:not(.moviendo)')
+        self.esperar('() => !document.querySelector(".tarjeta-tubo.moviendo")')
+        self.p.wait_for_timeout(300)
+        atrasada.refresh_from_db()
+        self.assertEqual(atrasada.estado, Carta.VENCIDA)
+        self.assertEqual(atrasada.historial.latest('pk').observacion,
+                         'Deportes no confirmó el apoyo antes del campeonato.')
+        self.assertEqual(int(self.p.inner_text('[data-contador="VENCIDA"]')), en_columna + 1)
+        self.assertEqual(int(self.p.inner_text('[data-vencidas] [data-suma="VENCIDA"]')), en_columna + 1)
+        self.assertEqual(int(self.p.inner_text('[data-vencidas] .valor')), vencidas)
+        self.cerrar_avisos()
+        self.p.wait_for_timeout(700)
+        self.p.mouse.move(5, 300)          # sin el puntero sobre una tarjeta (el resaltado al pasar confunde la captura)
+        self.p.evaluate("document.querySelector('.resumen-tubo').scrollIntoView(); window.scrollBy(0, -90)")
+        self.evidencia('UI-26-cartas-columna-vencida')

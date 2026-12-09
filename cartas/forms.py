@@ -65,7 +65,9 @@ class CartaForm(forms.ModelForm):
         self.fields['encargado'].queryset = equipo.distinct().order_by('nombre')
         self.fields['pronunciamiento'].choices = [('', 'Sin pronunciamiento')] + Carta.PRONUNCIAMIENTOS
         self.fields['para'].choices = Carta.DESTINATARIOS
-        self.fields['estado'].choices = Carta.ESTADOS
+        # Una carta nueva no nace vencida: a «Vencida» se pasa desde el TUBO cuando su actividad ya pasó
+        self.fields['estado'].choices = (Carta.ESTADOS if self.instance.pk else
+                                         [(c, n) for c, n in Carta.ESTADOS if c != Carta.VENCIDA])
 
     def clean_fecha(self):
         fecha = self.cleaned_data['fecha']
@@ -112,6 +114,8 @@ class CartaForm(forms.ModelForm):
             self.add_error('fecha_actividad', 'Indique cuándo empieza la actividad.')
         elif desde and hasta and hasta < desde:
             self.add_error('fecha_actividad_hasta', 'La actividad no puede terminar antes de empezar.')
+        if limpio.get('estado') == Carta.VENCIDA and not (desde and desde < hoy()):
+            self.add_error('estado', 'Solo queda «Vencida» una carta cuya fecha de actividad ya pasó.')
         return limpio
 
 
@@ -131,6 +135,9 @@ class EstadoCartaForm(forms.Form):
         if carta is not None and not self.is_bound:
             self.initial.update({'estado': carta.estado, 'pronunciamiento': carta.pronunciamiento,
                                  'derivada_a': carta.derivada_a})
+        if carta is not None and carta.estado != Carta.VENCIDA and carta.error_al_pasar_a(Carta.VENCIDA):
+            # «Vencida» solo se ofrece cuando la fecha de la actividad ya pasó
+            self.fields['estado'].choices = [(c, n) for c, n in Carta.ESTADOS if c != Carta.VENCIDA]
 
     def clean_derivada_a(self):
         return _espacios(self.cleaned_data.get('derivada_a'))
@@ -142,4 +149,7 @@ class EstadoCartaForm(forms.Form):
                 limpio.get('pronunciamiento', '') == carta.pronunciamiento and \
                 limpio.get('derivada_a', '') == carta.derivada_a:
             raise ValidationError('No hay cambios: elija otro estado, pronunciamiento o derivación.')
+        if carta is not None and limpio.get('estado') != carta.estado and \
+                (motivo := carta.error_al_pasar_a(limpio.get('estado'))):
+            raise ValidationError(motivo)
         return limpio

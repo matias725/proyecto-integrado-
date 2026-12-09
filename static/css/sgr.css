@@ -760,12 +760,17 @@ body.menu-abierto::after { content: ""; position: fixed; inset: 0; background: r
 
 /* ---------- EV3: columna «Vencido» del TUBO de compromisos ---------- */
 .columnas-tubo.columnas-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
-.columna-tubo.estado-vencido { background: #FDF4F3; border-color: #E9B8B2; }
-.columna-tubo.estado-vencido h3 { color: #9B1C1C; }
-.columna-tubo.estado-vencido h3::before { content: "\F33A"; font-family: "bootstrap-icons"; margin-right: 6px; font-weight: normal; }
-.columna-tubo.estado-vencido li a { border-left: 3px solid #9B1C1C; }
+/* También la columna «Vencida» del TUBO de cartas */
+.columna-tubo.estado-vencido, .columna-tubo.estado-vencida { background: #FDF4F3; border-color: #E9B8B2; }
+.columna-tubo.estado-vencido h3, .columna-tubo.estado-vencida h3 { color: #9B1C1C; }
+.columna-tubo.estado-vencido h3::before, .columna-tubo.estado-vencida h3::before { content: "\F33A"; font-family: "bootstrap-icons"; margin-right: 6px; font-weight: normal; }
+.columna-tubo.estado-vencido li a, .columna-tubo.estado-vencida li a { border-left: 3px solid #9B1C1C; }
+/* Con 5 columnas la marca larga («Vencida · actividad hace 38 días») se parte en dos líneas en vez de
+   ensanchar la tarjeta por sobre la columna vecina */
+.columnas-5 .columna-tubo ul > li { min-width: 0; }
+.columnas-5 .marca-plazo { flex: 0 1 auto; white-space: normal; max-width: 100%; }
 .columna-tubo.destino-bloqueado { opacity: .55; outline: 2px dashed var(--linea); outline-offset: -2px; cursor: not-allowed; }
-.pista .relleno.estado-vencido { background: #9B1C1C; }
+.pista .relleno.estado-vencido, .pista .relleno.estado-vencida { background: #9B1C1C; }
 @media (max-width: 1180px) { .columnas-tubo.columnas-5 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 900px) { .columnas-tubo.columnas-5 { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 560px) { .columnas-tubo.columnas-5 { grid-template-columns: 1fr; } }

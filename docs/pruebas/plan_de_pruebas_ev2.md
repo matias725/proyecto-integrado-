@@ -2,9 +2,9 @@
 
 | | |
 |---|---|
-| Versión del sistema | `ev3-3.1.0` (matriz SGR, correcciones de la EV2, correcciones tras la presentación y de la evaluación de la unidad 3, con la columna «Vencido») |
+| Versión del sistema | `ev3-3.2.0` (matriz SGR, correcciones de la EV2, correcciones tras la presentación y de la evaluación de la unidad 3, con las columnas de vencidas en los dos TUBOs) |
 | Fecha de ejecución | 04-11-2026 (EV2) · 08-12-2026 (correcciones de la unidad 3) |
-| Resultado | **306 de 306** pruebas aprobadas en SQLite (281 funcionales + 25 en navegador) · **281 de 281** contra MySQL 8.0 · **79 de 79** casos funcionales aprobados (incluye la revisión EV2, CF-66 a CF-71; las correcciones tras la presentación, CF-72 a CF-75; y las de la unidad 3: tarjeta vencida, TUBO de cartas, paginador y columna «Vencido», CF-76 a CF-79) |
+| Resultado | **311 de 311** pruebas aprobadas en SQLite (285 funcionales + 26 en navegador) · **285 de 285** contra MySQL 8.0 · **80 de 80** casos funcionales aprobados (incluye la revisión EV2, CF-66 a CF-71; las correcciones tras la presentación, CF-72 a CF-75; y las de la unidad 3: tarjeta vencida, TUBO de cartas, paginador y columnas de vencidas, CF-76 a CF-80) |
 | Matriz con el detalle | [`matriz_pruebas_sgr_ev2.xlsx`](matriz_pruebas_sgr_ev2.xlsx) (hojas: Matriz funcional, Pruebas automatizadas, Estrés, Umbrales, Pendientes) |
 
 ---
@@ -24,7 +24,7 @@ Verificar que el SGR cumple el **nuevo requerimiento** de la Coordinación de De
 | Nivel | Qué verifica | Herramienta | Dónde | Cantidad |
 |---|---|---|---|---|
 | Reglas y cálculo | Cada regla con su caso normal y su **borde** (7.º/8.º ingreso, lunes/martes, exactamente 120 %) | `django.test` | `pruebas/test_matriz.py` | 62 |
-| Funcional de pantallas | Flujo completo por HTTP: formulario → servidor → base → respuesta | `django.test.Client` | `pruebas/*.py` | 281 en total |
+| Funcional de pantallas | Flujo completo por HTTP: formulario → servidor → base → respuesta | `django.test.Client` | `pruebas/*.py` | 285 en total |
 | Permisos y acceso por objeto | 403 al salir del perfil, de la delegación o del dueño | `django.test.Client` | `test_permisos.py`, `test_matriz.py` | 30+ |
 | Seguridad | CSP, cabeceras, límite por IP, archivos maliciosos, CSRF | `django.test.Client` | `test_seguridad.py`, `test_matriz.py`, `test_sistema.py` | 20+ |
 | Interfaz | SweetAlert2, confirmaciones, doble clic, lista dependiente, medidores, arrastrar tarjetas en los TUBOs, paginador, **sin errores de CSP** | Playwright + Chromium | `pruebas_ui/test_interfaz.py` | 24 |
@@ -90,6 +90,7 @@ La fecha del sistema se fija en el **miércoles 04-11-2026** (`SGR_FECHA_HOY`) p
 | Unidad 3 · TUBO de cartas (hoja TUBO CARTAS) | CF-77 | PY-01 a PY-11, UI-23 | Fecha futura, contacto inválido, actividad que termina antes de empezar, encargado u organización de otra delegación, porcentaje sin «No aplica», carta reabierta vencida, consulta, funcionario que elimina, otra delegación, sin sesión |
 | Unidad 3 · paginador 10/20/50/100 | CF-78 | PH-01 a PH-03, UI-24 | Valor fuera de la lista (7, 100000, texto, negativo), búsqueda y filtros conservados |
 | Unidad 3 · columna «Vencido» en el TUBO | CF-79 | PW-09 a PW-12, UI-25 | Solicitud a tiempo o que vence hoy (no entra), estado forzado por la URL o desde la ficha, alta directa como vencida, filtro «vencen en 7 días», tasa de resolución, demostración con la columna ya ocupada |
+| Unidad 3 · columna «Vencida» en el TUBO de cartas | CF-80 | PY-12 a PY-15, UI-26 | Carta a tiempo o sin fecha de actividad (no entra), estado forzado por la URL o desde la ficha, alta como vencida, edición con la actividad movida al futuro, porcentajes con la vencida pendiente |
 
 Los casos CF-01 a CF-42 (acceso, recuperación, mantenedores, atenciones, permisos, interfaz) se mantienen de la primera parte de la EV2 y siguen aprobados. Las pruebas de las correcciones tras la presentación pasaron a tener el prefijo PJ (antes PD, PC, PT y PQ, que ya identificaban otras pruebas y la matriz no podía distinguir).
 
@@ -106,7 +107,7 @@ python scripts/generar_matriz_pruebas.py --ui       # ejecuta todo y rehace la m
 
 Evidencias:
 
-- Capturas de las pruebas de interfaz: [`evidencias/`](evidencias/) (UI-01 a UI-25).
+- Capturas de las pruebas de interfaz: [`evidencias/`](evidencias/) (UI-01 a UI-26).
 - Salida completa contra MySQL: [`ejecucion_mysql8.txt`](ejecucion_mysql8.txt).
 - Planes de ejecución: [`../bd/explain_mysql8_antes_de_optimizar.txt`](../bd/explain_mysql8_antes_de_optimizar.txt) y [`../bd/explain_mysql8.txt`](../bd/explain_mysql8.txt).
 - Estrés en AWS: [`estres/aws/`](estres/aws/).
@@ -119,10 +120,10 @@ Evidencias:
 
 | Indicador | Esperado | Obtenido | Estado |
 |---|---|---|---|
-| Casos funcionales aprobados | 100 % | 79 de 79 | Cumple |
-| Pruebas automáticas (SQLite) | 0 fallas | 306 de 306 | Cumple |
-| Pruebas automáticas (MySQL 8) | 0 fallas | 281 de 281 | Cumple |
-| Errores de JavaScript o CSP en el navegador | 0 | 0 en 25 pruebas | Cumple |
+| Casos funcionales aprobados | 100 % | 80 de 80 | Cumple |
+| Pruebas automáticas (SQLite) | 0 fallas | 311 de 311 | Cumple |
+| Pruebas automáticas (MySQL 8) | 0 fallas | 285 de 285 | Cumple |
+| Errores de JavaScript o CSP en el navegador | 0 | 0 en 26 pruebas | Cumple |
 | Consultas del tablero al crecer el volumen | Constantes | Iguales con 10 y 500 actividades | Cumple |
 | Consulta más lenta de la matriz con 60.000 actividades | ≤ 10 ms | 2,1 ms (avance por ítem) | Cumple tras optimizar |
 | Tasa de errores bajo carga (AWS, 100 usuarios) | < 1 % | 0 % | Cumple |
@@ -148,6 +149,7 @@ Cada diferencia entre lo esperado y lo obtenido se analizó y se corrigió o se 
 | 12 | UI-07 pasa con el formulario de atención nuevo | Fallaba: el localizador encontraba dos botones de envío | El PR de «Enviar a compromiso» agregó «Guardar y enviar a compromiso» | UI-07 usa el botón por su nombre; UI-21 prueba el botón nuevo |
 | 13 | El arrastre en la prueba de interfaz toma la tarjeta indicada | Con columnas largas movía otra tarjeta o ninguna | Para soltar en el centro de una columna larga, el navegador desplazaba la página con el botón apretado | Se suelta sobre el encabezado de la columna con la ventana agrandada durante el arrastre (utilidad `arrastrar`) |
 | 14 | UI-25 confirma que la opción «Vencido» está deshabilitada para una tarjeta a tiempo | La prueba decía que no lo estaba | El HTML sí traía `disabled`, pero `is_disabled()` de Playwright no lo considera en un `<option>` | La prueba lee la propiedad `disabled` del elemento. La regla también la valida el servidor (PW-10) |
+| 15 | Con 5 columnas, cada tarjeta queda dentro de su columna | En el TUBO de cartas las tarjetas vencidas se montaban sobre la columna vecina | La marca «Vencida · actividad hace N días» no se partía en líneas y la tarjeta tomaba su ancho | En tableros de 5 columnas la marca se parte en dos líneas y la tarjeta puede achicarse. Revisado en la captura de UI-26 (`ev3-3.2.0`) |
 
 ### 7.3 Diferencias entre el requerimiento y el Excel trimestral
 

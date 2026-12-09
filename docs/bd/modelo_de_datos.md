@@ -201,7 +201,7 @@ erDiagram
         varchar tema "actividad o tema"
         date fecha_actividad "null: sin fecha"
         bigint encargado_id FK "null"
-        varchar estado "en proceso, aprobada, finalizada, no aplica"
+        varchar estado "en proceso, vencida, aprobada, finalizada, no aplica"
         varchar pronunciamiento "gabinete, delegado, alcaldesa, no aplica"
         varchar derivada_a
         date fecha_cierre "null mientras está en proceso"

@@ -57,18 +57,18 @@
 
 <div class="resumen-tubo resumen-cartas">
     <div class="panel dato tubo-total"><span class="etiqueta">Cartas recibidas</span><span class="valor">{{ total }}</span>
-        <span class="apoyo"><span data-suma="EN_PROCESO APROBADA FINALIZADA">{{ aplican }}</span> requieren gestión · resueltas <span data-tasa="APROBADA FINALIZADA|EN_PROCESO APROBADA FINALIZADA">{{ pct_resueltas|cifra }}</span> %</span></div>
+        <span class="apoyo"><span data-suma="EN_PROCESO VENCIDA APROBADA FINALIZADA">{{ aplican }}</span> requieren gestión · resueltas <span data-tasa="APROBADA FINALIZADA|EN_PROCESO VENCIDA APROBADA FINALIZADA">{{ pct_resueltas|cifra }}</span> %</span></div>
     <div class="panel dato tubo-proceso"><span class="etiqueta">En proceso</span><span class="valor" data-suma="EN_PROCESO">{{ en_proceso }}</span>
-        <span class="apoyo"><span data-tasa="EN_PROCESO|EN_PROCESO APROBADA FINALIZADA">{{ pct_en_proceso|cifra }}</span> % de las que aplican</span></div>
+        <span class="apoyo"><span data-tasa="EN_PROCESO|EN_PROCESO VENCIDA APROBADA FINALIZADA">{{ pct_en_proceso|cifra }}</span> % de las que aplican</span></div>
     <div class="panel dato cartas-aprobadas"><span class="etiqueta">Aprobadas</span><span class="valor" data-suma="APROBADA">{{ aprobadas }}</span>
-        <span class="apoyo"><span data-tasa="APROBADA|EN_PROCESO APROBADA FINALIZADA">{{ pct_aprobadas|cifra }}</span> % de las que aplican</span></div>
+        <span class="apoyo"><span data-tasa="APROBADA|EN_PROCESO VENCIDA APROBADA FINALIZADA">{{ pct_aprobadas|cifra }}</span> % de las que aplican</span></div>
     <div class="panel dato cartas-finalizadas"><span class="etiqueta">Finalizadas</span><span class="valor" data-suma="FINALIZADA">{{ finalizadas }}</span>
-        <span class="apoyo"><span data-tasa="FINALIZADA|EN_PROCESO APROBADA FINALIZADA">{{ pct_finalizadas|cifra }}</span> % de las que aplican</span></div>
+        <span class="apoyo"><span data-tasa="FINALIZADA|EN_PROCESO VENCIDA APROBADA FINALIZADA">{{ pct_finalizadas|cifra }}</span> % de las que aplican</span></div>
     <div class="panel dato cartas-no-aplica"><span class="etiqueta">No aplica</span><span class="valor" data-suma="NO_APLICA">{{ no_aplica }}</span>
         <span class="apoyo">Solo para conocimiento: no cuentan en los porcentajes</span></div>
     <a href="{% if plazo == 'vencidas' %}{% querystring plazo=None pagina=None %}{% else %}{% querystring plazo='vencidas' pagina=None %}{% endif %}" data-vencidas="{{ vencidas }}" class="panel dato tubo-vencidas{% if vencidas %} rojo{% else %} sin-vencidas{% endif %}{% if plazo == 'vencidas' %} activo{% endif %}"{% if plazo == 'vencidas' %} aria-current="true"{% endif %}>
         <span class="etiqueta"><i class="bi bi-exclamation-octagon" aria-hidden="true"></i> Vencidas</span><span class="valor">{{ vencidas }}</span>
-        <span class="apoyo">{% if plazo == 'vencidas' %}Mostrando solo las vencidas · ver todas{% else %}En proceso y la actividad ya pasó · ver solo estas{% endif %}</span></a>
+        <span class="apoyo"><span data-suma="VENCIDA">{{ en_vencida }}</span> ya en la columna «Vencida» · {% if plazo == 'vencidas' %}mostrando solo las vencidas, ver todas{% else %}ver solo estas{% endif %}</span></a>
 </div>
 
 <nav class="vistas-compromisos" aria-label="Forma de ver las cartas">
@@ -109,11 +109,11 @@
 </div>
 {% else %}
 {% if hay_movibles %}<p class="ayuda-tubo ruta"><i class="bi bi-arrows-move" aria-hidden="true"></i> Arrastre una carta a otra columna para cambiar su estado, o use «Mover a…» en la tarjeta. Queda registrado en el historial de la carta.</p>{% endif %}
-<div class="columnas-tubo"{% if hay_movibles %} data-tubo-arrastrable data-csrf="{{ csrf_token }}" data-cierres="APROBADA FINALIZADA NO_APLICA" data-elemento="carta" data-vacio="Sin cartas"{% endif %}>
+<div class="columnas-tubo columnas-5"{% if hay_movibles %} data-tubo-arrastrable data-csrf="{{ csrf_token }}" data-cierres="APROBADA FINALIZADA NO_APLICA" data-elemento="carta" data-vacio="Sin cartas"{% endif %}>
     {% for c in columnas %}
     <section class="columna-tubo estado-{{ c.codigo|lower }}" aria-labelledby="col-{{ c.codigo }}">
         <h3 id="col-{{ c.codigo }}">{{ forloop.counter }}. {{ c.nombre }} <span class="contador-columna" data-contador="{{ c.codigo }}">{{ c.total }}</span></h3>
-        <ul data-columna="{{ c.codigo }}" data-nombre="{{ c.nombre }}"{% if c.codigo != 'EN_PROCESO' %} data-confirmar="¿Pasar {folio} a «{{ c.nombre }}»?" data-confirmar-texto="{% if c.codigo == 'NO_APLICA' %}Queda solo para conocimiento y deja de contar en los porcentajes.{% else %}La carta se cierra con la fecha de hoy.{% endif %}" data-confirmar-etiqueta="Respuesta o pronunciamiento (opcional)" data-confirmar-boton="Sí, mover"{% endif %}>{% for carta in c.filas %}
+        <ul data-columna="{{ c.codigo }}" data-nombre="{{ c.nombre }}"{% if c.codigo == 'VENCIDA' %} data-solo-vencidas="Solo pasan a «Vencida» las cartas cuya fecha de actividad ya pasó." data-confirmar="¿Pasar {folio} a «Vencida»?" data-confirmar-texto="La actividad por la que escribieron ya pasó sin respuesta. El cambio queda en el historial de la carta." data-confirmar-etiqueta="Motivo del atraso (opcional)" data-confirmar-boton="Sí, vencida"{% elif c.codigo != 'EN_PROCESO' %} data-confirmar="¿Pasar {folio} a «{{ c.nombre }}»?" data-confirmar-texto="{% if c.codigo == 'NO_APLICA' %}Queda solo para conocimiento y deja de contar en los porcentajes.{% else %}La carta se cierra con la fecha de hoy.{% endif %}" data-confirmar-etiqueta="Respuesta o pronunciamiento (opcional)" data-confirmar-boton="Sí, mover"{% endif %}>{% for carta in c.filas %}
             <li class="tarjeta-tubo{% if carta.vencida %} vencida{% endif %}{% if carta.cerrada %} cerrada{% endif %}{% if hay_movibles %} movible{% endif %}" data-estado="{{ carta.estado }}" data-folio="{{ carta.folio }}"{% if carta.vencida %} data-vencida{% endif %}{% if hay_movibles %} draggable="true" data-mover="{% url 'carta_mover' carta.pk %}"{% endif %}>
                 <a href="{% url 'carta_ver' carta.pk %}" draggable="false">
                 <span class="tarjeta-cabecera"><span class="codigo">{{ carta.folio }}</span>{% with p=carta.plazo %}<span class="marca-plazo{% if p %} {{ p.clase }}{% endif %}"{% if not p %} hidden{% endif %}>{{ p.texto }}</span>{% endwith %}</span>
@@ -125,7 +125,7 @@
                 {% if hay_movibles %}<label class="mover-a"><span class="solo-lectores">Mover {{ carta.folio }} a</span>
                     <select data-mover-a aria-label="Mover {{ carta.folio }} a otra columna">
                         <option value="">Mover a…</option>
-                        {% for codigo, nombre in estados %}<option value="{{ codigo }}"{% if codigo == carta.estado %} disabled{% endif %}>{{ nombre }}</option>{% endfor %}
+                        {% for codigo, nombre in estados %}<option value="{{ codigo }}"{% if codigo == 'VENCIDA' %} data-solo-vencidas{% endif %}{% if codigo == carta.estado or codigo == 'VENCIDA' and not carta.vencida %} disabled{% endif %}>{{ nombre }}</option>{% endfor %}
                     </select></label>{% endif %}
             </li>
         {% empty %}<li class="ruta sin-tarjetas">Sin cartas</li>{% endfor %}</ul>

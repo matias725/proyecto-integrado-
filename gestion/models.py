@@ -446,8 +446,8 @@ class Actividad(models.Model):
     def error_al_pasar_a(self, estado):
         """Motivo por el que la solicitud no puede pasar a ese estado, o '' si puede.
         Solo va a «Vencido» una solicitud cuya fecha de compromiso ya pasó."""
-        if estado == self.VENCIDO and not (self.fecha_compromiso and self.dias_compromiso is not None
-                                           and self.dias_compromiso < 0):
+        from .reglas import hoy
+        if estado == self.VENCIDO and not (self.fecha_compromiso and self.fecha_compromiso < hoy()):
             if not self.fecha_compromiso:
                 return f'{self.folio} no tiene fecha de compromiso: no puede quedar vencida.'
             return (f'{self.folio} todavía está a tiempo (compromiso al {self.fecha_compromiso:%d-%m-%Y}): '

@@ -127,7 +127,7 @@ def _filtrar(request):
         elegidos['encargado'] = encargado
     plazo, dia = request.GET.get('plazo', ''), hoy()
     if plazo == 'vencidas':
-        consulta = consulta.filter(estado=Carta.EN_PROCESO, fecha_actividad__lt=dia)
+        consulta = consulta.filter(Carta.filtro_vencidas(dia))
     elif plazo == 'semana':
         consulta = consulta.filter(estado=Carta.EN_PROCESO, fecha_actividad__gte=dia,
                                    fecha_actividad__lte=dia + timedelta(days=7))
@@ -145,7 +145,7 @@ def _filtrar(request):
         filtros.append(('Recibidas hasta', hasta))
     # Lo abierto primero, lo más urgente arriba (actividad más próxima o ya pasada); al final lo cerrado
     consulta = consulta.annotate(
-        cerrada_orden=Case(When(estado=Carta.EN_PROCESO, then=Value(0)), default=Value(1),
+        cerrada_orden=Case(When(estado__in=Carta.ABIERTOS, then=Value(0)), default=Value(1),
                            output_field=IntegerField())
     ).order_by('cerrada_orden', F('fecha_actividad').asc(nulls_last=True), '-fecha', '-id')
     return consulta, periodo, texto, elegidos, desde, hasta, filtros
@@ -164,11 +164,12 @@ def resumen(consulta):
     return {
         'total': total, 'aplican': aplican, 'no_aplica': no_aplica, 'por_estado': por_estado,
         'en_proceso': por_estado.get(Carta.EN_PROCESO, 0), 'aprobadas': por_estado.get(Carta.APROBADA, 0),
+        'en_vencida': por_estado.get(Carta.VENCIDA, 0),
         'finalizadas': por_estado.get(Carta.FINALIZADA, 0),
         'pct_en_proceso': porcentaje(Carta.EN_PROCESO), 'pct_aprobadas': porcentaje(Carta.APROBADA),
         'pct_finalizadas': porcentaje(Carta.FINALIZADA),
         'pct_resueltas': porcentaje(Carta.APROBADA, Carta.FINALIZADA),
-        'vencidas': consulta.filter(estado=Carta.EN_PROCESO, fecha_actividad__lt=hoy()).count(),
+        'vencidas': consulta.filter(Carta.filtro_vencidas()).count(),
     }
 
 
@@ -326,6 +327,8 @@ def carta_mover(request, pk):
         return error('Estado no válido.', 400)
     if estado == carta.estado:
         return error(f'{carta.folio} ya está en «{ESTADOS[estado]}».', 400)
+    if motivo := carta.error_al_pasar_a(estado):
+        return error(motivo, 400)
     observacion = ' '.join(request.POST.get('observacion', '').split())[:500] or (
         f'Movida en el TUBO de cartas de «{ESTADOS[carta.estado]}» a «{ESTADOS[estado]}».')
     cambiar_estado(request, carta, estado, observacion)

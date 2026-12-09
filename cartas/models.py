@@ -14,6 +14,7 @@ en cartas/views.py con la misma regla: «No aplica» no cuenta para el porcentaj
 
 from django.conf import settings
 from django.db import models
+from django.db.models import Q
 
 from catalogos.models import Delegacion
 from gestion.models import Organizacion
@@ -21,12 +22,15 @@ from gestion.models import Organizacion
 
 class Carta(models.Model):
     EN_PROCESO = 'EN_PROCESO'
+    VENCIDA = 'VENCIDA'
     APROBADA = 'APROBADA'
     FINALIZADA = 'FINALIZADA'
     NO_APLICA = 'NO_APLICA'
-    # Mismo orden y textos que la lista desplegable ESTADO de la hoja
-    ESTADOS = [(EN_PROCESO, 'En proceso'), (APROBADA, 'Aprobada'), (FINALIZADA, 'Finalizada'),
-               (NO_APLICA, 'No aplica')]
+    # Mismos textos que la lista desplegable ESTADO de la hoja, más la columna «Vencida» (EV3, igual que en
+    # el TUBO de compromisos): ahí se mueve la carta cuya actividad ya pasó sin respuesta
+    ESTADOS = [(EN_PROCESO, 'En proceso'), (VENCIDA, 'Vencida'), (APROBADA, 'Aprobada'),
+               (FINALIZADA, 'Finalizada'), (NO_APLICA, 'No aplica')]
+    ABIERTOS = (EN_PROCESO, VENCIDA)
     CERRADOS = (APROBADA, FINALIZADA, NO_APLICA)
 
     ALCALDESA = 'ALCALDESA'
@@ -105,11 +109,29 @@ class Carta(models.Model):
             return None
         return (self.fecha_actividad - hoy()).days
 
+    @classmethod
+    def filtro_vencidas(cls, dia=None):
+        """Q de las cartas vencidas: las de la columna «Vencida» y las que siguen en proceso con la actividad
+        ya pasada (todavía por mover)."""
+        from gestion.reglas import hoy
+        return Q(estado=cls.VENCIDA) | Q(estado=cls.EN_PROCESO, fecha_actividad__lt=dia or hoy())
+
     @property
     def vencida(self):
-        """En proceso y la actividad por la que escribieron ya ocurrió: se respondió tarde o no se respondió."""
+        """En la columna «Vencida», o abierta y la actividad por la que escribieron ya ocurrió."""
         dias = self.dias_para_actividad
-        return dias is not None and dias < 0
+        return self.estado == self.VENCIDA or (dias is not None and dias < 0)
+
+    def error_al_pasar_a(self, estado):
+        """Motivo por el que la carta no puede pasar a ese estado, o '' si puede.
+        Solo va a «Vencida» una carta cuya fecha de actividad ya pasó."""
+        from gestion.reglas import hoy
+        if estado == self.VENCIDA and not (self.fecha_actividad and self.fecha_actividad < hoy()):
+            if not self.fecha_actividad:
+                return f'{self.folio} no tiene fecha de actividad: no puede quedar vencida.'
+            return (f'{self.folio} todavía está a tiempo (actividad el {self.fecha_actividad:%d-%m-%Y}): '
+                    'solo va a «Vencida» cuando la fecha de la actividad ya pasó.')
+        return ''
 
     @property
     def dias_vencida(self):

@@ -54,6 +54,7 @@ def cargar_demo_cartas():
     from cuentas.models import Usuario
 
     if Carta.objects.exists():
+        _demo_columna_vencida()
         return
     periodo = Periodo.objects.filter(estado=Periodo.ABIERTO).first() or Periodo.objects.first()
     if periodo is None:
@@ -100,3 +101,20 @@ def cargar_demo_cartas():
                                               estado_anterior=Carta.EN_PROCESO, estado_nuevo=estado,
                                               observacion='Se respondió al remitente.'
                                               if estado != Carta.NO_APLICA else 'Solo para conocimiento.')
+    _demo_columna_vencida()
+
+
+def _demo_columna_vencida():
+    """EV3, demostración: la mitad de las cartas vencidas (en proceso con la actividad ya pasada) queda en la
+    columna «Vencida»; la otra mitad sigue en «En proceso», en rojo, para mostrar cómo se arrastran.
+    Solo actúa si la columna está vacía, así no deshace lo que se haya movido a mano."""
+    if Carta.objects.filter(estado=Carta.VENCIDA).exists():
+        return
+    elegidas = list(Carta.objects.filter(estado=Carta.EN_PROCESO, fecha_actividad__lt=hoy())
+                    .select_related('encargado').order_by('id'))[::2]
+    HistorialCarta.objects.bulk_create([
+        HistorialCarta(carta=c, usuario=c.encargado or c.registrada_por, estado_anterior=Carta.EN_PROCESO,
+                       estado_nuevo=Carta.VENCIDA,
+                       observacion='Movida a «Vencida»: la actividad pasó sin respuesta.')
+        for c in elegidas])
+    Carta.objects.filter(pk__in=[c.pk for c in elegidas]).update(estado=Carta.VENCIDA)

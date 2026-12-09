@@ -409,6 +409,16 @@ CASOS = [
      'entra (columna bloqueada, opción deshabilitada y rechazo del servidor); «Vencidas» cuenta las de la columna y '
      'las que faltan por mover; «Vencido» cuenta como no resuelta y al realizarla se cierra con la fecha de hoy.',
      ['PW-09', 'PW-10', 'PW-11', 'PW-12', 'UI-25'], 'UI-25-columna-vencido.png', CARLOS),
+    # ----- Columna «Vencida» del TUBO de cartas (ev3-3.2.0) -----
+    ('CF-80', 'Columna «Vencida» en el TUBO de cartas', 'TUBO de cartas', 'Funcionario bcastillo, funcionaria ftest y delegada arojas',
+     '1. Arrastrar una carta en proceso cuya actividad ya pasó a la columna «Vencida» y anotar el motivo. 2. Intentar lo '
+     'mismo con una carta a tiempo y con una sin fecha de actividad (tablero, URL y ficha). 3. Registrar una carta y '
+     'revisar que no se ofrezca «Vencida». 4. Editar una carta vencida dejando la actividad en el futuro. 5. Revisar el '
+     'resumen y el filtro de vencidas. 6. Finalizar la carta vencida.',
+     'El TUBO de cartas tiene 5 columnas; la carta vencida queda en «Vencida» con el motivo en el historial; la que está '
+     'a tiempo o sin fecha no entra; la edición inconsistente se rechaza; «Vencidas» cuenta las de la columna y las que '
+     'faltan por mover; la carta vencida cuenta como pendiente en los porcentajes y al finalizarla se cierra hoy.',
+     ['PY-12', 'PY-13', 'PY-14', 'PY-15', 'UI-26'], 'UI-26-cartas-columna-vencida.png', ALEXIS),
 ]
 
 GRUPOS = {

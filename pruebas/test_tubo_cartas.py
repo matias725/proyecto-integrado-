@@ -96,7 +96,7 @@ class TuboCartasTests(BaseMatriz):
         self.assertEqual((c['total'], c['aplican'], c['no_aplica']), (10, 6, 4))
         self.assertAlmostEqual(c['pct_resueltas'], 50.0)          # (1 + 2) / 6
         self.assertAlmostEqual(c['pct_en_proceso'], 50.0)         # 3 / 6, «No aplica» no cuenta
-        self.assertEqual([col['total'] for col in c['columnas']], [3, 1, 2, 4])
+        self.assertEqual([col['total'] for col in c['columnas']], [3, 0, 1, 2, 4])   # con la columna «Vencida»
         self.assertContains(r, 'data-tubo-arrastrable')
         self.assertContains(r, 'Mover a…')
 
@@ -247,3 +247,91 @@ class TuboCartasTests(BaseMatriz):
         cargar_demo_cartas()
         self.assertTrue(Carta.objects.filter(delegacion=self.rural).exists())
         self.assertTrue(any(c.vencida for c in Carta.objects.all()))
+
+    # --- EV3 · Columna «Vencida» (igual que en el TUBO de compromisos) ---
+
+    def test_mover_a_vencida(self):
+        """PY-12 · Columna «Vencida»: la carta cuya actividad ya pasó se mueve ahí con el motivo; sigue contando
+        como vencida y como pendiente en los porcentajes, y después se puede finalizar"""
+        carta = self.carta(fecha_actividad=HOY - timedelta(days=4), tema='Feria ya realizada')
+        self.carta(estado=Carta.FINALIZADA)
+        self.entrar('ftest')
+        r = self.mover(carta, Carta.VENCIDA, observacion='La unidad de Patrocinios no respondió a tiempo.')
+        self.assertEqual(r.status_code, 200)
+        datos = r.json()
+        self.assertEqual((datos['estado'], datos['nombre'], datos['vencida']), (Carta.VENCIDA, 'Vencida', True))
+        carta.refresh_from_db()
+        self.assertEqual(carta.estado, Carta.VENCIDA)
+        self.assertIsNone(carta.fecha_cierre)
+        h = carta.historial.get()
+        self.assertEqual((h.estado_anterior, h.estado_nuevo), (Carta.EN_PROCESO, Carta.VENCIDA))
+        self.assertEqual(h.observacion, 'La unidad de Patrocinios no respondió a tiempo.')
+        c = self.client.get(reverse('cartas')).context
+        self.assertEqual((c['vencidas'], c['en_vencida'], c['aplican']), (1, 1, 2))
+        self.assertAlmostEqual(c['pct_resueltas'], 50.0)          # 1 finalizada de 2 que aplican
+        self.assertEqual([col['codigo'] for col in c['columnas']],
+                         ['EN_PROCESO', 'VENCIDA', 'APROBADA', 'FINALIZADA', 'NO_APLICA'])
+        r = self.mover(carta, Carta.FINALIZADA).json()
+        self.assertEqual((r['estado'], r['vencida']), (Carta.FINALIZADA, False))
+        carta.refresh_from_db()
+        self.assertEqual(carta.fecha_cierre, HOY)
+
+    def test_vencida_solo_si_la_actividad_paso(self):
+        """PY-13 · No pasa a «Vencida» una carta a tiempo o sin fecha de actividad: ni por el tablero, ni por la
+        URL, ni desde la ficha, ni al registrarla; la opción del menú aparece deshabilitada"""
+        a_tiempo = self.carta(fecha_actividad=HOY + timedelta(days=3), tema='Feria del sábado')
+        sin_fecha = self.carta(tema='Saludo de la junta')
+        self.entrar('ftest')
+        for carta in (a_tiempo, sin_fecha):
+            r = self.mover(carta, Carta.VENCIDA)
+            self.assertEqual(r.status_code, 400)
+            carta.refresh_from_db()
+            self.assertEqual(carta.estado, Carta.EN_PROCESO)
+        self.assertIn('todavía está a tiempo', self.mover(a_tiempo, Carta.VENCIDA).json()['error'])
+        self.assertIn('no tiene fecha de actividad', self.mover(sin_fecha, Carta.VENCIDA).json()['error'])
+        r = self.client.get(reverse('carta_ver', args=[a_tiempo.pk]))
+        self.assertNotIn(Carta.VENCIDA, dict(r.context['form_estado'].fields['estado'].choices))
+        self.client.post(reverse('carta_estado', args=[a_tiempo.pk]),
+                         {'estado': Carta.VENCIDA, 'observacion': 'Intento forzado'})
+        a_tiempo.refresh_from_db()
+        self.assertEqual(a_tiempo.estado, Carta.EN_PROCESO)
+        html = self.client.get(reverse('cartas')).content.decode()
+        self.assertIn('data-columna="VENCIDA" data-nombre="Vencida" data-solo-vencidas=', html)
+        self.assertIn('<option value="VENCIDA" data-solo-vencidas disabled>Vencida</option>', html)
+        r = self.client.get(reverse('carta_nueva'))
+        self.assertNotIn(Carta.VENCIDA, dict(r.context['form'].fields['estado'].choices))
+
+    def test_vencida_en_filtros_y_edicion(self):
+        """PY-14 · El filtro de vencidas trae las de la columna y las que faltan por mover; al editar, una carta
+        «Vencida» no puede quedar con la actividad en el futuro"""
+        en_columna = self.carta(estado=Carta.VENCIDA, fecha_actividad=HOY - timedelta(days=8), tema='En la columna')
+        por_mover = self.carta(fecha_actividad=HOY - timedelta(days=1), tema='Por mover')
+        self.carta(fecha_actividad=HOY + timedelta(days=2), tema='A tiempo')
+        self.entrar('arojas')
+        r = self.client.get(reverse('cartas'), {'plazo': 'vencidas', 'vista': 'tabla'})
+        self.assertEqual({c.pk for c in r.context['pagina'].object_list}, {en_columna.pk, por_mover.pk})
+        r = self.client.get(reverse('cartas'), {'plazo': 'semana', 'vista': 'tabla'})
+        self.assertNotIn(en_columna.pk, [c.pk for c in r.context['pagina'].object_list])
+        datos = self.datos(estado=Carta.VENCIDA, fecha_actividad=(HOY + timedelta(days=5)).isoformat())
+        r = self.client.post(reverse('carta_editar', args=[en_columna.pk]), datos)
+        self.assertEqual(r.status_code, 200)
+        self.assertIn('estado', r.context['form'].errors)
+        en_columna.refresh_from_db()
+        self.assertEqual(en_columna.fecha_actividad, HOY - timedelta(days=8))
+
+    def test_demo_columna_vencida(self):
+        """PY-15 · Demostración: la mitad de las cartas vencidas parte en «Vencida»; si la columna ya tiene
+        cartas no se toca nada"""
+        from cartas.inicial import _demo_columna_vencida
+        for d in (1, 2, 3, 4, 5):
+            self.carta(fecha_actividad=HOY - timedelta(days=d))
+        a_tiempo = self.carta(fecha_actividad=HOY + timedelta(days=2))
+        vencidas = list(Carta.objects.filter(estado=Carta.EN_PROCESO, fecha_actividad__lt=HOY).order_by('id'))
+        _demo_columna_vencida()
+        movidas = set(Carta.objects.filter(estado=Carta.VENCIDA).values_list('pk', flat=True))
+        self.assertEqual(movidas, {c.pk for c in vencidas[::2]})
+        self.assertEqual(HistorialCarta.objects.filter(estado_nuevo=Carta.VENCIDA).count(), 3)
+        a_tiempo.refresh_from_db()
+        self.assertEqual(a_tiempo.estado, Carta.EN_PROCESO)
+        _demo_columna_vencida()
+        self.assertEqual(set(Carta.objects.filter(estado=Carta.VENCIDA).values_list('pk', flat=True)), movidas)
