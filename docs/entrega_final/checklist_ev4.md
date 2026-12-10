@@ -78,19 +78,23 @@ código, roles y permisos por módulo, restricción por delegación, catálogos 
 por vecino, organizaciones con directiva, matriz SGR con las 10 reglas del requerimiento, TUBO de compromisos en
 tarjetas con columna Vencido, TUBO de cartas, evidencias validadas por contenido, **aprobación por delegado y
 coordinación con vista previa de la foto y ciclo de corrección**, tablero y semáforo, informes y exportación a Excel,
-auditoría, **API para la app móvil con token**, **HTTPS con CloudFront**.
+auditoría, **API para la app móvil con token**, **publicación en AWS con HTTPS** (https://3.211.71.204, certificado
+de Let's Encrypt con renovación automática; verificación del 10-12-2026: 19 de 19 controles).
 
 **Parcial:** app móvil (en desarrollo por el equipo; la API que necesita está terminada); correo real (el sistema
 puede enviar por SMTP, en la demostración los correos quedan en la bandeja de pruebas).
 
-**Pendiente o mejora futura:** app para iPhone; antivirus para los archivos subidos; dominio propio
-(hoy *.cloudfront.net); notificaciones al teléfono; respaldo automático de la base de datos fuera de la instancia.
+**Pendiente o mejora futura:** app para iPhone; antivirus para los archivos subidos; dominio propio (hoy la
+dirección es la IP elástica; CloudFront no está permitido en el Learner Lab); notificaciones al teléfono; respaldo
+automático de la base de datos fuera de la instancia.
 
 ## 6. Antes de la presentación (consideraciones finales del docente)
 
-- [ ] El enlace HTTPS funciona (laboratorio de AWS encendido con anticipación).
+- [ ] El enlace https://3.211.71.204 funciona (laboratorio de AWS encendido con anticipación; si estuvo apagado
+      más de 6 días, esperar un minuto a que el certificado se renueve solo).
 - [ ] Usuarios de demostración habilitados y contraseña a mano (no se escribe en el informe).
 - [ ] Datos de prueba preparados (compromisos con foto esperando aprobación).
 - [ ] Web y app móvil funcionando con la versión publicada.
 - [ ] Ensayo cronometrado: 10 minutos.
-- [ ] Verificación ejecutada: `python scripts/verificar_despliegue.py https://…` (su salida sirve de evidencia).
+- [ ] Verificación ejecutada: `python scripts/verificar_despliegue.py https://3.211.71.204` (su salida sirve de
+      evidencia; la del 10-12-2026 está en `docs/pruebas/verificacion_aws_ev4.txt`).

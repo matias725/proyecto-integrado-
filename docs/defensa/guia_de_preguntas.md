@@ -5,9 +5,9 @@ Preguntas probables de la comisión, la respuesta corta y **qué mostrar** en pa
 **Antes de empezar**
 
 - Iniciar el Learner Lab (botón «Start Lab») unos 15 minutos antes: la instancia arranca sola y conserva la IP elástica.
-- Abrir la dirección **HTTPS** del sistema (ver `README.md`; la IP http://3.211.71.204 redirige a ella) con tres pestañas: `bcastillo` (funcionario), `arojas` (delegada, en DEL06 Rural) y `emunoz` (coordinadora, con la Delegación Rural elegida). La contraseña de las cuentas la tiene el equipo: **no se escribe en el informe ni en las diapositivas**.
+- Abrir **https://3.211.71.204** (http://3.211.71.204 redirige a ella) con tres pestañas: `bcastillo` (funcionario), `arojas` (delegada, en DEL06 Rural) y `emunoz` (coordinadora, con la Delegación Rural elegida). La contraseña de las cuentas la tiene el equipo: **no se escribe en el informe ni en las diapositivas**.
 - App móvil instalada en el teléfono (APK) con la sesión de `bcastillo` iniciada; la de `emunoz` en otro teléfono o en la web.
-- Ejecutar `python scripts/verificar_despliegue.py https://…`: todo en «OK» antes de entrar a la sala.
+- Ejecutar `python scripts/verificar_despliegue.py https://3.211.71.204`: todo en «OK» antes de entrar a la sala.
 - Tener abiertos: el Excel trimestral original, `docs/pruebas/matriz_pruebas_sgr_ev2.xlsx` y `docs/bd/modelo_de_datos.md`.
 - Terminal lista con `python manage.py test pruebas.test_matriz` (tarda ≈ 4 s).
 
@@ -137,8 +137,11 @@ No: la web y la API usan las mismas funciones (`gestion/servicios.py`). Quién s
 **¿Quién aprueba las evidencias?**
 El delegado y, desde esta entrega, la coordinación, en la web o en la app. Nadie aprueba lo propio. La bandeja muestra primero lo que trae foto, con la miniatura. Si se rechaza, el motivo es obligatorio; cuando el funcionario sube la foto corregida, vuelve a revisión marcada como corregida (AM-13, AM-14, AC-01 a AC-03, UI-27).
 
-**¿Por qué HTTPS con CloudFront y no con un certificado en la instancia?**
-El Learner Lab no tiene dominio propio, y un certificado gratuito exige uno. CloudFront entrega el sitio con el certificado de AWS (`*.cloudfront.net`), sin costo de dominio, y es necesario para la app: Android y iPhone bloquean por defecto las conexiones sin cifrar. Nginx le pasa a Django el protocolo y la IP real del visitante; sin eso, todos los que pasan por el mismo borde de CloudFront compartirían el límite de intentos (AM-07).
+**¿Cómo tienen HTTPS si no tienen dominio?**
+Con un certificado gratuito de Let's Encrypt emitido para la IP elástica, que Nginx usa en la propia instancia (TLS 1.2 y 1.3; HTTP redirige a HTTPS). HTTPS es necesario para la app: Android y iPhone bloquean por defecto las conexiones sin cifrar. Los certificados para una IP duran 6 días, por eso la renovación es automática: un temporizador revisa al encender la instancia y cada 4 horas, y Nginx se recarga solo (`deploy/configurar_https.sh`).
+
+**¿Por qué no usaron CloudFront?**
+Era el plan, y el código lo soporta (`SGR_CLOUDFRONT`, prueba AM-07), pero el rol del Learner Lab no permite crear distribuciones: AWS respondió `AccessDenied` en `CreateDistribution`. Let's Encrypt da el mismo resultado para el usuario, sin costo y sin servicios extra de AWS. Con una cuenta normal y un dominio municipal se podría usar CloudFront o un certificado de 90 días para el dominio.
 
 **¿Cómo comprobaron la seguridad de lo publicado?**
 Con pruebas basadas en OWASP Top 10: las automáticas (AM, AC, SG, PP, PD, PE) y `scripts/verificar_despliegue.py` contra la URL de AWS, que revisa HTTPS, cabeceras, cookies seguras, que las pantallas y la API exijan sesión y que no haya panel ni carpeta de archivos expuestos. *Mostrar*: su salida y `docs/seguridad/owasp_top10.md`.
@@ -163,7 +166,7 @@ Cinco comandos con SQLite o el script `instalar_ec2.sh` en AWS. *Mostrar*: `docs
 Sí: 7.º y 8.º ingreso, lunes y martes del cierre, exactamente 120 % y más, ausencia que empieza antes del período, 4 felicitaciones (cuentan 3), total que no baja de 0. *Mostrar*: sección 5 del plan de pruebas.
 
 **¿Qué resultados no fueron los esperados?**
-Diecisiete diferencias encontradas y corregidas o documentadas, entre ellas la restricción ignorada por MySQL y dos consultas lentas. También diferencias entre el correo y el Excel (tope 120 % vs 150 %, ponderadores que sumaban 85 %), que dejamos configurables por período. *Mostrar*: sección 7 del plan.
+Dieciocho diferencias encontradas y corregidas o documentadas, entre ellas la restricción ignorada por MySQL y dos consultas lentas. También diferencias entre el correo y el Excel (tope 120 % vs 150 %, ponderadores que sumaban 85 %), que dejamos configurables por período. *Mostrar*: sección 7 del plan.
 
 **¿Cuánta carga soporta?**
 En la t3.small, 0 % de errores hasta 100 usuarios simultáneos; responde bien hasta unos 25 y degrada después por los inicios de sesión simultáneos. La carga real esperada (≈ 40 funcionarios que no entran todos en el mismo segundo) está dentro de ese margen.
@@ -171,7 +174,7 @@ En la t3.small, 0 % de errores hasta 100 usuarios simultáneos; responde bien ha
 ## 7. Recomendaciones
 
 **¿Qué recomiendan a la municipalidad?**
-Confirmar los parámetros que difieren entre el correo y el Excel, verificar las organizaciones «por verificar», usar un dominio municipal en CloudFront, publicar la app para iPhone, subir a 2 vCPU si se agregan delegaciones, respaldo diario y CI con pruebas en cada cambio. *Mostrar*: sección 8 del plan.
+Confirmar los parámetros que difieren entre el correo y el Excel, verificar las organizaciones «por verificar», usar un dominio municipal, publicar la app para iPhone, subir a 2 vCPU si se agregan delegaciones, respaldo diario y CI con pruebas en cada cambio. *Mostrar*: sección 8 del plan.
 
 ---
 

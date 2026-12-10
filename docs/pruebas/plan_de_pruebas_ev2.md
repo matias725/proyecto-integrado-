@@ -139,7 +139,7 @@ Evidencias:
 | **Exitosas** | 334 automáticas (307 funcionales + 27 en navegador) · 83 casos funcionales | Última ejecución completa: 09-12-2026, SQLite; las 307 funcionales también en MySQL 8.0.46 (`ejecucion_mysql8.txt`) |
 | **Fallidas** | 0 en la última ejecución | Las que fallaron durante el desarrollo están en la tabla 7.2 con su causa, corrección y re-ejecución |
 | **No ejecutadas** | Pruebas de la app móvil · app en iPhone · estrés con la versión EV4 | La app la desarrolla otro integrante (su checklist de pruebas está en `docs/movil/notas_app_movil.md`, sección 7); iPhone queda para después; la prueba de estrés vigente es la de la EV2 (sección 7.4): la EV4 no cambió las consultas de las pantallas medidas |
-| **Verificación del sistema publicado** | 18 controles por ejecución | `python scripts/verificar_despliegue.py https://…` contra AWS (funcionamiento y OWASP Top 10); su salida se adjunta como evidencia |
+| **Verificación del sistema publicado** | 19 de 19 controles (10-12-2026) | `python scripts/verificar_despliegue.py https://3.211.71.204` desde AWS CloudShell (funcionamiento y OWASP Top 10); salida en `docs/pruebas/verificacion_aws_ev4.txt` |
 
 ### 7.2 Diferencias encontradas durante las pruebas y su causa
 
@@ -164,6 +164,7 @@ Cada diferencia entre lo esperado y lo obtenido se analizó y se corrigió o se 
 | 15 | Con 5 columnas, cada tarjeta queda dentro de su columna | En el TUBO de cartas las tarjetas vencidas se montaban sobre la columna vecina | La marca «Vencida · actividad hace N días» no se partía en líneas y la tarjeta tomaba su ancho | En tableros de 5 columnas la marca se parte en dos líneas y la tarjeta puede achicarse. Revisado en la captura de UI-26 (`ev3-3.2.0`) |
 | 16 | UI-27 · la bandeja de la coordinación muestra las fotos de evidencia | Una foto no cargaba y el servidor de pruebas registraba «bad parameter or other API misuse» | El navegador pide las miniaturas en paralelo y el servidor de pruebas, con SQLite en memoria, comparte una sola conexión entre hilos | Las pruebas de interfaz usan un servidor que atiende una petición a la vez (`ServidorSecuencial`). En AWS (MySQL y Gunicorn) cada petición tiene su conexión; la bandeja publicada se revisó con varias fotos (`ev4-4.0.0`) |
 | 17 | AM-07 · el límite por IP detrás de CloudFront cuenta a cada visitante por separado | Con la regla anterior, todos los visitantes que pasaran por el mismo borde de CloudFront compartirían el conteo (la última IP de X-Forwarded-For es la del borde) | Detrás de CloudFront la IP del visitante llega en `CloudFront-Viewer-Address` | `ip_cliente` usa ese encabezado cuando `SGR_CLOUDFRONT=1`; probado con dos visitantes por el mismo borde (`ev4-4.0.0`) |
+| 18 | Publicación con HTTPS en AWS (entrega final) | La creación de la distribución de CloudFront falló con `AccessDenied` en `CreateDistribution` | El rol del AWS Academy Learner Lab no permite usar CloudFront (tampoco listar sus políticas) | HTTPS en la propia instancia con un certificado gratuito de Let's Encrypt para la IP elástica (`deploy/configurar_https.sh`, renovación automática); verificado el 10-12-2026: 19 de 19 controles, CSRF por HTTPS y `certbot renew --dry-run` correctos |
 
 ### 7.3 Diferencias entre el requerimiento y el Excel trimestral
 

@@ -62,17 +62,19 @@ necesita una cuenta de Apple Developer.
 
 | Dato | Valor |
 |---|---|
-| **Dirección base de la API** | `https://DOMINIO-CLOUDFRONT/api/v1/` (el equipo de AWS la confirma; ver `README.md` del repositorio) |
-| Respaldo sin HTTPS | `http://3.211.71.204/api/v1/` redirige a la dirección HTTPS |
+| **Dirección base de la API** | `https://3.211.71.204/api/v1/` |
+| Por HTTP | `http://3.211.71.204/…` responde 301 hacia HTTPS. La app usa siempre `https://` (al seguir una redirección, un POST puede llegar como GET) |
 | Formato | JSON en UTF-8 (las fotos van como `multipart/form-data`) |
 | Autenticación | Cabecera `Authorization: Bearer <token>` en todas las llamadas salvo `GET /` y `POST /sesion/` |
 | Vigencia del token | 7 días. Se invalida al cerrar sesión, al cambiar la contraseña o si se desactiva la cuenta |
 | Prueba de conexión | `GET /api/v1/` responde sin sesión: `{"api": "...", "version": 1, "sistema": "ev4-4.0.0"}` |
 
 - Las direcciones funcionan **con o sin barra final** (`/compromisos/` o `/compromisos`).
-- El servidor usa **HTTPS** con certificado válido de AWS (CloudFront): Android no necesita configuración especial.
-- El servidor del Learner Lab se apaga cuando termina la sesión del laboratorio. Si la app no conecta, pide que
-  enciendan el laboratorio (la página muestra un error 502/504 mientras tanto).
+- El servidor usa **HTTPS** con un certificado válido de Let's Encrypt emitido para la IP: Android no necesita
+  configuración especial (no activar `usesCleartextTraffic`).
+- **No fijar el certificado en la app** (*certificate pinning*): se renueva solo cada pocos días y cambia.
+- El servidor del Learner Lab se apaga cuando termina la sesión del laboratorio. Si la app no conecta (la conexión
+  queda esperando hasta agotar el tiempo), pide que enciendan el laboratorio.
 
 ### Cuentas de prueba
 
@@ -199,7 +201,7 @@ primero los abiertos más urgentes y al final los realizados. Respuesta:
       "lugar": "Las Rojas · pasaje Los Olivos",
       "organizacion": "Junta de Vecinos Las Rojas",
       "total_evidencias": 0,
-      "url_web": "https://…/actividades/1234/"
+      "url_web": "https://3.211.71.204/actividades/1234/"
     }
   ]
 }
@@ -222,7 +224,7 @@ Lo mismo de la lista más:
   "evidencias": [
     {"id": 77, "nombre": "evidencia.jpg", "descripcion": "Pasaje despejado", "tipo": "image/jpeg",
      "es_imagen": true, "tamano": 812345, "subida_por": "Bruno Castillo Peña",
-     "subida_en": "2026-12-14T11:52:03+00:00", "url": "https://…/api/v1/evidencias/77/archivo"}
+     "subida_en": "2026-12-14T11:52:03+00:00", "url": "https://3.211.71.204/api/v1/evidencias/77/archivo"}
   ],
   "historial": [
     {"fecha": "…", "usuario": "Bruno Castillo Peña", "estado_anterior": "PENDIENTE", "estado_nuevo": "EN_PROCESO",
@@ -250,7 +252,7 @@ Respuesta `201`:
 
 ```json
 {
-  "evidencia": {"id": 78, "nombre": "evidencia.jpg", "es_imagen": true, "url": "https://…/api/v1/evidencias/78/archivo", "…": "…"},
+  "evidencia": {"id": 78, "nombre": "evidencia.jpg", "es_imagen": true, "url": "https://3.211.71.204/api/v1/evidencias/78/archivo", "…": "…"},
   "volvio_a_revision": false,
   "compromiso": {"id": 1234, "total_evidencias": 1, "validacion": "PENDIENTE", "…": "…"},
   "mensaje": "Evidencia adjuntada."
@@ -315,7 +317,8 @@ El motivo es **obligatorio al rechazar** (mínimo 5 caracteres). Responde el det
 | 404 | `no_encontrado` | Volver a la lista y recargarla |
 | 400 | `json_invalido` | Error de programación: el cuerpo no es JSON |
 | 405 | `metodo` | Error de programación: método equivocado |
-| 502 / 504 | — | El servidor está apagado (laboratorio detenido) o reiniciándose |
+| 502 | — | El servidor se está reiniciando (por ejemplo, durante una actualización): reintentar en unos segundos |
+| (sin respuesta) | `sin_conexion` | Lo genera la propia app (código de la sección 5) cuando no hay red o el laboratorio está apagado |
 
 ---
 
@@ -327,20 +330,32 @@ El motivo es **obligatorio al rechazar** (mínimo 5 caracteres). Responde el det
 // api.js
 import * as SecureStore from 'expo-secure-store';
 
-export const BASE = 'https://DOMINIO-CLOUDFRONT/api/v1';   // confirmar con el equipo de AWS
+export const BASE = 'https://3.211.71.204/api/v1';
 
 export async function token() {
   return SecureStore.getItemAsync('sgr_token');
 }
 
-export async function llamar(ruta, { metodo = 'GET', json, formulario } = {}) {
+export async function llamar(ruta, { metodo = 'GET', json, formulario, segundos = 20 } = {}) {
   const cabeceras = {};
   const t = await token();
   if (t) cabeceras.Authorization = `Bearer ${t}`;
   let cuerpo;
   if (json) { cabeceras['Content-Type'] = 'application/json'; cuerpo = JSON.stringify(json); }
   if (formulario) cuerpo = formulario;          // FormData: NO poner Content-Type a mano
-  const r = await fetch(`${BASE}${ruta}`, { method: metodo, headers: cabeceras, body: cuerpo });
+  // Si el laboratorio está apagado la conexión queda esperando: se corta a los `segundos` con un mensaje claro
+  const control = new AbortController();
+  const reloj = setTimeout(() => control.abort(), segundos * 1000);
+  let r;
+  try {
+    r = await fetch(`${BASE}${ruta}`, { method: metodo, headers: cabeceras, body: cuerpo, signal: control.signal });
+  } catch {
+    const e = new Error('No se pudo conectar con el servidor. Revisa tu conexión o si el laboratorio está encendido.');
+    e.codigo = 'sin_conexion';
+    throw e;
+  } finally {
+    clearTimeout(reloj);
+  }
   if (r.status === 204) return null;
   const datos = await r.json().catch(() => ({ error: 'Respuesta inesperada del servidor.' }));
   if (!r.ok) {
@@ -392,7 +407,7 @@ export async function subirEvidencia(idCompromiso, descripcion, desdeCamara = tr
   const formulario = new FormData();
   formulario.append('archivo', { uri: foto.uri, name: 'evidencia.jpg', type: 'image/jpeg' });
   formulario.append('descripcion', descripcion || '');
-  return llamar(`/compromisos/${idCompromiso}/evidencias/`, { metodo: 'POST', formulario });
+  return llamar(`/compromisos/${idCompromiso}/evidencias/`, { metodo: 'POST', formulario, segundos: 60 });
 }
 ```
 

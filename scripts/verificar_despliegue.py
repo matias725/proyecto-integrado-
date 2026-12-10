@@ -3,12 +3,12 @@ Verificación del sistema publicado (EV4): funcionamiento y controles básicos d
 
 Solo usa la biblioteca estándar de Python, así que se puede ejecutar desde cualquier computador:
 
-    python scripts/verificar_despliegue.py https://dXXXXXXXXXXXX.cloudfront.net
+    python scripts/verificar_despliegue.py https://3.211.71.204
 
 Opcional, para probar también el inicio de sesión de la API con una cuenta de evaluación (la contraseña se lee
 de una variable de entorno para que no quede en el historial de la terminal ni en el informe):
 
-    SGR_CLAVE_VERIFICACION='…' python scripts/verificar_despliegue.py https://… --usuario bcastillo
+    SGR_CLAVE_VERIFICACION='…' python scripts/verificar_despliegue.py https://3.211.71.204 --usuario bcastillo
 
 Devuelve código 0 si todo está bien y 1 si algo falla. La salida se puede pegar en el informe como evidencia.
 """
@@ -122,7 +122,7 @@ def verificar(base, usuario=None):
 
 def main():
     parser = argparse.ArgumentParser(description='Verifica el SGR publicado.')
-    parser.add_argument('url', help='Dirección base, por ejemplo https://dXXXX.cloudfront.net')
+    parser.add_argument('url', help='Dirección base, por ejemplo https://3.211.71.204')
     parser.add_argument('--usuario', help='Cuenta de evaluación para probar la API (clave en SGR_CLAVE_VERIFICACION)')
     argumentos = parser.parse_args()
     base = argumentos.url.rstrip('/')

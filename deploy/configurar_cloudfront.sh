@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# EV4 · Deja la instancia lista para trabajar detrás de Amazon CloudFront (HTTPS).
+# EV4 · ALTERNATIVA (no disponible en el Learner Lab, ver crear_cloudfront.sh; allí se usa configurar_https.sh).
+# Deja la instancia lista para trabajar detrás de Amazon CloudFront (HTTPS).
 # Uso (en la instancia, como root):  sudo bash /opt/sgr/app/deploy/configurar_cloudfront.sh dXXXXXXXXXXXX.cloudfront.net
 #
 # - Agrega el dominio a SGR_HOSTS y https://dominio a SGR_CSRF_ORIGENES en /opt/sgr/.env

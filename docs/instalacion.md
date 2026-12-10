@@ -6,10 +6,10 @@ credenciales**: los secretos viven solo en el `.env` de cada instalación (que n
 
 | Dato | Valor |
 |---|---|
-| Sistema publicado (EV4) | **https://DOMINIO-CLOUDFRONT/** (HTTPS con Amazon CloudFront) |
-| Dirección de respaldo | http://3.211.71.204/ (redirige a la dirección HTTPS) |
-| Estado del servicio | http://3.211.71.204/salud/ |
-| API de la app móvil | https://DOMINIO-CLOUDFRONT/api/v1/ |
+| Sistema publicado (EV4) | **https://3.211.71.204/** (HTTPS con certificado de Let's Encrypt para la IP elástica) |
+| Por HTTP | http://3.211.71.204/ redirige a la dirección HTTPS |
+| Estado del servicio | https://3.211.71.204/salud/ |
+| API de la app móvil | https://3.211.71.204/api/v1/ |
 | Versión | `ev4-4.0.0` (pie de cada página y `/salud/`) |
 | Repositorio | https://github.com/matias725/proyecto-integrado- |
 
@@ -18,7 +18,7 @@ credenciales**: los secretos viven solo en el `.env` de cada instalación (que n
 | [A. Local rápida](#a-instalación-local-rápida-sqlite) | Revisar el sistema o desarrollar | SQLite (sin instalar nada) | 5 min |
 | [B. Local con MySQL](#b-instalación-local-con-mysql-8) | Probar como en producción | MySQL 8 | 15 min |
 | [C. AWS EC2](#c-despliegue-en-aws-ec2) | Publicar | MySQL 8 en la instancia | 20 min |
-| [D. HTTPS con CloudFront](#d-https-con-amazon-cloudfront-ev4) | Publicar con HTTPS (necesario para la app móvil) | — | 15 min |
+| [D. HTTPS con Let's Encrypt](#d-https-con-lets-encrypt-ev4) | Publicar con HTTPS (necesario para la app móvil) | — | 5 min |
 
 ---
 
@@ -62,10 +62,10 @@ Copie `.env.example` como `.env` y complete. Valores de **ejemplo** (los secreto
 |---|---|---|
 | `SGR_DEBUG` | `1` en local · `0` en AWS | Modo desarrollo (nunca 1 en un servidor público) |
 | `SGR_SECRET_KEY` | *(generada)* | Clave de firma de Django: `python -c "import secrets; print(secrets.token_urlsafe(50))"` |
-| `SGR_HOSTS` | `localhost,127.0.0.1` · en AWS `3.211.71.204,dXXXX.cloudfront.net` | Nombres con los que se puede entrar |
-| `SGR_CSRF_ORIGENES` | `https://dXXXX.cloudfront.net` | Orígenes autorizados para enviar formularios |
-| `SGR_HTTPS` | `1` detrás de CloudFront | Cookies `Secure`, redirección a HTTPS y HSTS |
-| `SGR_CLOUDFRONT` | `1` detrás de CloudFront | Toma la IP del visitante desde `CloudFront-Viewer-Address` |
+| `SGR_HOSTS` | `localhost,127.0.0.1` · en AWS `3.211.71.204,localhost,127.0.0.1` | Nombres con los que se puede entrar |
+| `SGR_CSRF_ORIGENES` | en AWS `https://3.211.71.204` | Orígenes autorizados para enviar formularios |
+| `SGR_HTTPS` | `1` con HTTPS | Cookies `Secure`, redirección a HTTPS y HSTS |
+| `SGR_CLOUDFRONT` | `0` · `1` solo con CloudFront delante | Toma la IP del visitante desde `CloudFront-Viewer-Address` (alternativa D.2) |
 | `SGR_DETRAS_DE_PROXY` | `1` en AWS | IP real detrás de Nginx |
 | `SGR_DB_MOTOR` | `sqlite` · `mysql` | Motor de base de datos |
 | `SGR_DB_NOMBRE`, `SGR_DB_USUARIO`, `SGR_DB_CLAVE`, `SGR_DB_HOST`, `SGR_DB_PUERTO` | `sgr_laserena`, `sgr`, *(generada)*, `127.0.0.1`, `3306` | Conexión a MySQL |
@@ -181,18 +181,18 @@ Para ejecutar las pruebas contra MySQL, el usuario necesita permiso sobre la bas
 Arquitectura publicada:
 
 ```
-Navegador / app móvil ──HTTPS──> Amazon CloudFront (*.cloudfront.net, certificado de AWS)
-                                     │ HTTP, puerto 80
-                                     ▼
-                        EC2 t3.small · Ubuntu 24.04 · IP elástica 3.211.71.204
-                        Nginx (80) ──> Gunicorn (127.0.0.1:8000, 3 procesos) ──> Django ──> MySQL 8 (local)
+Navegador / app móvil ──HTTPS (443)──> EC2 t3.small · Ubuntu 24.04 · IP elástica 3.211.71.204
+                                       Nginx: TLS 1.2/1.3 con certificado de Let's Encrypt (renovación automática)
+                                         │ HTTP local
+                                         ▼
+                                       Gunicorn (127.0.0.1:8000, 3 procesos) ──> Django ──> MySQL 8 (local)
                                                                                  └──> /opt/sgr/archivos (evidencias)
 ```
 
 ### C. Despliegue en AWS EC2
 
 1. **Instancia**: EC2 Ubuntu 24.04, t3.small, disco 20 GB (en el Learner Lab, perfil `LabInstanceProfile` para usar SSM).
-2. **Grupo de seguridad**: HTTP 80 desde Internet; SSH 22 solo desde su IP (o EC2 Instance Connect).
+2. **Grupo de seguridad**: HTTP 80 y HTTPS 443 desde Internet; SSH 22 solo desde su IP (o EC2 Instance Connect).
 3. **IP elástica** asociada a la instancia.
 4. **Instalación** (por SSH):
 
@@ -220,61 +220,80 @@ reinicia y espera a que `/salud/` responda). Sin SSH, el mismo comando se envía
 (`aws ssm send-command --document-name AWS-RunShellScript`) desde CloudShell.
 
 **AWS Academy Learner Lab:** la instancia se detiene al terminar la sesión del laboratorio y se vuelve a encender al
-iniciarlo; la IP elástica y la distribución de CloudFront se conservan. Inicie el laboratorio unos minutos antes de
-una presentación.
+iniciarlo; la IP elástica y el certificado se conservan (si el laboratorio estuvo apagado más de 6 días, el
+certificado se renueva solo un minuto después de encender). Inicie el laboratorio unos minutos antes de una
+presentación.
 
-### D. HTTPS con Amazon CloudFront (EV4)
+### D. HTTPS con Let's Encrypt (EV4)
 
-CloudFront entrega el sistema por HTTPS con el certificado de AWS (`*.cloudfront.net`), sin comprar un dominio. La
-app móvil lo necesita (Android e iPhone bloquean por defecto las conexiones sin cifrar).
+El sistema se publica por HTTPS con un certificado **gratuito** de Let's Encrypt que Nginx usa en la propia
+instancia. La app móvil lo necesita: Android e iPhone bloquean por defecto las conexiones sin cifrar. Como el
+Learner Lab no tiene dominio propio, el certificado se emite para la **IP elástica** (Let's Encrypt también emite certificados para
+direcciones IP).
 
-1. **Crear la distribución** (en **AWS CloudShell**, con la sesión del laboratorio):
-
-   ```bash
-   curl -fsSLO https://raw.githubusercontent.com/matias725/proyecto-integrado-/main/deploy/crear_cloudfront.sh
-   bash crear_cloudfront.sh sgr-laserena-ev2
-   ```
-
-   Muestra el identificador y el dominio (`dXXXXXXXXXXXX.cloudfront.net`). Configuración: origen la instancia por
-   HTTP 80; sin caché para las páginas y la API (reenvía cookies, parámetros y todos los encabezados, incluido
-   `Authorization`, más los de CloudFront); caché para `/static/*`; HTTP → HTTPS. Tarda unos minutos en quedar
-   «Deployed».
-2. **Preparar la instancia** (por SSH o SSM):
+1. **Abrir el puerto 443** en el grupo de seguridad de la instancia (en **AWS CloudShell**):
 
    ```bash
-   sudo bash /opt/sgr/app/deploy/configurar_cloudfront.sh dXXXXXXXXXXXX.cloudfront.net
+   aws ec2 authorize-security-group-ingress --group-id sg-XXXXXXXX \
+     --ip-permissions 'IpProtocol=tcp,FromPort=443,ToPort=443,IpRanges=[{CidrIp=0.0.0.0/0,Description=HTTPS-SGR-EV4}]'
    ```
 
-   Agrega el dominio a `SGR_HOSTS` y `SGR_CSRF_ORIGENES`, activa `SGR_HTTPS=1` y `SGR_CLOUDFRONT=1`, instala la
-   configuración de Nginx (`deploy/nginx-sgr-cloudfront.conf`: la IP redirige a HTTPS, salvo `/salud/`) y reinicia.
-   Guarda una copia del `.env` anterior en `/opt/sgr/.env.antes-cloudfront`.
-3. **Comprobar** con el script de la sección 10.
+2. **Configurar HTTPS en la instancia** (por SSH o SSM). Ejecutarlo implica aceptar el
+   [Acuerdo de Suscriptor de Let's Encrypt](https://letsencrypt.org/repository/); no se registra ningún correo:
 
-Si algún día se usa un dominio propio: certificado en AWS Certificate Manager (us-east-1) asociado a la distribución y
-el dominio en `SGR_HOSTS` y `SGR_CSRF_ORIGENES`.
+   ```bash
+   sudo bash /opt/sgr/app/deploy/configurar_https.sh 3.211.71.204      # o un dominio propio
+   ```
+
+   El script:
+   - instala Certbot 5.4 o superior en `/opt/certbot` (el de `apt` no emite certificados para una IP);
+   - valida la IP por el puerto 80 (`/.well-known/acme-challenge/`) y pide el certificado;
+   - instala `deploy/nginx-sgr-https.conf` (TLS 1.2 y 1.3; HTTP redirige a HTTPS, salvo `/salud/` y la validación);
+   - deja la renovación automática con `sgr-certificado.timer` (al encender la instancia y cada 4 horas);
+   - activa `SGR_HTTPS=1`, agrega `https://IP` a `SGR_CSRF_ORIGENES` y reinicia (copia del `.env` anterior en
+     `/opt/sgr/.env.antes-https`);
+   - termina mostrando la salud por HTTPS, la redirección y la fecha de vencimiento.
+
+   Es idempotente: si el certificado vigente no está por vencer, no pide otro.
+3. **Comprobar** con el script de la sección 10 y la renovación con
+   `sudo /opt/certbot/bin/certbot renew --dry-run` (simula contra el entorno de pruebas de Let's Encrypt).
+
+| Detalle | Valor |
+|---|---|
+| Duración del certificado | **6 días** para una IP (perfil «shortlived», obligatorio para IP); 90 días con un dominio |
+| Renovación | Automática cuando le quedan unos 3 días; Nginx se recarga solo |
+| Costo | Ninguno (Let's Encrypt no cobra y no se agrega ningún servicio de AWS) |
+| Al terminar el curso | Si se libera la IP elástica, revocar con `sudo /opt/certbot/bin/certbot revoke --cert-name 3.211.71.204` |
+
+**D.2 Alternativa con Amazon CloudFront** (para una cuenta AWS sin las restricciones del Learner Lab). En el Learner
+Lab **no está permitido**: el rol del laboratorio no puede crear distribuciones (`AccessDenied` en
+`CreateDistribution`, comprobado el 10-12-2026). Con una cuenta normal, `deploy/crear_cloudfront.sh` (en CloudShell)
+crea la distribución y `deploy/configurar_cloudfront.sh dXXXX.cloudfront.net` prepara la instancia
+(`SGR_CLOUDFRONT=1`, Nginx con `deploy/nginx-sgr-cloudfront.conf`).
 
 ---
 
 ## 10. Verificación de funcionamiento
 
 ```bash
-python scripts/verificar_despliegue.py https://dXXXXXXXXXXXX.cloudfront.net
+python scripts/verificar_despliegue.py https://3.211.71.204
 # opcional, prueba también el inicio de sesión de la API (la contraseña en una variable, no en el comando):
-SGR_CLAVE_VERIFICACION='…' python scripts/verificar_despliegue.py https://dXXXXXXXXXXXX.cloudfront.net --usuario bcastillo
+SGR_CLAVE_VERIFICACION='…' python scripts/verificar_despliegue.py https://3.211.71.204 --usuario bcastillo
 ```
 
 Solo usa Python (sin instalar nada) y revisa: `/salud/` con la base de datos, HTTP → HTTPS, certificado válido,
 cabeceras de seguridad (CSP, X-Frame-Options, nosniff, Referrer-Policy, Permissions-Policy, HSTS), cookies `Secure`,
 pantallas internas que exigen sesión, sin `/admin/` ni carpeta pública de evidencias, y la API (exige token, rechaza
 uno inventado, mensaje genérico ante credenciales erróneas, sesión y cierre). Termina con «N de N controles
-aprobados»; la salida sirve como evidencia para el informe.
+aprobados»; la salida sirve como evidencia para el informe. La ejecución del 10-12-2026 contra AWS está en
+`docs/pruebas/verificacion_aws_ev4.txt` (19 de 19).
 
 Comprobaciones manuales mínimas:
 
 1. Abrir la dirección HTTPS: aparece la pantalla de acceso con el candado del navegador.
 2. Ingresar con `bcastillo`, abrir **Compromisos (TUBO)** y una actividad con su evidencia.
 3. Ingresar con `emunoz`, elegir la Delegación Rural y abrir **Validación**: se ven las fotos de las evidencias.
-4. Desde un teléfono, la app móvil inicia sesión contra `https://…/api/v1/`.
+4. Desde un teléfono, la app móvil inicia sesión contra `https://3.211.71.204/api/v1/`.
 
 ---
 
@@ -282,11 +301,12 @@ Comprobaciones manuales mínimas:
 
 | Síntoma | Causa | Solución |
 |---|---|---|
-| `DisallowedHost` / «Bad Request (400)» | La IP o el dominio no está en `SGR_HOSTS` | Agréguelo en `.env` y reinicie (`configurar_cloudfront.sh` lo hace para CloudFront) |
+| `DisallowedHost` / «Bad Request (400)» | La IP o el dominio no está en `SGR_HOSTS` | Agréguelo en `.env` y reinicie (`configurar_https.sh` lo hace) |
 | 403 «Formulario vencido» al enviar | Origen no autorizado para CSRF | Agregue `https://dominio` a `SGR_CSRF_ORIGENES` |
-| CloudFront responde 502 o 504 | La instancia está detenida (laboratorio apagado) o reiniciándose | Inicie el laboratorio y espere que `/salud/` responda |
-| Bucle de redirecciones | `SGR_HTTPS=1` sin la configuración de Nginx para CloudFront | Ejecute `configurar_cloudfront.sh` (pasa el protocolo de CloudFront a Django) |
-| La app recibe `401` aunque el token es nuevo | CloudFront no reenvía `Authorization` | La distribución debe usar la política «AllViewerAndCloudFrontHeaders» y sin caché (`crear_cloudfront.sh`) |
+| El navegador no conecta por HTTPS | Puerto 443 cerrado en el grupo de seguridad, o la instancia está detenida | Abra el 443 (sección D) o inicie el laboratorio |
+| «Certificado vencido» justo al encender | El laboratorio estuvo apagado más de 6 días | Espere un minuto (`sgr-certificado.timer` lo renueva) o ejecute `sudo /opt/certbot/bin/certbot renew` |
+| Bucle de redirecciones | `SGR_HTTPS=1` sin la configuración de Nginx con HTTPS | Ejecute `configurar_https.sh` (Nginx avisa a Django que la visita llegó por HTTPS) |
+| `certbot` falla al validar | El puerto 80 no llega a la instancia | El grupo de seguridad debe permitir HTTP 80 desde Internet |
 | Página sin estilos en el servidor | No se ejecutó `collectstatic` | `python manage.py collectstatic --noinput` |
 | `Access denied for user 'sgr'` | Clave de MySQL distinta a `.env` | Revise `SGR_DB_CLAVE` |
 | `cryptography is required` | Falta la dependencia para MySQL 8 | `pip install -r requirements.txt` |

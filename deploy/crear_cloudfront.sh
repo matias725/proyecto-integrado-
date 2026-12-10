@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
-# EV4 · Crea (o encuentra) la distribución de Amazon CloudFront que entrega el SGR por HTTPS.
-# Se ejecuta en AWS CloudShell, con la sesión del Learner Lab:  bash crear_cloudfront.sh [nombre-de-la-instancia]
+# EV4 · ALTERNATIVA: crea (o encuentra) una distribución de Amazon CloudFront que entrega el SGR por HTTPS.
+# No funciona en el AWS Academy Learner Lab: su rol no puede crear distribuciones (AccessDenied en
+# CreateDistribution, comprobado el 10-12-2026). Allí se usa deploy/configurar_https.sh (Let's Encrypt).
+# Con una cuenta AWS normal se ejecuta en CloudShell:  bash crear_cloudfront.sh [nombre-de-la-instancia]
 #
 #   Origen: la instancia EC2 por HTTP (puerto 80), con su nombre DNS público (IP elástica).
 #   Comportamiento por defecto: sin caché, reenvía todos los encabezados (incluido Authorization para la API),
@@ -20,18 +22,18 @@ if [ -n "$existente" ] && [ "$existente" != "None" ]; then
 fi
 
 DNS="$(aws ec2 describe-instances --filters "Name=tag:Name,Values=${INSTANCIA}" "Name=instance-state-name,Values=running,stopped" \
-  --query 'Reservations[0].Instances[0].PublicDnsName' --output text)"
+  --query 'Reservations[0].Instances[0].PublicDnsName' --output text 2>/dev/null || true)"
 if [ -z "$DNS" ] || [ "$DNS" = "None" ]; then
   echo "La instancia ${INSTANCIA} no tiene nombre DNS público (¿está detenida o sin IP elástica?)." >&2
   exit 1
 fi
 
 SIN_CACHE="$(aws cloudfront list-cache-policies --type managed \
-  --query "CachePolicyList.Items[?CachePolicy.CachePolicyConfig.Name=='Managed-CachingDisabled'].CachePolicy.Id | [0]" --output text)"
+  --query "CachePolicyList.Items[?CachePolicy.CachePolicyConfig.Name=='Managed-CachingDisabled'].CachePolicy.Id | [0]" --output text 2>/dev/null || true)"
 CON_CACHE="$(aws cloudfront list-cache-policies --type managed \
-  --query "CachePolicyList.Items[?CachePolicy.CachePolicyConfig.Name=='Managed-CachingOptimized'].CachePolicy.Id | [0]" --output text)"
+  --query "CachePolicyList.Items[?CachePolicy.CachePolicyConfig.Name=='Managed-CachingOptimized'].CachePolicy.Id | [0]" --output text 2>/dev/null || true)"
 TODO_VISOR="$(aws cloudfront list-origin-request-policies --type managed \
-  --query "OriginRequestPolicyList.Items[?OriginRequestPolicy.OriginRequestPolicyConfig.Name=='Managed-AllViewerAndCloudFrontHeaders-2022-06'].OriginRequestPolicy.Id | [0]" --output text)"
+  --query "OriginRequestPolicyList.Items[?OriginRequestPolicy.OriginRequestPolicyConfig.Name=='Managed-AllViewerAndCloudFrontHeaders-2022-06'].OriginRequestPolicy.Id | [0]" --output text 2>/dev/null || true)"
 # Si los nombres no se encuentran, se usan los identificadores documentados por AWS
 [ "$SIN_CACHE" = "None" ] || [ -z "$SIN_CACHE" ] && SIN_CACHE=4135ea2d-6df8-44a3-9df3-4b5a84be39ad
 [ "$CON_CACHE" = "None" ] || [ -z "$CON_CACHE" ] && CON_CACHE=658327ea-f89d-4fab-a63d-7e88639e58f6

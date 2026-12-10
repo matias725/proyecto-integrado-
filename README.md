@@ -7,7 +7,7 @@ Proyecto Integrado · INACAP 2026 · **Entrega final (EV4)** · versión `ev4-4.
 **Entrega final (EV4, `ev4-4.0.0`):**
 - **API REST para la app móvil** (`/api/v1/`): inicio de sesión con token, compromisos del funcionario, **subida de fotografías de evidencia** desde el teléfono, mover en el TUBO y **aprobación o rechazo** por la coordinación o el delegado. Las reglas son las mismas de la web. Guía para quien programa la app: [`docs/movil/notas_app_movil.md`](docs/movil/notas_app_movil.md).
 - **La coordinación aprueba las evidencias** (antes solo el delegado), desde la web o la app. La bandeja de validación muestra primero las actividades con foto, con su **vista previa**; si se rechaza, el funcionario sube una nueva foto y vuelve a revisión marcada como corregida.
-- **HTTPS con Amazon CloudFront** delante del servidor (certificado de AWS, cookies seguras, HSTS); la IP sigue funcionando y redirige a la dirección segura.
+- **HTTPS** en https://3.211.71.204 con un certificado gratuito de Let's Encrypt para la IP elástica (TLS 1.2/1.3, renovación automática, cookies seguras, HSTS); por HTTP redirige a la dirección segura. CloudFront no está permitido en el Learner Lab.
 - La contraseña de las cuentas de demostración se define en el servidor (no en el repositorio) y la pantalla de acceso puede ocultarla.
 - Fotografías **sintéticas** de demostración para que la bandeja de aprobación muestre evidencias con sentido.
 - Instrucciones del docente para la entrega final y estado de cada punto: [`docs/entrega_final/checklist_ev4.md`](docs/entrega_final/checklist_ev4.md).
@@ -74,7 +74,7 @@ Proyecto Integrado · INACAP 2026 · **Entrega final (EV4)** · versión `ev4-4.
 | Períodos y metas | **Operativo** | Trimestres con sus parámetros, un solo período abierto (también en la base), metas y ponderadores por cargo que suman 100 %, copia desde el período anterior |
 | Organizaciones | **Operativo** | Base JJVV y organizaciones funcionales por territorio; importador con limpieza y observaciones (`sgr_importar_organizaciones`) |
 | Informes e historial por vecino | **Operativo** | Matriz completa del período en pantalla y Excel; historial de atenciones por RUT |
-| Despliegue en AWS | **Operativo** | HTTPS con CloudFront → EC2 + Nginx + Gunicorn + MySQL 8 (sección 6) |
+| Despliegue en AWS | **Operativo** | https://3.211.71.204 · EC2 + Nginx (HTTPS, Let's Encrypt) + Gunicorn + MySQL 8 (sección 6) |
 
 ### Perfiles de evaluación
 
@@ -173,7 +173,7 @@ Plan de pruebas completo, trazabilidad con las reglas y comparación obtenido vs
 | PW | `pruebas/test_tubo_arrastrable.py` | TUBO en tarjetas: mover solicitudes, permisos, período cerrado, tarjeta «Vencidas» y marcas de plazo |
 | PY | `pruebas/test_tubo_cartas.py` | TUBO de cartas: registro y validaciones, resumen como la hoja, vencidas, mover, permisos, ficha, filtros y Excel |
 | PH | `pruebas/test_paginacion.py` | Paginador 10/20/50/100 en todos los listados, conservando búsqueda y filtros |
-| AM · AC | `pruebas/test_api_movil.py` | API de la app: token, bloqueo, límite por IP detrás de CloudFront, alcance, fotos válidas e inválidas, aprobación y corrección; aprobación de la coordinación en la web y contraseña de demostración |
+| AM · AC | `pruebas/test_api_movil.py` | API de la app: token, bloqueo, límite por IP (detrás de Nginx o de CloudFront), alcance, fotos válidas e inválidas, aprobación y corrección; aprobación de la coordinación en la web y contraseña de demostración |
 | RG · PM · PV · PE · PO · PF | `pruebas/test_matriz.py` | Las 10 reglas con sus bordes, cálculo de la matriz, validación, acceso por objeto, evidencias, importación JJVV, consultas sin N+1 |
 | SG | `pruebas/test_seguridad.py` | CSP y cabeceras, `no-store`, límite de intentos por IP, `X-Forwarded-For` falso |
 | UI | `pruebas_ui/test_interfaz.py` | Diálogos y confirmaciones en el navegador, con capturas en `docs/pruebas/evidencias/` |
@@ -206,7 +206,7 @@ Locust desde un equipo en Chile contra http://34.232.208.74, 4 etapas de 90 s. D
 
 ## 6. Despliegue en AWS
 
-Arquitectura: **Amazon CloudFront (HTTPS) → EC2 (Ubuntu 24.04) con Nginx + Gunicorn + MySQL 8**, con los secretos solo en `/opt/sgr/.env` del servidor. Detalle paso a paso: [manual de configuración e instalación](docs/instalacion.md).
+Arquitectura: **EC2 (Ubuntu 24.04) con Nginx (HTTPS con certificado de Let's Encrypt) + Gunicorn + MySQL 8**, con los secretos solo en `/opt/sgr/.env` del servidor. Detalle paso a paso: [manual de configuración e instalación](docs/instalacion.md).
 
 | Archivo | Función |
 |---|---|
@@ -214,20 +214,21 @@ Arquitectura: **Amazon CloudFront (HTTPS) → EC2 (Ubuntu 24.04) con Nginx + Gun
 | `deploy/sgr.service` | Servicio systemd de Gunicorn |
 | `deploy/nginx-sgr.conf` | Proxy inverso y archivos estáticos |
 | `deploy/actualizar.sh` | Publica una nueva versión (`git pull` + migraciones + reinicio) |
-| `deploy/crear_cloudfront.sh` | (EV4, en CloudShell) Crea la distribución de CloudFront que entrega el sistema por HTTPS |
-| `deploy/configurar_cloudfront.sh` | (EV4, en la instancia) Deja Django y Nginx listos detrás de CloudFront |
+| `deploy/configurar_https.sh` | (EV4, en la instancia) HTTPS con Let's Encrypt: certificado, Nginx (`nginx-sgr-https.conf`), renovación automática y `SGR_HTTPS=1` |
+| `deploy/crear_cloudfront.sh` · `configurar_cloudfront.sh` | (EV4, alternativa) HTTPS con CloudFront para una cuenta AWS normal; el Learner Lab no permite crear distribuciones |
 | `scripts/verificar_despliegue.py` | (EV4) Comprueba el sistema publicado: salud, HTTPS, cabeceras de seguridad, sesión y API |
 | `gunicorn.conf.py` | Procesos y tiempos de Gunicorn |
 
 Pasos resumidos:
 
-1. Crear una instancia EC2 Ubuntu 24.04 (t3.small o t3.micro) con un grupo de seguridad que permita **HTTP 80** desde Internet y **SSH 22** solo desde la IP del equipo.
+1. Crear una instancia EC2 Ubuntu 24.04 (t3.small o t3.micro) con un grupo de seguridad que permita **HTTP 80** y **HTTPS 443** desde Internet y **SSH 22** solo desde la IP del equipo.
 2. Asignar una **IP elástica**.
 3. Conectarse por SSH y ejecutar `sudo bash instalar_ec2.sh <URL-del-repositorio>` (el script está en `deploy/`).
    También acepta una carpeta: subir el código con `scp` y ejecutar `sudo bash deploy/instalar_ec2.sh /tmp/sgr`.
-4. Verificar `http://IP-ELÁSTICA/salud/` → `{"estado": "ok"}` e ingresar con las cuentas de evaluación.
+4. Activar HTTPS: `sudo bash /opt/sgr/app/deploy/configurar_https.sh IP-ELÁSTICA` (acepta el Acuerdo de Suscriptor de Let's Encrypt; sin correo).
+5. Verificar con `python scripts/verificar_despliegue.py https://IP-ELÁSTICA` e ingresar con las cuentas de evaluación.
 
-**URL pública:** https://DOMINIO-CLOUDFRONT/ (la IP http://3.211.71.204/ redirige a ella) · **Versión publicada:** `ev4-4.0.0` · **Salud:** http://3.211.71.204/salud/ · **Acceso:** cuentas de la sección 1.
+**URL pública:** https://3.211.71.204/ (http://3.211.71.204/ redirige a ella) · **API de la app:** https://3.211.71.204/api/v1/ · **Versión publicada:** `ev4-4.0.0` · **Salud:** https://3.211.71.204/salud/ · **Acceso:** cuentas de la sección 1.
 
 ### Componentes publicados (AWS Academy Learner Lab, región us-east-1)
 
@@ -235,9 +236,10 @@ Pasos resumidos:
 |---|---|
 | Instancia EC2 | `sgr-laserena-ev2` · t3.small · Ubuntu 24.04 LTS · disco gp3 20 GB · perfil `LabInstanceProfile` |
 | IP elástica | 3.211.71.204 |
-| Grupo de seguridad | `sgr-ev2-sg`: HTTP 80 abierto; SSH 22 solo desde EC2 Instance Connect (18.206.107.24/29) |
+| Grupo de seguridad | `sgr-ev2-sg`: HTTP 80 y HTTPS 443 abiertos; SSH 22 solo desde EC2 Instance Connect (18.206.107.24/29) |
 | Par de llaves | `vockey` del Learner Lab (el archivo `.pem` no se sube al repositorio) |
-| Servicios | `nginx` (80) → `sgr` (Gunicorn, 127.0.0.1:8000, 3 workers) → `mysql` (local, base `sgr_laserena`) |
+| Servicios | `nginx` (443 con TLS; 80 redirige) → `sgr` (Gunicorn, 127.0.0.1:8000, 3 workers) → `mysql` (local, base `sgr_laserena`) |
+| Certificado HTTPS | Let's Encrypt para la IP 3.211.71.204 (6 días, se renueva solo con `sgr-certificado.timer`; Certbot en `/opt/certbot`) |
 | Secretos | `/opt/sgr/.env` (permisos 600), generados por `instalar_ec2.sh` |
 | Código | Repositorio Git en `/opt/sgr/app` (la primera instalación fue desde un paquete en un bucket S3 privado; desde la EV3 se actualiza con `git pull`) |
 
