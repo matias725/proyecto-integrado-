@@ -65,6 +65,12 @@ const COLOR_SEMAFORO = {
 export const colorEstado = (codigo) => COLOR_ESTADO[codigo] || gris;
 export const colorValidacion = (codigo) => COLOR_VALIDACION[codigo] || gris;
 export const colorPlazo = (clase) => COLOR_PLAZO[clase] || gris;
+/** Columna «Puntaje» de la bandeja de validación de la web (compromiso.puntua, ev4-4.1.0). null si el servidor no lo trae. */
+export function insigniaPuntaje(puntua) {
+  if (puntua === true) return { texto: 'Suma', colores: [COLORES.verde, COLORES.verdeFondo] };
+  if (puntua === false) return { texto: 'No suma', colores: gris };
+  return null;
+}
 export const colorSemaforo = (color) => COLOR_SEMAFORO[color] || gris;
 
 export function nombreEstado(codigo) {

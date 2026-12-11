@@ -88,6 +88,7 @@ export function compromisoLista(extra = {}) {
     plazo: { texto: 'Vencida · 4 días de atraso', clase: 'vencido' },
     validacion: 'PENDIENTE',
     validacion_nombre: 'Por validar',
+    puntua: true,
     motivo_rechazo: null,
     corregida: false,
     responsable: { id: 4, nombre: 'Bruno Castillo Peña' },

@@ -14,7 +14,7 @@ import { confirmar } from '../util/confirmar';
 import { Aviso, Boton, Cargando, Dato, Insignia, Seccion } from '../componentes/basicos';
 import FotoProtegida, { FotoAmpliada } from '../componentes/FotoProtegida';
 import { useSesion } from '../sesion/Sesion';
-import { COLORES, colorEstado, colorPlazo, colorValidacion, fecha, fechaHora, nombreEstado } from '../util/formato';
+import { COLORES, colorEstado, colorPlazo, colorValidacion, fecha, fechaHora, insigniaPuntaje, nombreEstado } from '../util/formato';
 import { useCarga } from '../util/useCarga';
 
 export default function DetalleCompromiso({ id, onCambio, incrustado = false }) {
@@ -146,6 +146,9 @@ export default function DetalleCompromiso({ id, onCambio, incrustado = false }) 
             <Insignia texto={c.estado_nombre} colores={colorEstado(c.estado)} testID="detalle-estado" />
             <Insignia texto={c.corregida ? 'Corregido tras un rechazo' : c.validacion_nombre} colores={colorValidacion(c.validacion)} testID="detalle-validacion" />
             {c.plazo && c.estado !== 'REALIZADO' ? <Insignia texto={c.plazo.texto} colores={colorPlazo(c.plazo.clase)} /> : null}
+            {insigniaPuntaje(c.puntua) ? (
+              <Insignia texto={insigniaPuntaje(c.puntua).texto} colores={insigniaPuntaje(c.puntua).colores} testID="detalle-puntaje" />
+            ) : null}
           </View>
         </View>
 
@@ -221,6 +224,12 @@ export default function DetalleCompromiso({ id, onCambio, incrustado = false }) 
         {/* ---------- Aprobación (coordinación y delegado): después de las fotos, para verlas antes de decidir ---------- */}
         {p.aprobar ? (
           <Seccion titulo="Revisión de la evidencia">
+            {insigniaPuntaje(c.puntua) ? (
+              <View style={estilos.filaPuntaje}>
+                <Text style={estilos.etiqueta}>Puntaje</Text>
+                <Insignia texto={insigniaPuntaje(c.puntua).texto} colores={insigniaPuntaje(c.puntua).colores} testID="revision-puntaje" />
+              </View>
+            ) : null}
             {c.evidencias.length === 0 ? (
               <Aviso tipo="alerta" texto="Este compromiso todavía no tiene foto de evidencia." />
             ) : null}
@@ -339,6 +348,7 @@ const estilos = StyleSheet.create({
   folio: { fontSize: 13, fontWeight: '700', color: COLORES.suave, letterSpacing: 0.3 },
   titulo: { fontSize: 21, fontWeight: '700', color: COLORES.texto },
   insignias: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
+  filaPuntaje: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   filaBotones: { flexDirection: 'row', gap: 10 },
   filaEstados: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, alignItems: 'center' },
   fotos: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },

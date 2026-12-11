@@ -1,11 +1,12 @@
 /** Tarjeta de un compromiso en las listas: lo mismo que una tarjeta del TUBO de la web. */
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { COLORES, colorEstado, colorPlazo, colorValidacion, fecha, plural } from '../util/formato';
+import { COLORES, colorEstado, colorPlazo, colorValidacion, fecha, insigniaPuntaje, plural } from '../util/formato';
 import { Insignia } from './basicos';
 
 export default function TarjetaCompromiso({ compromiso: c, onPress, seleccionada = false, mostrarResponsable = false }) {
   const vencida = c.vencida && c.estado !== 'REALIZADO';
+  const puntaje = insigniaPuntaje(c.puntua);
   return (
     <Pressable
       testID={`compromiso-${c.id}`}
@@ -48,6 +49,7 @@ export default function TarjetaCompromiso({ compromiso: c, onPress, seleccionada
           {c.validacion ? (
             <Insignia texto={c.corregida ? 'Corregido tras un rechazo' : c.validacion_nombre} colores={colorValidacion(c.validacion)} />
           ) : null}
+          {puntaje ? <Insignia testID={`puntaje-${c.id}`} texto={puntaje.texto} colores={puntaje.colores} /> : null}
         </View>
       </View>
     </Pressable>

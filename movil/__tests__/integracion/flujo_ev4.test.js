@@ -90,6 +90,8 @@ test('funcionario: la lista trae solo sus compromisos y acepta filtros', async (
   const primero = lista.resultados[0];
   const porFolio = await api.compromisos({ q: primero.folio });
   expect(porFolio.resultados.map((c) => c.id)).toContain(primero.id);
+  // S-2 (ev4-4.1.0): cada compromiso dice si suma puntaje
+  expect(lista.resultados.every((c) => typeof c.puntua === 'boolean')).toBe(true);
 });
 
 test('funcionario: sube una foto real como evidencia (multipart, como el teléfono)', async () => {
