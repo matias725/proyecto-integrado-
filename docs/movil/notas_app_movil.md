@@ -495,3 +495,6 @@ algo con sentido (un afiche, un escaño, un pasaje) y **datos ficticios** (nunca
 | Forma de los JSON | `api/serializacion.py` |
 | Reglas compartidas con la web | `gestion/servicios.py` |
 | Pruebas automáticas de la API (sirven como ejemplos de uso) | `pruebas/test_api_movil.py` |
+
+Revisiones del equipo de sistema a la app: [primera](revision_app_movil.md) (R-01 a R-15, S-1 a S-3) y
+[segunda](revision_app_movil_2.md) (PR #8 aprobado, datos nuevos de la API `ev4-4.1.0`).
