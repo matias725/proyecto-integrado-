@@ -25,6 +25,20 @@ function Cifra({ titulo, valor, colores, onPress, testID, ancho }) {
   );
 }
 
+/** Tasa de resolución como el TUBO de la web: realizados / total; verde desde 80 % (meta habitual), ámbar desde 48 %. */
+export function tasaResolucion(c) {
+  if (!c) return null;
+  const realizados = (c.por_estado && c.por_estado.REALIZADO) || 0;
+  const porcentaje = c.total ? Math.round((realizados * 100) / c.total) : 0;
+  const colores =
+    porcentaje >= 80
+      ? [COLORES.verde, COLORES.verdeFondo]
+      : porcentaje >= 48
+        ? [COLORES.ambar, COLORES.ambarFondo]
+        : [COLORES.rojo, COLORES.rojoFondo];
+  return { realizados, porcentaje, colores };
+}
+
 export default function Inicio({ navigation }) {
   const { usuario } = useSesion();
   const { columnas, anchoContenido } = useDisposicion();
@@ -41,6 +55,7 @@ export default function Inicio({ navigation }) {
   if (cargando && !datos) return <Cargando texto="Cargando tu resumen…" />;
 
   const c = datos && datos.compromisos;
+  const tasa = tasaResolucion(c);
   return (
     <ScrollView
       contentContainerStyle={[estilos.contenido, { maxWidth: 900 }]}
@@ -115,6 +130,21 @@ export default function Inicio({ navigation }) {
                 ancho={anchoCifra}
               />
             </View>
+            <Pressable
+              testID="tasa-resolucion"
+              accessibilityRole="button"
+              accessibilityLabel={`Tasa de resolución: ${tasa.porcentaje} %`}
+              onPress={() => irA({ estado: 'REALIZADO' })}
+              style={[estilos.tasa, { backgroundColor: tasa.colores[1] }]}
+            >
+              <Text style={[estilos.cifraValor, { color: tasa.colores[0] }]}>{tasa.porcentaje} %</Text>
+              <View style={{ flex: 1 }}>
+                <Text style={[estilos.cifraTitulo, { color: tasa.colores[0] }]}>Tasa de resolución</Text>
+                <Text style={[estilos.tasaDetalle, { color: tasa.colores[0] }]}>
+                  Realizados {tasa.realizados} de {c.total} · meta habitual 80 %
+                </Text>
+              </View>
+            </Pressable>
           </Seccion>
           <Seccion titulo="Por estado">
             {ESTADOS.map((e) => {
@@ -158,6 +188,8 @@ const estilos = StyleSheet.create({
   cifra: { borderRadius: 12, padding: 14, minHeight: 84, justifyContent: 'center' },
   cifraValor: { fontSize: 30, fontWeight: '800' },
   cifraTitulo: { fontSize: 14, fontWeight: '600' },
+  tasa: { flexDirection: 'row', alignItems: 'center', gap: 14, borderRadius: 12, padding: 14 },
+  tasaDetalle: { fontSize: 13 },
   porAprobar: {
     flexDirection: 'row',
     alignItems: 'center',

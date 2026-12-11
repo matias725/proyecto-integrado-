@@ -4,6 +4,7 @@ import * as Manipulador from 'expo-image-manipulator';
 
 import { ANCHO_MAXIMO, anchoReducido, obtenerFoto } from '../src/api/fotos';
 import { esAncho } from '../src/util/disposicion';
+import { tasaResolucion } from '../src/pantallas/Inicio';
 import { colorEstado, fecha, fechaHora, nombreEstado, plural, primerNombre, tamano } from '../src/util/formato';
 
 beforeEach(() => jest.clearAllMocks());
@@ -91,5 +92,19 @@ describe('formatos', () => {
     expect(esAncho(767)).toBe(false);
     expect(esAncho(768)).toBe(true);
     expect(esAncho(1194)).toBe(true);
+  });
+});
+
+describe('tasa de resolución (como el TUBO de la web)', () => {
+  test.each([
+    [{ total: 10, por_estado: { REALIZADO: 8 } }, 80, '#2E7D4F'],
+    [{ total: 10, por_estado: { REALIZADO: 5 } }, 50, '#9A5B00'],
+    [{ total: 25, por_estado: { REALIZADO: 12 } }, 48, '#9A5B00'],
+    [{ total: 30, por_estado: { REALIZADO: 6 } }, 20, '#B3261E'],
+    [{ total: 0, por_estado: {} }, 0, '#B3261E'],
+  ])('%j → %i %%', (c, porcentaje, color) => {
+    const t = tasaResolucion(c);
+    expect(t.porcentaje).toBe(porcentaje);
+    expect(t.colores[0]).toBe(color);
   });
 });

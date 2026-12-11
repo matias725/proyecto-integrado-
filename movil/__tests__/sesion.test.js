@@ -79,6 +79,8 @@ test('inicio correcto: entra a la pantalla de inicio con nombre, rol y números'
   expect(screen.getByText('Funcionario · Gestor social')).toBeOnTheScreen();
   expect(await screen.findByLabelText('Vencidos: 9')).toBeOnTheScreen();
   expect(screen.getByLabelText('Total: 29')).toBeOnTheScreen();
+  // 11 realizados de 29 = 38 %: bajo 48 %, en rojo como en la web
+  expect(screen.getByLabelText('Tasa de resolución: 38 %')).toHaveTextContent(/Realizados 11 de 29/);
   expect(pedidos.de('POST', '/sesion/')[0].json.dispositivo).toMatch(/^App SGR/);
   // el funcionario no aprueba: no ve la pestaña «Validación»
   expect(screen.queryByText('Validación')).not.toBeOnTheScreen();
