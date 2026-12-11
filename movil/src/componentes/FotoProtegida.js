@@ -3,23 +3,31 @@
  * (sin token responde 401), así que no basta con la URL.
  */
 import { useState } from 'react';
-import { ActivityIndicator, Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Image, Linking, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { COLORES, fechaHora, tamano } from '../util/formato';
 import { useFuenteProtegida } from './fuenteProtegida';
 
-export default function FotoProtegida({ evidencia, onAmpliar, alto }) {
+export default function FotoProtegida({ evidencia, onAmpliar, alto, urlWeb }) {
   const fuente = useFuenteProtegida(evidencia.es_imagen ? evidencia.url : null);
   const [fallo, setFallo] = useState(false);
 
   if (!evidencia.es_imagen) {
     return (
-      <View style={[estilos.marco, estilos.documento]} testID={`evidencia-${evidencia.id}`}>
+      <Pressable
+        style={[estilos.marco, estilos.documento]}
+        testID={`evidencia-${evidencia.id}`}
+        accessibilityRole="link"
+        accessibilityLabel={`Abrir ${evidencia.nombre} en la web`}
+        disabled={!urlWeb}
+        onPress={() => urlWeb && Linking.openURL(urlWeb)}
+      >
         <Text style={estilos.documentoTexto}>Documento PDF · {evidencia.nombre}</Text>
         <Text style={estilos.pie}>
-          {tamano(evidencia.tamano)} · {evidencia.subida_por} · se abre desde la web
+          {tamano(evidencia.tamano)} · {evidencia.subida_por}
+          {urlWeb ? ' · tocar para abrirlo en la web' : ''}
         </Text>
-      </View>
+      </Pressable>
     );
   }
   return (

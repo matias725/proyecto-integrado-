@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react';
 import {
   KeyboardAvoidingView,
+  Linking,
   Platform,
   Pressable,
   ScrollView,
@@ -11,7 +12,7 @@ import {
   View,
 } from 'react-native';
 
-import { cambiarServidor, probarConexion, servidor, SERVIDOR_POR_DEFECTO } from '../api/cliente';
+import { cambiarServidor, direccionWeb, probarConexion, servidor, SERVIDOR_POR_DEFECTO } from '../api/cliente';
 import { Aviso, Boton } from '../componentes/basicos';
 import { useSesion } from '../sesion/Sesion';
 import { COLORES } from '../util/formato';
@@ -115,9 +116,14 @@ export default function InicioSesion() {
 
           <Boton titulo="Ingresar" onPress={enviar} cargando={enviando} testID="boton-ingresar" />
 
-          <Text style={estilos.ayuda}>
-            Usa la misma cuenta del sistema web. ¿Olvidaste tu contraseña? Recupérala desde la web del SGR.
-          </Text>
+          <Text style={estilos.ayuda}>Usa la misma cuenta del sistema web.</Text>
+          <Pressable
+            onPress={async () => Linking.openURL(await direccionWeb('/recuperar/'))}
+            accessibilityRole="link"
+            testID="enlace-recuperar"
+          >
+            <Text style={estilos.enlace}>¿Olvidaste tu contraseña? Recupérala en la web</Text>
+          </Pressable>
 
           <Pressable onPress={() => setOpciones((v) => !v)} accessibilityRole="button" testID="boton-opciones">
             <Text style={estilos.enlace}>{opciones ? 'Ocultar opciones del servidor' : 'Opciones del servidor'}</Text>

@@ -43,6 +43,12 @@ describe('dirección del servidor', () => {
   });
 });
 
+test('direccionWeb arma páginas de la web en el mismo servidor', async () => {
+  expect(await api.direccionWeb('/recuperar/')).toBe('https://3.211.71.204/recuperar/');
+  await api.cambiarServidor('http://10.0.2.2:8000');
+  expect(await api.direccionWeb('/recuperar/')).toBe('http://10.0.2.2:8000/recuperar/');
+});
+
 describe('armarConsulta', () => {
   test('omite vacíos y codifica', () => {
     expect(api.armarConsulta({ estado: 'VENCIDO', q: 'Los Olivos', plazo: '', mios: undefined, todas: true, x: null })).toBe(

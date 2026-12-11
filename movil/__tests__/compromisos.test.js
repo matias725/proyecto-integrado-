@@ -155,6 +155,15 @@ describe('detalle del compromiso (funcionario)', () => {
     expect(screen.queryByRole('button', { name: 'Aprobar' })).not.toBeOnTheScreen();
   });
 
+  test('«Ver en la web» abre la ficha del compromiso en el navegador', async () => {
+    const { Linking } = require('react-native');
+    instalarServidor(rutas());
+    const user = userEvent.setup();
+    await abrirDetalle(user);
+    await user.press(screen.getByRole('button', { name: 'Ver en la web' }));
+    expect(Linking.openURL).toHaveBeenCalledWith('https://3.211.71.204/actividades/1234/');
+  });
+
   test('sin permisos (período cerrado): no muestra acciones', async () => {
     instalarServidor(
       rutas({

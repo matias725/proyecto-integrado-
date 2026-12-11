@@ -6,7 +6,7 @@
  * con `key` al elegir otro compromiso, así no queda nada a medio hacer del anterior).
  */
 import { useCallback, useState } from 'react';
-import { Image, Modal, RefreshControl, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Image, Linking, Modal, RefreshControl, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { aprobar, compromiso, moverEstado, rechazar, subirEvidencia } from '../api/cliente';
 import { obtenerFoto } from '../api/fotos';
@@ -179,7 +179,7 @@ export default function DetalleCompromiso({ id, onCambio, incrustado = false }) 
           <View style={estilos.fotos}>
             {c.evidencias.map((e) => (
               <View key={e.id} style={estilos.foto}>
-                <FotoProtegida evidencia={e} onAmpliar={setAmpliada} />
+                <FotoProtegida evidencia={e} onAmpliar={setAmpliada} urlWeb={c.url_web} />
               </View>
             ))}
           </View>
@@ -299,6 +299,12 @@ export default function DetalleCompromiso({ id, onCambio, incrustado = false }) 
           </View>
           <Dato etiqueta="Detalle" valor={c.descripcion} />
         </Seccion>
+
+        {c.url_web ? (
+          <View style={{ marginBottom: 12 }}>
+            <Boton titulo="Ver en la web" variante="secundario" onPress={() => Linking.openURL(c.url_web)} testID="boton-ver-web" />
+          </View>
+        ) : null}
 
         {c.historial && c.historial.length ? (
           <Seccion titulo="Historial">

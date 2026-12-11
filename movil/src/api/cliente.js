@@ -54,6 +54,12 @@ export async function cambiarServidor(texto) {
   return s;
 }
 
+/** Dirección de una página de la web del SGR en el mismo servidor de la API (sin /api/v1). */
+export async function direccionWeb(ruta = '/') {
+  const base = (await servidor()).replace(/\/api\/v\d+$/i, '');
+  return `${base}${ruta}`;
+}
+
 export async function token() {
   return almacen.leer(CLAVE_TOKEN);
 }

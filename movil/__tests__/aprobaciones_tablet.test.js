@@ -165,6 +165,8 @@ describe('bandeja «Validación» (coordinación)', () => {
     const user = userEvent.setup();
     await abrirRevision(user);
     expect(screen.getByText('Documento PDF · acta.pdf')).toBeOnTheScreen();
+    await user.press(screen.getByRole('link', { name: 'Abrir acta.pdf en la web' }));
+    expect(require('react-native').Linking.openURL).toHaveBeenCalledWith('https://3.211.71.204/actividades/1234/');
     await user.press(screen.getByRole('imagebutton', { name: /Ver foto Pasaje despejado en grande/ }));
     expect(await screen.findByTestId('foto-ampliada')).toBeOnTheScreen();
     await user.press(screen.getByLabelText('Cerrar foto'));

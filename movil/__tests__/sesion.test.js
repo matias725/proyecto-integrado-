@@ -170,3 +170,12 @@ test('opciones del servidor: guarda la dirección nueva y prueba la conexión', 
   expect(await screen.findByText(/Conectado: SGR · Municipalidad de La Serena \(ev4-4.0.0\)/)).toBeOnTheScreen();
   expect(pedidos[0].url).toBe('https://3.211.71.204/api/v1/');
 });
+
+test('«¿Olvidaste tu contraseña?» abre la recuperación de la web en el mismo servidor', async () => {
+  const { Linking } = require('react-native');
+  instalarServidor({});
+  const user = userEvent.setup();
+  await render(<App />);
+  await user.press(await screen.findByRole('link', { name: /Olvidaste tu contraseña/ }));
+  expect(Linking.openURL).toHaveBeenCalledWith('https://3.211.71.204/recuperar/');
+});
