@@ -2,9 +2,9 @@
 
 | | |
 |---|---|
-| Versión del sistema | `ev4-4.0.0` (entrega final: matriz SGR, correcciones de la EV2, tras la presentación y de la unidad 3, API de la app móvil, aprobación de la coordinación y HTTPS con CloudFront) |
-| Fecha de ejecución | 04-11-2026 (EV2) · 08-12-2026 (correcciones de la unidad 3) · 09-12-2026 (entrega final EV4) |
-| Resultado | **334 de 334** pruebas aprobadas en SQLite (307 funcionales + 27 en navegador) · **307 de 307** contra MySQL 8.0 · **83 de 83** casos funcionales aprobados (incluye la revisión EV2, CF-66 a CF-71; las correcciones tras la presentación, CF-72 a CF-75; las de la unidad 3: tarjeta vencida, TUBO de cartas, paginador y columnas de vencidas, CF-76 a CF-80; y la entrega final: sesión de la app, evidencia desde la app y aprobación de la coordinación, CF-81 a CF-83) |
+| Versión del sistema | `ev4-4.1.0` (entrega final: matriz SGR, correcciones de la EV2, tras la presentación y de la unidad 3, API de la app móvil, aprobación de la coordinación, HTTPS con Let's Encrypt e indicadores para la app) |
+| Fecha de ejecución | 04-11-2026 (EV2) · 08-12-2026 (correcciones de la unidad 3) · 09-12-2026 (entrega final EV4) · 11-12-2026 (indicadores para la app, `ev4-4.1.0`) |
+| Resultado | **336 de 336** pruebas aprobadas en SQLite (309 funcionales + 27 en navegador) · **309 de 309** contra MySQL 8.0 · **84 de 84** casos funcionales aprobados (incluye la revisión EV2, CF-66 a CF-71; las correcciones tras la presentación, CF-72 a CF-75; las de la unidad 3: tarjeta vencida, TUBO de cartas, paginador y columnas de vencidas, CF-76 a CF-80; y la entrega final: sesión de la app, evidencia desde la app y aprobación de la coordinación, CF-81 a CF-83; e indicadores para la app, CF-84) |
 | Matriz con el detalle | [`matriz_pruebas_sgr_ev2.xlsx`](matriz_pruebas_sgr_ev2.xlsx) (hojas: Matriz funcional, Pruebas automatizadas, Estrés, Umbrales, Pendientes) |
 
 ---
@@ -24,7 +24,7 @@ Verificar que el SGR cumple el **nuevo requerimiento** de la Coordinación de De
 | Nivel | Qué verifica | Herramienta | Dónde | Cantidad |
 |---|---|---|---|---|
 | Reglas y cálculo | Cada regla con su caso normal y su **borde** (7.º/8.º ingreso, lunes/martes, exactamente 120 %) | `django.test` | `pruebas/test_matriz.py` | 62 |
-| Funcional de pantallas | Flujo completo por HTTP: formulario → servidor → base → respuesta | `django.test.Client` | `pruebas/*.py` | 307 en total |
+| Funcional de pantallas | Flujo completo por HTTP: formulario → servidor → base → respuesta | `django.test.Client` | `pruebas/*.py` | 309 en total |
 | Permisos y acceso por objeto | 403 al salir del perfil, de la delegación o del dueño | `django.test.Client` | `test_permisos.py`, `test_matriz.py` | 30+ |
 | Seguridad | CSP, cabeceras, límite por IP, archivos maliciosos, CSRF | `django.test.Client` | `test_seguridad.py`, `test_matriz.py`, `test_sistema.py` | 20+ |
 | Interfaz | SweetAlert2, confirmaciones, doble clic, lista dependiente, medidores, arrastrar tarjetas en los TUBOs, paginador, **sin errores de CSP** | Playwright + Chromium | `pruebas_ui/test_interfaz.py` | 24 |
@@ -94,6 +94,7 @@ La fecha del sistema se fija en el **miércoles 04-11-2026** (`SGR_FECHA_HOY`) p
 | EV4 · sesión de la app móvil (token) | CF-81 | AM-01 a AM-08 | Clave errónea vs cuenta inexistente, bloqueo, cuenta inactiva, token inventado, vencido, cerrado o de cuenta desactivada, cookie de la web en la API, sexta sesión, JSON mal formado, método no permitido, límite por IP detrás de CloudFront |
 | EV4 · evidencia desde la app y corrección | CF-82 | AM-09 a AM-12, AM-14, AM-16, AM-17, AC-03 | Compromiso ajeno (404), otro formato, contenido falso, más de 2 MB, período cerrado, «Vencido» a tiempo, mismo estado, nueva foto tras un rechazo |
 | EV4 · aprobación de la coordinación (web y app) | CF-83 | AM-13, AM-15, AC-01, AC-02, AC-04, AC-05, UI-27 | Aprobar lo propio, cuenta de consulta, rechazo sin motivo, doble decisión, PDF en la vista previa, evidencia fuera de alcance, contraseña de demostración oculta |
+| EV4 · indicadores para la app (cumplimiento, puntaje, sin foto) | CF-84 | AM-18, AM-19 | Funcionario sin equipo, delegada sin metas propias pero con equipo, una sola delegación con `?delegacion`, compromiso que no suma, cerrado sin foto (no cuenta), filtro desconocido (se ignora) |
 
 Los casos CF-01 a CF-42 (acceso, recuperación, mantenedores, atenciones, permisos, interfaz) se mantienen de la primera parte de la EV2 y siguen aprobados. Las pruebas de las correcciones tras la presentación pasaron a tener el prefijo PJ (antes PD, PC, PT y PQ, que ya identificaban otras pruebas y la matriz no podía distinguir).
 
@@ -123,9 +124,9 @@ Evidencias:
 
 | Indicador | Esperado | Obtenido | Estado |
 |---|---|---|---|
-| Casos funcionales aprobados | 100 % | 83 de 83 | Cumple |
-| Pruebas automáticas (SQLite) | 0 fallas | 334 de 334 | Cumple |
-| Pruebas automáticas (MySQL 8) | 0 fallas | 307 de 307 | Cumple |
+| Casos funcionales aprobados | 100 % | 84 de 84 | Cumple |
+| Pruebas automáticas (SQLite) | 0 fallas | 336 de 336 | Cumple |
+| Pruebas automáticas (MySQL 8) | 0 fallas | 309 de 309 | Cumple |
 | Errores de JavaScript o CSP en el navegador | 0 | 0 en 27 pruebas | Cumple |
 | Consultas del tablero al crecer el volumen | Constantes | Iguales con 10 y 500 actividades | Cumple |
 | Consulta más lenta de la matriz con 60.000 actividades | ≤ 10 ms | 2,1 ms (avance por ítem) | Cumple tras optimizar |
@@ -136,7 +137,7 @@ Evidencias:
 
 | Resultado | Cantidad | Detalle |
 |---|---|---|
-| **Exitosas** | 334 automáticas (307 funcionales + 27 en navegador) · 83 casos funcionales | Última ejecución completa: 09-12-2026, SQLite; las 307 funcionales también en MySQL 8.0.46 (`ejecucion_mysql8.txt`) |
+| **Exitosas** | 336 automáticas (309 funcionales + 27 en navegador) · 84 casos funcionales | Última ejecución completa: 11-12-2026, SQLite; las 309 funcionales también en MySQL 8.0.46 (`ejecucion_mysql8.txt`) |
 | **Fallidas** | 0 en la última ejecución | Las que fallaron durante el desarrollo están en la tabla 7.2 con su causa, corrección y re-ejecución |
 | **No ejecutadas** | Pruebas de la app móvil · app en iPhone · estrés con la versión EV4 | La app la desarrolla otro integrante (su checklist de pruebas está en `docs/movil/notas_app_movil.md`, sección 7); iPhone queda para después; la prueba de estrés vigente es la de la EV2 (sección 7.4): la EV4 no cambió las consultas de las pantallas medidas |
 | **Verificación del sistema publicado** | 19 de 19 controles (10-12-2026) | `python scripts/verificar_despliegue.py https://3.211.71.204` desde AWS CloudShell (funcionamiento y OWASP Top 10); salida en `docs/pruebas/verificacion_aws_ev4.txt` |

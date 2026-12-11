@@ -12,7 +12,7 @@
 ## Cómo regenerar todo
 
 ```bash
-python manage.py test pruebas                       # 307 pruebas funcionales
+python manage.py test pruebas                       # 309 pruebas funcionales
 python manage.py test pruebas_ui                    # 27 pruebas en navegador + capturas
 SGR_DB_MOTOR=mysql python manage.py test pruebas    # las mismas contra MySQL 8 (ejecucion_mysql8.txt)
 python scripts/generar_matriz_pruebas.py --ui       # vuelve a ejecutar todo y rehace la matriz

@@ -420,7 +420,7 @@ CASOS = [
      'a tiempo o sin fecha no entra; la edición inconsistente se rechaza; «Vencidas» cuenta las de la columna y las que '
      'faltan por mover; la carta vencida cuenta como pendiente en los porcentajes y al finalizarla se cierra hoy.',
      ['PY-12', 'PY-13', 'PY-14', 'PY-15', 'UI-26'], 'UI-26-cartas-columna-vencida.png', ALEXIS),
-    # ----- Entrega final EV4 (ev4-4.0.0): API de la app móvil, aprobación de la coordinación, HTTPS -----
+    # ----- Entrega final EV4 (ev4-4.0.0 y 4.1.0): API de la app móvil, aprobación de la coordinación, HTTPS -----
     ('CF-81', 'Sesión de la app móvil (API)', 'API /api/v1/sesion', 'Cuentas de evaluación activas, una inactiva',
      '1. Iniciar sesión desde la app con usuario y con correo. 2. Probar clave errónea, cuenta inexistente, 5 fallos '
      'seguidos y cuenta inactiva. 3. Usar el token, cerrarlo, dejarlo vencer y desactivar la cuenta. 4. Abrir 6 '
@@ -449,6 +449,16 @@ CASOS = [
      'el rechazo exige motivo; nadie aprueba lo propio y la consulta no aprueba (403); la segunda decisión responde '
      '409; la coordinación no mueve tarjetas del TUBO.',
      ['AM-13', 'AM-15', 'AC-01', 'AC-02', 'AC-04', 'AC-05', 'UI-27'], 'UI-27-bandeja-coordinacion.png', EQUIPO_AWS),
+    # ----- ev4-4.1.0: indicadores para la app (revisión del equipo, S-1 a S-3) -----
+    ('CF-84', 'Indicadores para la app: cumplimiento, puntaje y «sin foto»', 'API /api/v1/resumen y /compromisos',
+     'Funcionaria con atenciones realizadas; delegada con dos delegaciones; compromisos con y sin foto',
+     '1. Pedir el resumen como funcionaria y comparar con «Mi cumplimiento» del tablero web. 2. Pedirlo como '
+     'delegada, con y sin ?delegacion=DEL06. 3. Listar con evidencia=sin y evidencia=con. 4. Revisar si cada '
+     'compromiso suma puntaje.',
+     'El cumplimiento es el mismo valor y color del tablero, con mínimo, tope y lo esperado al día; la delegada '
+     '(sin metas propias) recibe el resultado del equipo, de una delegación o de todas; «sin foto» trae los abiertos '
+     'sin evidencia (el mismo número del resumen) y «con foto» los que tienen; cada compromiso dice si suma puntaje.',
+     ['AM-18', 'AM-19'], '', EQUIPO_AWS),
 ]
 
 GRUPOS = {

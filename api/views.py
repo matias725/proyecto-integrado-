@@ -21,6 +21,7 @@ from django.utils import timezone
 
 from core.models import registrar
 from cuentas.forms import AccesoForm
+from cuentas.models import Usuario
 from gestion import calculos
 from gestion.forms import EvidenciaForm, ValidacionForm
 from gestion.models import Actividad, Evidencia, Periodo
@@ -153,10 +154,47 @@ def resumen(request):
             'rechazadas': base.filter(validacion=Actividad.RECHAZADA).count(),
         },
         'por_aprobar': None,
+        'cumplimiento': _cumplimiento(request, periodo) if periodo else None,
     }
     if request.user.tiene_permiso('validacion', 'editar'):
         datos['por_aprobar'] = _pendientes(request, periodo, con_evidencia=True).count()
     return respuesta(datos)
+
+
+def _cumplimiento(request, periodo):
+    """Lo mismo que muestra el tablero de la web: «Mi cumplimiento» y, para quien ve al equipo, «Resultado del
+    equipo» (de sus delegaciones, o de la elegida con ?delegacion=CODIGO), con lo esperado al día."""
+    propia = calculos.indicadores(periodo, [request.user])
+    ficha = propia['fichas'][0] if propia['fichas'] else None
+    sin_metas = ficha is None or ficha['sin_metas']
+    datos = {
+        'porcentaje': None if sin_metas else round(ficha['total'], 1),
+        'color': 'neutro' if sin_metas else ficha['color'],
+        'sin_metas': sin_metas,
+        'bajo_minimo': False if sin_metas else ficha['bajo_minimo'],
+        'minimo': periodo.cumplimiento_minimo,
+        'tope': periodo.tope_total,
+        'esperado_al_dia': round(propia['esperado'], 1),
+        'dia': propia['dias_transcurridos'],
+        'dias': periodo.dias,
+        'equipo': None,
+    }
+    if ve_equipo(request.user):
+        delegaciones = request.delegaciones_autorizadas
+        codigo = request.GET.get('delegacion', '').upper()
+        if codigo:
+            delegaciones = [d for d in delegaciones if d.codigo == codigo]
+        integrantes = list(Usuario.objects.filter(delegaciones__in=delegaciones, is_active=True)
+                           .select_related('cargo').distinct())
+        resultado = calculos.indicadores(periodo, integrantes)
+        equipo = calculos.resultado_equipo(resultado['fichas'], resultado['esperado'], periodo)
+        if equipo:
+            datos['equipo'] = {
+                'promedio': round(equipo['promedio'], 1), 'color': equipo['color'],
+                'integrantes': equipo['integrantes'], 'bajo_minimo': equipo['bajo_minimo'],
+                'delegacion': s.delegacion(delegaciones[0]) if len(delegaciones) == 1 else None,
+            }
+    return datos
 
 
 # ---------------------------------------------------------------------------
@@ -166,7 +204,9 @@ def resumen(request):
 def compromisos(request):
     """
     Lista paginada. Filtros: estado, validacion, plazo (vencidas | semana), q (texto o folio),
-    delegacion (código), mios=1 (solo los propios), periodo (id; por defecto el vigente), pagina, por_pagina.
+    delegacion (código), mios=1 (solo los propios), evidencia (sin: abiertos sin foto, el mismo conjunto que
+    cuenta «sin_evidencia» del resumen | con: con al menos una), periodo (id; por defecto el vigente), pagina,
+    por_pagina.
     Primero los abiertos más urgentes; al final los realizados.
     """
     periodo = _periodo(request)
@@ -198,6 +238,11 @@ def compromisos(request):
         total_evidencias=Count('evidencias'),
         cerrada=Case(When(estado=Actividad.REALIZADO, then=Value(1)), default=Value(0), output_field=IntegerField()),
     ).order_by('cerrada', 'fecha_compromiso', 'id')
+    evidencia = request.GET.get('evidencia', '')
+    if evidencia == 'sin':
+        consulta = consulta.exclude(estado=Actividad.REALIZADO).filter(total_evidencias=0)
+    elif evidencia == 'con':
+        consulta = consulta.filter(total_evidencias__gt=0)
     datos = _paginar(request, consulta, lambda a: s.compromiso(request, a))
     datos['periodo'] = s.periodo(periodo)
     return respuesta(datos)
