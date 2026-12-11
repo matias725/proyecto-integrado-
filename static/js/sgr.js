@@ -345,7 +345,10 @@
                 const clave = document.getElementById('id_clave');
                 if (!id || !clave) return;
                 id.value = boton.dataset.cuenta;
-                clave.value = 'Serena#2026';
+                // La contraseña se completa solo si la pantalla la muestra (SGR_CLAVE_DEMO_VISIBLE); si está oculta,
+                // la escribe la persona. Nunca va fija en el código: en AWS es otra.
+                const caja = boton.closest('[data-clave-demo]');
+                clave.value = caja ? caja.dataset.claveDemo : '';
                 clave.focus();
             }));
 

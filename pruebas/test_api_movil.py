@@ -537,8 +537,14 @@ class AprobacionCoordinacionWebTests(BaseApi):
             r = self.client.get(reverse('acceso'))
             self.assertContains(r, 'la contraseña la entrega el equipo del proyecto')
             self.assertNotContains(r, CLAVE_DEMO)
+            self.assertNotContains(r, 'data-clave-demo')      # los botones de las cuentas no completan la contraseña
         with override_settings(SGR_CUENTAS_DEMO=True, SGR_CLAVE_DEMO_VISIBLE=True, SGR_CLAVE_DEMO='Faro#Serena2026'):
-            self.assertContains(self.client.get(reverse('acceso')), '<code>Faro#Serena2026</code>')
+            r = self.client.get(reverse('acceso'))
+            self.assertContains(r, '<code>Faro#Serena2026</code>')
+            self.assertContains(r, 'data-clave-demo="Faro#Serena2026"')
+        # El script de la pantalla de acceso no trae ninguna contraseña fija (antes completaba la de desarrollo)
+        from django.contrib.staticfiles import finders
+        self.assertNotIn(CLAVE_DEMO, open(finders.find('js/sgr.js'), encoding='utf-8').read())
         token = self.iniciar('bcastillo')
         call_command('sgr_inicializar', '--renovar-claves-demo', '--clave', 'Faro#Serena2026', stdout=open('/dev/null', 'w'))
         self.assertEqual(self.get('/api/v1/yo/', token).status_code, 401)
