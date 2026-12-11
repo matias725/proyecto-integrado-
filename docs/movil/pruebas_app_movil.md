@@ -8,8 +8,8 @@ Responde al checklist de la sección 7 de [`notas_app_movil.md`](notas_app_movil
 
 | Nivel | Qué prueba | Herramienta | Archivo | Casos |
 |---|---|---|---|---|
-| Unitario | Cliente de la API (token, cabeceras, cada error, sin conexión, tiempo agotado, multipart, solo https), foto (permisos, cancelar, reducción a 1600 px), formatos, tasa de resolución, ventanas de confirmación | Jest | `movil/__tests__/cliente.test.js` (36), `fotos_formato.test.js` (20), `confirmar.test.js` (4) | 60 |
-| Pantalla (componentes) | La app completa renderizada contra un servidor falso con la forma exacta de la API: lo que ve y toca la persona, en teléfono (390 × 844) y tablet (1180 × 820) | Jest + React Native Testing Library 14 (`userEvent`) | `movil/__tests__/sesion.test.js` (12), `compromisos.test.js` (18), `aprobaciones_tablet.test.js` (15) | 45 |
+| Unitario | Cliente de la API (token, cabeceras, cada error, sin conexión, tiempo agotado, multipart, solo https), foto (permisos, cancelar, reducción a 1600 px), formatos, tasa de resolución, cumplimiento y semáforo, ventanas de confirmación | Jest | `movil/__tests__/cliente.test.js` (36), `fotos_formato.test.js` (29), `confirmar.test.js` (4) | 69 |
+| Pantalla (componentes) | La app completa renderizada contra un servidor falso con la forma exacta de la API: lo que ve y toca la persona, en teléfono (390 × 844) y tablet (1180 × 820) | Jest + React Native Testing Library 14 (`userEvent`) | `movil/__tests__/sesion.test.js` (14), `compromisos.test.js` (24), `aprobaciones_tablet.test.js` (21) | 59 |
 | Integración | El mismo cliente de la app contra **la API real de Django** con una base nueva de demostración: guion EV4 completo y errores reales del servidor | Jest (Node) + `manage.py runserver` | `movil/__tests__/integracion/flujo_ev4.test.js` · `movil/scripts/probar_contra_api.sh` | 17 |
 | Compilación | El código empaqueta para Android e iOS (Hermes) | `npx expo export --platform android --platform ios` | — | 2 |
 | Estático | Reglas de React y Expo, también sobre las pruebas (R-14) | `npm run lint` (`eslint .`) | `movil/eslint.config.js` | — |
@@ -53,6 +53,9 @@ comprueban que **la app** la usa bien y que muestra cada respuesta.
 | APP-29 | Tasa de resolución (R-09) | Realizados / total con los colores de la web (≥ 80 verde, ≥ 48 ámbar, si no rojo) | `fotos_formato` «tasa de resolución (como el TUBO de la web)»; `sesion` «inicio correcto…» (tarjeta de la tasa) | ✅ |
 | APP-30 | Enlaces a la web (R-12) | «Ver en la web», PDF que abre en la web y «¿Olvidaste tu contraseña?» con la dirección del servidor | `compromisos` ««Ver en la web» abre la ficha…»; `sesion` «¿Olvidaste tu contraseña?…»; `cliente` «direccionWeb arma páginas…» | ✅ |
 | APP-31 | Servidor solo https en la app instalada (R-13) | `http://` se rechaza con aviso; en desarrollo se permite | `cliente` «en la app instalada solo acepta https:// (R-13)» | ✅ |
+| APP-32 | «Mi cumplimiento» en el inicio (S-1) | Funcionario: porcentaje, mínimo, tope y lo esperado al día con el semáforo de la web; delegado o coordinación: «Resultado del equipo» | `fotos_formato` «cumplimiento del resumen…» (9); `sesion` «inicio correcto…», «coordinación sin metas propias…»; integración «funcionario: inicia sesión…» y «coordinadora…» | ✅ |
+| APP-33 | Si el compromiso suma puntaje (S-2) | Insignia «Suma» (verde) o «No suma» (gris) en la tarjeta, el detalle y junto a Aprobar / Rechazar; sin el campo no se muestra | `aprobaciones_tablet` «insignia «Suma» / «No suma»…», «servidor anterior sin «puntua»…»; integración «la lista trae…» | ✅ |
+| APP-34 | Tocar «Sin foto» (S-3) | La lista se abre con `evidencia=sin`; el chip «Sin foto» lo quita; el total coincide con el resumen | `compromisos` «tocar la cifra «Sin foto»…»; integración «la lista trae…» | ✅ |
 
 ## 3. Ejecución
 
@@ -64,12 +67,12 @@ bash scripts/probar_contra_api.sh     # integración contra Django (desde movil/
 npm run lint                          # ESLint sobre la app y las pruebas
 ```
 
-Resultado del 11-12-2026, después de la revisión del equipo (R-01 a R-15) (Node 22, Expo SDK 58, React Native 0.88, Django 5.2 con SQLite y datos de demostración):
+Resultado del 11-12-2026, después de la revisión del equipo (R-01 a R-15) y de los datos nuevos del servidor `ev4-4.1.0` (S-1 a S-3) (Node 22, Expo SDK 58, React Native 0.88, Django 5.2 con SQLite y datos de demostración):
 
 | Conjunto | Exitosas | Fallidas | No ejecutadas |
 |---|---|---|---|
-| Unitarias y de pantalla (`npm test`) | 115 | 0 | 0 |
-| Integración contra la API real | 17 | 0 | 0 |
+| Unitarias y de pantalla (`npm test`) | 128 | 0 | 0 |
+| Integración contra la API real (servidor `ev4-4.1.0`, PR #9) | 17 | 0 | 0 |
 | Compilación Android + iOS | 2 | 0 | 0 |
 | ESLint (app y pruebas) | sin errores ni advertencias | | |
 
@@ -113,14 +116,14 @@ dispositivo la lista de la sección 5. La demostración del lunes se hace con el
 | Archivo | Qué muestra |
 |---|---|
 | `capturas/01-telefono-inicio-sesion.png` | Inicio de sesión |
-| `capturas/02-telefono-inicio-funcionario.png` | Inicio del funcionario con sus números |
+| `capturas/02-telefono-inicio-funcionario.png` | Inicio del funcionario con «Mi cumplimiento» y sus números |
 | `capturas/03-telefono-mis-compromisos.png` | Mis compromisos con búsqueda, filtros y vencidos en rojo |
 | `capturas/04-telefono-detalle-compromiso.png` | Detalle con Tomar foto, Galería y Avance |
 | `capturas/05-telefono-foto-por-subir.png` | Vista previa de la foto con descripción |
 | `capturas/06-telefono-evidencia-adjuntada.png` | «Evidencia adjuntada.» con la foto subida |
 | `capturas/07-telefono-marcado-realizado.png` | Compromiso movido a «Realizado» tras confirmar |
-| `capturas/08-tablet-inicio-coordinadora.png` | Inicio de la coordinadora en tablet con «Por validar» y la tasa de resolución |
-| `capturas/09-tablet-por-aprobar.png` | Bandeja «Validación» en tablet |
+| `capturas/08-tablet-inicio-coordinadora.png` | Inicio de la coordinadora en tablet con «Por validar», «Resultado del equipo» y la tasa de resolución |
+| `capturas/09-tablet-por-aprobar.png` | Bandeja «Validación» en tablet con la insignia «Suma» |
 | `capturas/10-tablet-revision-con-foto.png` | Lista y detalle lado a lado con la foto arriba de Aprobar / Rechazar y «Ver en la web» |
 | `capturas/11-tablet-rechazo-con-motivo.png` | Rechazo con motivo |
 | `capturas/12-tablet-aprobado.png` | Aprobado: «Validada por Elena Muñoz Tapia» y la bandeja actualizada |
