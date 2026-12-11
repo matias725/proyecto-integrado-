@@ -8,4 +8,9 @@ module.exports = {
   testMatch: ['<rootDir>/__tests__/integracion/**/*.test.js'],
   setupFiles: ['<rootDir>/pruebas-utiles/integracion.setup.js'],
   testTimeout: 30000,
+  // jest-expo/node resuelve los *.web.js (usan window.sessionStorage y fetch de blobs): se usan los del teléfono
+  moduleNameMapper: {
+    '^\\./almacen$': '<rootDir>/src/api/almacen.js',
+    '^\\./archivo$': '<rootDir>/src/api/archivo.js',
+  },
 };
