@@ -1,11 +1,13 @@
 /** Pruebas de la foto (permisos, cancelar, reducción a 1600 px) y de los formatos de fecha y tamaño. */
 import * as ImagePicker from 'expo-image-picker';
-import * as Manipulador from 'expo-image-manipulator';
 
 import { ANCHO_MAXIMO, anchoReducido, obtenerFoto } from '../src/api/fotos';
 import { esAncho } from '../src/util/disposicion';
 import { tasaResolucion } from '../src/pantallas/Inicio';
 import { colorEstado, fecha, fechaHora, nombreEstado, plural, primerNombre, tamano } from '../src/util/formato';
+
+// simulador de expo-image-manipulator definido en jest.setup.js
+const Manipulador = jest.requireMock('expo-image-manipulator');
 
 beforeEach(() => jest.clearAllMocks());
 
