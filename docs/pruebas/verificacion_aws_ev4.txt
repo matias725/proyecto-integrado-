@@ -36,3 +36,20 @@ OK         A07        Credenciales erróneas: mensaje genérico (401) · 401
 # - certbot renew --dry-run → «Congratulations, all simulated renewals succeeded».
 # - Navegador (panel integrado de la app de escritorio de Claude): https://3.211.71.204 abre la pantalla de acceso
 #   sin advertencias de certificado.
+
+# ---------------------------------------------------------------------------------------------------------------
+# Segunda verificación · versión ev4-4.1.0 (indicadores para la app y botón «Aprobar»)
+# Ejecutado desde AWS CloudShell el 11-12-2026 a las 22:55 UTC (19:55 en Chile):
+#   python3 verificar_despliegue.py https://3.211.71.204
+#   → 19 de 19 controles aprobados; /salud/ informa «ev4-4.1.0».
+#
+# Datos nuevos de la API comprobados en el servidor (con sesiones temporales que se cerraron al terminar; sin usar
+# contraseñas):
+# - bcastillo · /resumen/: cumplimiento 61,5 % (ámbar, bajo el mínimo de 80 %), tope 150 %, esperado al día 78,3 %,
+#   día 72 de 92; sin equipo (es funcionario).
+# - bcastillo · /compromisos/?evidencia=sin: 12, el mismo número que «sin_evidencia» del resumen; cada compromiso
+#   trae «puntua».
+# - emunoz · /resumen/?delegacion=DEL06: sin metas propias; resultado del equipo Rural 48,4 % (ámbar), 6 integrantes,
+#   5 bajo el mínimo.
+# - La pantalla de acceso ya no muestra la contraseña de demostración («la contraseña la entrega el equipo del
+#   proyecto»); la contraseña se cambió en las 18 cuentas de demostración y se cerraron sus sesiones de la app.
