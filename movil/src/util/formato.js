@@ -54,9 +54,18 @@ const COLOR_PLAZO = {
 
 const gris = [COLORES.gris, COLORES.grisFondo];
 
+// Semáforo del cumplimiento que entrega la API (GET /resumen/ → cumplimiento.color), como el tablero de la web
+const COLOR_SEMAFORO = {
+  verde: [COLORES.verde, COLORES.verdeFondo],
+  ambar: [COLORES.ambar, COLORES.ambarFondo],
+  rojo: [COLORES.rojo, COLORES.rojoFondo],
+  neutro: gris,
+};
+
 export const colorEstado = (codigo) => COLOR_ESTADO[codigo] || gris;
 export const colorValidacion = (codigo) => COLOR_VALIDACION[codigo] || gris;
 export const colorPlazo = (clase) => COLOR_PLAZO[clase] || gris;
+export const colorSemaforo = (color) => COLOR_SEMAFORO[color] || gris;
 
 export function nombreEstado(codigo) {
   const e = ESTADOS.find((x) => x.codigo === codigo);
@@ -85,6 +94,13 @@ export function tamano(bytes) {
   if (bytes < 1024) return `${bytes} B`;
   if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`;
   return `${(bytes / (1024 * 1024)).toFixed(1).replace('.', ',')} MB`;
+}
+
+/** 72.5 → "72,5 %", 80 → "80 %" (coma decimal, como la web). */
+export function porcentaje(valor) {
+  if (valor === null || valor === undefined || Number.isNaN(Number(valor))) return '—';
+  const n = Math.round(Number(valor) * 10) / 10;
+  return `${String(n).replace('.', ',')} %`;
 }
 
 export function plural(n, singular, varios) {

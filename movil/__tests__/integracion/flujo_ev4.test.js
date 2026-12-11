@@ -73,6 +73,10 @@ test('funcionario: inicia sesión, ve su perfil y su resumen', async () => {
   const r = await api.resumen();
   expect(r.compromisos.total).toBeGreaterThan(0);
   expect(r.por_aprobar).toBeNull();
+  // S-1 (servidor ev4-4.1.0): «Mi cumplimiento» del tablero de la web
+  expect(typeof r.cumplimiento.minimo).toBe('number');
+  expect(typeof r.cumplimiento.tope).toBe('number');
+  expect(['verde', 'ambar', 'rojo', 'neutro']).toContain(r.cumplimiento.color);
 });
 
 test('funcionario: la lista trae solo sus compromisos y acepta filtros', async () => {
@@ -152,6 +156,9 @@ test('coordinadora: el compromiso con foto aparece en «Validación» y lo aprue
   expect(u.puede.aprobar).toBe(true);
   const r = await api.resumen();
   expect(r.por_aprobar).toBeGreaterThan(0);
+  // la coordinadora no tiene metas propias: ve el resultado del equipo
+  expect(r.cumplimiento.sin_metas).toBe(true);
+  expect(r.cumplimiento.porcentaje).toBeNull();
   const bandeja = await api.aprobaciones({ por_pagina: 50 });
   expect(bandeja.resultados.map((c) => c.id)).toContain(compromisoA.id);
   expect(bandeja.resultados.every((c) => c.total_evidencias > 0)).toBe(true);

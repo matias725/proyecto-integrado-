@@ -9,6 +9,8 @@ import { _reiniciar } from '../src/api/cliente';
 import {
   conTokenGuardado,
   coordinadora,
+  cumplimientoDe,
+  equipoDe,
   error,
   funcionario,
   instalarServidor,
@@ -81,6 +83,11 @@ test('inicio correcto: entra a la pantalla de inicio con nombre, rol y números'
   expect(screen.getByLabelText('Total: 29')).toBeOnTheScreen();
   // 11 realizados de 29 = 38 %: bajo 48 %, en rojo como en la web
   expect(screen.getByLabelText('Tasa de resolución: 38 %')).toHaveTextContent(/Realizados 11 de 29/);
+  // S-1: «Mi cumplimiento» como el tablero de la web, bajo el mínimo en ámbar
+  const cumplimiento = screen.getByLabelText('Mi cumplimiento: 72,5 %');
+  expect(cumplimiento).toHaveTextContent(/Mínimo exigido 80 % · tope 120 %/);
+  expect(cumplimiento).toHaveTextContent(/Esperado al día: 78,3 % · día 72 de 92/);
+  expect(cumplimiento).toHaveTextContent(/Bajo el mínimo exigido/);
   expect(pedidos.de('POST', '/sesion/')[0].json.dispositivo).toMatch(/^App SGR/);
   // el funcionario no aprueba: no ve la pestaña «Validación»
   expect(screen.queryByText('Validación')).not.toBeOnTheScreen();
@@ -156,6 +163,22 @@ test('coordinación: ve «Por validar» con el número pendiente y la pestaña �
   // tarjeta «Por validar» en el inicio y pestaña «Validación», como el menú de la web
   expect(screen.getByRole('button', { name: /Por validar/ })).toBeOnTheScreen();
   expect(screen.getByRole('button', { name: /^Validación/ })).toBeOnTheScreen();
+});
+
+test('coordinación sin metas propias: ve «Resultado del equipo» y no «Mi cumplimiento» (S-1)', async () => {
+  conTokenGuardado();
+  instalarServidor({
+    'GET /yo/': { usuario: coordinadora, periodo },
+    'GET /resumen/': resumenDe({
+      por_aprobar: 4,
+      cumplimiento: cumplimientoDe({ porcentaje: null, color: 'neutro', sin_metas: true, bajo_minimo: false, equipo: equipoDe() }),
+    }),
+  });
+  await render(<App />);
+  const equipo = await screen.findByLabelText('Resultado del equipo: 65,1 %');
+  expect(equipo).toHaveTextContent(/5 integrantes · 2 bajo el mínimo/);
+  expect(equipo).toHaveTextContent(/Esperado al día: 78,3 %/);
+  expect(screen.queryByText('Mi cumplimiento')).not.toBeOnTheScreen();
 });
 
 test('opciones del servidor: guarda la dirección nueva y prueba la conexión', async () => {
