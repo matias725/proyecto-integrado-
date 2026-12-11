@@ -42,16 +42,29 @@ Por defecto usa la API publicada `https://3.211.71.204/api/v1`. Para otro servid
 - al iniciar: `EXPO_PUBLIC_SGR_API=http://192.168.1.10:8000/api/v1 npx expo start` (servidor local en la misma red;
   el emulador de Android llega a tu computador en `10.0.2.2`).
 
-### Instalar como app (APK para la presentación)
+**Expo Go exige iniciar sesión:** la versión actual de Expo Go no abre proyectos de un computador sin cuenta. Inicia
+sesión con la **misma cuenta de Expo** en Expo Go (pestaña de perfil) y en el computador (`npx expo login`). Con
+`npx expo start --lan` el teléfono debe estar en la misma Wi-Fi (en Windows, la red como «Privada» o permitir Node.js
+en el Firewall); con `--tunnel` funciona desde cualquier red.
+
+### Instalar como app (APK para Android y tablets Android)
 
 ```bash
-npm install -g eas-cli
-eas login                                  # cuenta gratuita de Expo
+npx eas-cli@latest login                   # cuenta gratuita de Expo
+npx eas-cli@latest init                    # solo la primera vez: crea el proyecto y agrega extra.eas.projectId a app.json
 npm run android:apk                        # eas build -p android --profile preview → enlace para descargar el .apk
 ```
 
-iPhone/iPad: con Expo Go basta para la demostración. Para instalarla como app propia (`npm run ios:build`) se
-necesita una cuenta de Apple Developer.
+La compilación tarda 10 a 20 minutos en la nube de Expo y entrega un enlace y un QR. En el teléfono o la tablet:
+descargar el `.apk`, permitir «instalar apps de esta fuente», tocar «Instalar» (y «Instalar de todas formas» si aparece
+Play Protect, porque no viene de Play Store). La app queda con su ícono «SGR La Serena» y funciona sin Expo Go ni el
+computador; solo necesita el laboratorio de AWS encendido. La llave de firma la guarda Expo en la cuenta del equipo.
+
+Primer APK (ev4, 11-12-2026), compilado con la cuenta de Expo del equipo:
+https://expo.dev/artifacts/eas/XWJT3e4UPsM_DP9ANOxAi4HhTV-AepZWtimqonjPf3c.apk
+
+iPhone/iPad: Expo Go basta para la demostración. Para instalarla como app propia (`npm run ios:build`) se necesita una
+cuenta de Apple Developer (USD 99 al año) o un Mac con Xcode.
 
 ## Pruebas
 

@@ -70,9 +70,15 @@ Resultado del 11-12-2026 (Node 22, Expo SDK 58, React Native 0.88, Django 5.2 co
 
 Cobertura de `npm run test:cobertura`: **96 % de líneas, 94 % de instrucciones, 82 % de ramas** del código de la app.
 
-**No ejecutado en esta etapa:** prueba manual en un teléfono físico Android y en un iPad con Expo Go (debe hacerla el
-equipo antes de la presentación con la lista de la sección 5) y la compilación del APK en EAS (requiere la cuenta de
-Expo del equipo).
+**Dispositivos reales (11-12-2026):** la app se abrió en un **iPhone con Expo Go** (empaquetado iOS completo desde el
+computador del equipo, inicio de sesión contra AWS una vez encendido el laboratorio) y se compiló el **APK de Android
+en EAS** (perfil `preview`) para instalarla como app propia en una **tablet Android**. Queda por completar en el
+dispositivo la lista de la sección 5.
+
+| Hallazgo en dispositivo real | Causa | Solución |
+|---|---|---|
+| Expo Go: «You need to be signed in to Expo Go and Expo CLI» | Expo Go exige cuenta para abrir proyectos del computador | Misma cuenta de Expo en Expo Go y en `npx expo login` (documentado en `movil/README.md`) |
+| El botón «Ingresar» quedaba cargando | Laboratorio de AWS apagado (la API no respondía) | Encender el laboratorio; la app corta a los 20 s con el aviso «Revisa tu conexión o si el laboratorio está encendido» |
 
 ## 4. Problemas encontrados y corregidos
 
