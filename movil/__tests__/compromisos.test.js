@@ -75,6 +75,9 @@ describe('lista de compromisos', () => {
     expect(screen.getByText('2 fotos')).toBeOnTheScreen();
     expect(screen.getByTestId('contador')).toHaveTextContent('2 compromisos');
     expect(screen.getByRole('button', { name: /AC-2026-001234.*vencido/ })).toBeOnTheScreen();
+    // vencida con fondo rojo claro, como la web; la que está a tiempo, en blanco
+    expect(screen.getByTestId('compromiso-1234')).toHaveStyle({ backgroundColor: '#F9E8E7', borderLeftWidth: 5 });
+    expect(screen.getByTestId('compromiso-1300')).toHaveStyle({ backgroundColor: '#FFFFFF' });
   });
 
   test('filtro «Vencidos» y por estado se envían a la API; tocar de nuevo lo quita', async () => {

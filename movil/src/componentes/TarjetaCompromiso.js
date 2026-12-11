@@ -63,7 +63,8 @@ const estilos = StyleSheet.create({
     padding: 14,
     gap: 6,
   },
-  vencida: { borderLeftWidth: 5, borderLeftColor: COLORES.rojo },
+  // como la tarjeta vencida del TUBO de la web: borde izquierdo rojo de 5 px y fondo rojo claro
+  vencida: { borderLeftWidth: 5, borderLeftColor: COLORES.rojo, borderColor: COLORES.rojoBorde, backgroundColor: COLORES.rojoFondo },
   seleccionada: { borderColor: COLORES.primario, borderWidth: 2, backgroundColor: COLORES.primarioSuave },
   fila: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   insignias: { flexDirection: 'row', gap: 6, flexWrap: 'wrap' },
