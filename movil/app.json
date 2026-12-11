@@ -43,7 +43,9 @@
           "photosPermission": "La app accede a tus fotos para adjuntar una evidencia ya tomada.",
           "microphonePermission": false
         }
-      ]
+      ],
+      "expo-asset",
+      "expo-font"
     ]
   }
 }

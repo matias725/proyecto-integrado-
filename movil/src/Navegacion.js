@@ -11,6 +11,7 @@ import { NavigationContainer, DefaultTheme } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Ionicons } from '@expo/vector-icons';
 
 import { Aviso, Boton, Cargando } from './componentes/basicos';
 import { apruebaEvidencias, useSesion, veCompromisos } from './sesion/Sesion';
@@ -83,12 +84,9 @@ function PantallaInicio(props) {
   return <Inicio key={clave} {...props} />;
 }
 
-function Icono({ letra, color }) {
-  return (
-    <View style={{ width: 22, height: 22, borderRadius: 11, borderWidth: 2, borderColor: color, alignItems: 'center', justifyContent: 'center' }}>
-      <Text style={{ color, fontWeight: '800', fontSize: 11 }}>{letra}</Text>
-    </View>
-  );
+// Íconos parecidos a los de la web (Bootstrap Icons), de @expo/vector-icons (incluido en Expo Go)
+function Icono({ nombre, color, size }) {
+  return <Ionicons name={nombre} size={size || 24} color={color} />;
 }
 
 function Principal() {
@@ -106,14 +104,14 @@ function Principal() {
         tabBarStyle: { height: 62 + margenes.bottom, paddingTop: 6, paddingBottom: 6 + margenes.bottom },
       }}
     >
-      <Pestanas.Screen name="Inicio" component={PantallaInicio} options={{ title: 'Inicio', headerTitle: 'SGR La Serena', tabBarIcon: ({ color }) => <Icono letra="I" color={color} /> }} />
+      <Pestanas.Screen name="Inicio" component={PantallaInicio} options={{ title: 'Inicio', headerTitle: 'SGR La Serena', tabBarIcon: ({ color, size }) => <Icono nombre="home-outline" color={color} size={size} /> }} />
       {veCompromisos(usuario) ? (
-        <Pestanas.Screen name="Compromisos" component={PilaCompromisos} options={{ headerShown: false, tabBarIcon: ({ color }) => <Icono letra="C" color={color} /> }} />
+        <Pestanas.Screen name="Compromisos" component={PilaCompromisos} options={{ headerShown: false, tabBarIcon: ({ color, size }) => <Icono nombre="list-outline" color={color} size={size} /> }} />
       ) : null}
       {aprueba ? (
-        <Pestanas.Screen name="PorAprobar" component={PilaAprobaciones} options={{ title: 'Validación', headerShown: false, tabBarIcon: ({ color }) => <Icono letra="✓" color={color} /> }} />
+        <Pestanas.Screen name="PorAprobar" component={PilaAprobaciones} options={{ title: 'Validación', headerShown: false, tabBarIcon: ({ color, size }) => <Icono nombre="checkmark-done-outline" color={color} size={size} /> }} />
       ) : null}
-      <Pestanas.Screen name="Cuenta" component={Cuenta} options={{ title: 'Cuenta', headerTitle: 'Mi cuenta', tabBarIcon: ({ color }) => <Icono letra="U" color={color} /> }} />
+      <Pestanas.Screen name="Cuenta" component={Cuenta} options={{ title: 'Cuenta', headerTitle: 'Mi cuenta', tabBarIcon: ({ color, size }) => <Icono nombre="person-circle-outline" color={color} size={size} /> }} />
     </Pestanas.Navigator>
   );
 }
