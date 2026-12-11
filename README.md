@@ -71,7 +71,7 @@ Proyecto Integrado · INACAP 2026 · **Entrega final (EV4)** · versión `ev4-4.
 | Evidencias | **Operativo** | JPG, PNG y PDF validados por contenido, nombre aleatorio, descarga solo con permiso sobre la actividad |
 | Validación | **Operativo** | El delegado o la coordinación aprueban o rechazan con motivo, viendo la foto de la evidencia; nadie valida lo propio; la corrección vuelve a revisión |
 | API para la app móvil | **Operativo** | `/api/v1/` con token: compromisos, subida de fotos, mover en el TUBO, aprobar o rechazar (EV4) |
-| **App móvil** (Android, iPhone, tablet) | **Operativo** | `movil/`: foto de evidencia con cámara o galería, marcar realizado, bandeja por aprobar, aprobar o rechazar; vista dividida en tablet; colores y palabras de la web. Probada en iPhone (Expo Go) y tablet Android (APK) |
+| **App móvil** (Android, iPhone, tablet) | **Operativo** | `movil/`: foto de evidencia con cámara o galería, marcar realizado, bandeja de validación, aprobar o rechazar; vista dividida en tablet; colores y palabras de la web. Abierta en iPhone (Expo Go) y tablet Android (APK 1.0.0); falta probar el APK 1.1.0 |
 | Ausencias del equipo | **Operativo** | Solo el delegado; ajustan la meta a los días efectivos (9) |
 | Felicitaciones y reclamos | **Operativo** | Solo el delegado y con respaldo formal (8); +10 % (máx. 3) y −20 % |
 | Períodos y metas | **Operativo** | Trimestres con sus parámetros, un solo período abierto (también en la base), metas y ponderadores por cargo que suman 100 %, copia desde el período anterior |
