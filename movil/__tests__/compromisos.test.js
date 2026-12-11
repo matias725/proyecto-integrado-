@@ -6,6 +6,7 @@ import { render, screen, userEvent, waitFor } from '@testing-library/react-nativ
 import * as ImagePicker from 'expo-image-picker';
 
 import App from '../App';
+import { confirmar } from '../src/util/confirmar';
 import { _reiniciar } from '../src/api/cliente';
 import {
   compromisoDetalle,
@@ -280,6 +281,54 @@ describe('detalle del compromiso (funcionario)', () => {
     expect(pedidos.de('POST', '/compromisos/1234/estado/')[0].json).toEqual({ estado: 'REALIZADO', observacion: 'Escombros retirados' });
     await waitFor(() => expect(screen.getByTestId('detalle-estado')).toHaveTextContent('Realizado'));
     expect(screen.queryByRole('button', { name: 'Marcar realizado' })).not.toBeOnTheScreen();
+  });
+
+  test('marcar realizado pide confirmación como el TUBO de la web; al cancelar no se llama a la API', async () => {
+    confirmar.mockResolvedValueOnce(false);
+    const pedidos = instalarServidor(rutas({ 'POST /compromisos/1234/estado/': { id: 1234 } }));
+    const user = userEvent.setup();
+    await abrirDetalle(user);
+    await user.press(screen.getByRole('button', { name: 'Marcar realizado' }));
+    expect(confirmar).toHaveBeenCalledWith(
+      '¿Marcar AC-2026-001234 como realizada?',
+      'La solicitud se cierra con la fecha de hoy y suma a la tasa de resolución. Todavía no tiene foto de evidencia.',
+      'Sí, realizada',
+    );
+    expect(pedidos.de('POST', '/compromisos/1234/estado/')).toHaveLength(0);
+    expect(screen.getByTestId('detalle-estado')).toHaveTextContent('En proceso');
+  });
+
+  test('con foto, la confirmación no menciona la falta de evidencia', async () => {
+    instalarServidor(rutas({ 'GET /compromisos/1234/': compromisoDetalle({ evidencias: [evidencia] }), 'POST /compromisos/1234/estado/': { id: 1234 } }));
+    const user = userEvent.setup();
+    await abrirDetalle(user);
+    await user.press(screen.getByRole('button', { name: 'Marcar realizado' }));
+    expect(await screen.findByText('Compromiso movido a «Realizado».')).toBeOnTheScreen();
+    expect(confirmar.mock.calls[0][1]).toBe('La solicitud se cierra con la fecha de hoy y suma a la tasa de resolución.');
+  });
+
+  test('pasar a «Vencido» pide confirmación con el texto de la web', async () => {
+    confirmar.mockResolvedValueOnce(false);
+    const pedidos = instalarServidor(rutas());
+    const user = userEvent.setup();
+    await abrirDetalle(user);
+    await user.press(screen.getByRole('button', { name: 'Vencido' }));
+    expect(confirmar).toHaveBeenCalledWith(
+      '¿Pasar AC-2026-001234 a «Vencido»?',
+      'La fecha de compromiso pasó sin que se realizara. El cambio queda en el historial de la solicitud.',
+      'Sí, vencida',
+      { peligro: true },
+    );
+    expect(pedidos.de('POST', '/compromisos/1234/estado/')).toHaveLength(0);
+  });
+
+  test('mover a Pendiente o Ingresado no pregunta', async () => {
+    instalarServidor(rutas({ 'POST /compromisos/1234/estado/': { id: 1234 } }));
+    const user = userEvent.setup();
+    await abrirDetalle(user);
+    await user.press(screen.getByRole('button', { name: 'Pendiente' }));
+    expect(await screen.findByText('Compromiso movido a «Pendiente».')).toBeOnTheScreen();
+    expect(confirmar).not.toHaveBeenCalled();
   });
 
   test('mover a «Vencido» con la fecha vigente: el servidor lo rechaza y se muestra el motivo', async () => {

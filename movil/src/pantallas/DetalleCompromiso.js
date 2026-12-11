@@ -63,8 +63,30 @@ export default function DetalleCompromiso({ id, onCambio, incrustado = false }) 
       if (onCambio) onCambio();
     });
 
+  // Mismas preguntas que el TUBO de la web (templates/gestion/agenda.html) antes de cerrar o marcar vencido
+  async function confirmarMovimiento(estado) {
+    if (estado === 'REALIZADO') {
+      const sinFoto = c.evidencias.length === 0 ? ' Todavía no tiene foto de evidencia.' : '';
+      return confirmar(
+        `¿Marcar ${c.folio} como realizada?`,
+        `La solicitud se cierra con la fecha de hoy y suma a la tasa de resolución.${sinFoto}`,
+        'Sí, realizada',
+      );
+    }
+    if (estado === 'VENCIDO') {
+      return confirmar(
+        `¿Pasar ${c.folio} a «Vencido»?`,
+        'La fecha de compromiso pasó sin que se realizara. El cambio queda en el historial de la solicitud.',
+        'Sí, vencida',
+        { peligro: true },
+      );
+    }
+    return true;
+  }
+
   const mover = (estado) =>
     ejecutar(`mover-${estado}`, async () => {
+      if (!(await confirmarMovimiento(estado))) return;
       await moverEstado(c.id, estado, observacion);
       setObservacion('');
       setMensaje({ tipo: 'exito', texto: `Compromiso movido a «${nombreEstado(estado)}».` });
@@ -244,7 +266,7 @@ export default function DetalleCompromiso({ id, onCambio, incrustado = false }) 
               style={estilos.campo}
               value={observacion}
               onChangeText={setObservacion}
-              placeholder="Observación (opcional)"
+              placeholder="Observación: respuesta al vecino o motivo del atraso (opcional)"
               maxLength={300}
             />
             {p.estados_posibles.includes('REALIZADO') ? (
