@@ -37,6 +37,13 @@ describe('dirección del servidor', () => {
     expect(pedidos[0].url).toBe('https://10.0.2.2:8000/api/v1/');
   });
 
+  test('en la app instalada solo acepta https:// (R-13)', async () => {
+    await expect(api.cambiarServidor('http://10.0.0.5:8000', { permitirHttp: false })).rejects.toMatchObject({ codigo: 'servidor_inseguro' });
+    expect(SecureStore.setItemAsync).not.toHaveBeenCalled();
+    expect(await api.servidor()).toBe(BASE);
+    await expect(api.cambiarServidor('3.211.71.205', { permitirHttp: false })).resolves.toBe('https://3.211.71.205/api/v1');
+  });
+
   test('volver a la dirección por defecto borra la guardada', async () => {
     await api.cambiarServidor('');
     expect(SecureStore.deleteItemAsync).toHaveBeenCalledWith('sgr_servidor');

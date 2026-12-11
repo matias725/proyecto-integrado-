@@ -46,8 +46,15 @@ export async function servidor() {
   return servidorEnMemoria;
 }
 
-export async function cambiarServidor(texto) {
+/**
+ * Cambia el servidor («Opciones del servidor»). En la app instalada solo se aceptan direcciones https://, para que nadie
+ * pueda apuntar el teléfono a un servidor sin cifrar y leer contraseñas; http:// queda solo para desarrollo local.
+ */
+export async function cambiarServidor(texto, { permitirHttp = __DEV__ } = {}) {
   const s = normalizarServidor(texto);
+  if (!permitirHttp && !/^https:\/\//i.test(s)) {
+    throw new ErrorApi('Por seguridad, la dirección del servidor debe empezar con https://', 'servidor_inseguro', 400);
+  }
   servidorEnMemoria = s;
   if (s === SERVIDOR_POR_DEFECTO) await almacen.borrar(CLAVE_SERVIDOR);
   else await almacen.guardar(CLAVE_SERVIDOR, s);

@@ -50,7 +50,13 @@ export default function InicioSesion() {
 
   async function guardarServidor() {
     setEstadoServidor({ tipo: 'info', texto: 'Probando la conexión…' });
-    const s = await cambiarServidor(direccion);
+    let s;
+    try {
+      s = await cambiarServidor(direccion);
+    } catch (e) {
+      setEstadoServidor({ tipo: 'error', texto: e.message });
+      return;
+    }
     setDireccion(s);
     try {
       const r = await probarConexion();
