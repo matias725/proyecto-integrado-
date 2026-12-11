@@ -77,8 +77,9 @@ cuenta de Apple Developer (USD 99 al año) o un Mac con Xcode.
 ## Pruebas
 
 ```bash
-npm test                     # 94 pruebas unitarias y de pantalla (Jest + React Native Testing Library)
-npm run test:cobertura       # lo mismo con cobertura (≈ 94 % de líneas)
+npm test                     # 115 pruebas unitarias y de pantalla (Jest + React Native Testing Library)
+npm run test:cobertura       # lo mismo con cobertura (≈ 96 % de líneas)
+npm run lint                 # ESLint sobre la app y las pruebas
 bash scripts/probar_contra_api.sh   # 17 pruebas de integración contra la API real de Django (base temporal de demostración)
 npx expo lint                # ESLint de Expo
 ```

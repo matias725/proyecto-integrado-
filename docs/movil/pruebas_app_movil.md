@@ -8,11 +8,11 @@ Responde al checklist de la sección 7 de [`notas_app_movil.md`](notas_app_movil
 
 | Nivel | Qué prueba | Herramienta | Archivo | Casos |
 |---|---|---|---|---|
-| Unitario | Cliente de la API (token, cabeceras, cada error, sin conexión, tiempo agotado, multipart), foto (permisos, cancelar, reducción a 1600 px), formatos | Jest | `movil/__tests__/cliente.test.js` (34), `fotos_formato.test.js` (15) | 49 |
+| Unitario | Cliente de la API (token, cabeceras, cada error, sin conexión, tiempo agotado, multipart, solo https), foto (permisos, cancelar, reducción a 1600 px), formatos, tasa de resolución, ventanas de confirmación | Jest | `movil/__tests__/cliente.test.js` (36), `fotos_formato.test.js` (20), `confirmar.test.js` (4) | 60 |
 | Pantalla (componentes) | La app completa renderizada contra un servidor falso con la forma exacta de la API: lo que ve y toca la persona, en teléfono (390 × 844) y tablet (1180 × 820) | Jest + React Native Testing Library 14 (`userEvent`) | `movil/__tests__/sesion.test.js` (12), `compromisos.test.js` (18), `aprobaciones_tablet.test.js` (15) | 45 |
 | Integración | El mismo cliente de la app contra **la API real de Django** con una base nueva de demostración: guion EV4 completo y errores reales del servidor | Jest (Node) + `manage.py runserver` | `movil/__tests__/integracion/flujo_ev4.test.js` · `movil/scripts/probar_contra_api.sh` | 17 |
 | Compilación | El código empaqueta para Android e iOS (Hermes) | `npx expo export --platform android --platform ios` | — | 2 |
-| Estático | Reglas de React y Expo | `npx expo lint` | `movil/eslint.config.js` | — |
+| Estático | Reglas de React y Expo, también sobre las pruebas (R-14) | `npm run lint` (`eslint .`) | `movil/eslint.config.js` | — |
 | Visual | Capturas reales de la app funcionando contra Django (versión web de la misma app, tamaños de teléfono y tablet) | Playwright + Chromium | `docs/movil/capturas/` | 12 |
 
 Las pruebas del servidor (`pruebas/test_api_movil.py`, Django) siguen cubriendo la API por su lado; estas pruebas
@@ -48,6 +48,11 @@ comprueban que **la app** la usa bien y que muestra cada respuesta.
 | APP-24 | Tablet | Lista y detalle lado a lado; acciones desde el panel derecho; la bandeja se actualiza al aprobar; 4 columnas de cifras | `aprobaciones_tablet` «tablet» (4 casos) | ✅ |
 | APP-25 | Teléfono | Sin vista dividida; 2 columnas de cifras | `aprobaciones_tablet` «teléfono…» | ✅ |
 | APP-26 | Cambiar la dirección del servidor | Se guarda y se prueba la conexión (`GET /`) | `sesion` «opciones del servidor…», `cliente` «cambiarServidor…» | ✅ |
+| APP-27 | Confirmar antes de marcar realizado o vencido (R-06) | Ventana con el folio y los textos del TUBO; «Cancelar» no llama al servidor; sin foto lo advierte | `compromisos` «marcar realizado pide confirmación…», «con foto, la confirmación no menciona…», «pasar a «Vencido» pide confirmación…»; `confirmar` (4) | ✅ |
+| APP-28 | Foto antes de decidir y aviso de puntaje (R-05) | Evidencias arriba de Aprobar / Rechazar; al rechazar se avisa que deja de sumar puntaje; aprobar sin foto pide confirmación | `aprobaciones_tablet` «la foto aparece antes que los botones…», «al rechazar avisa que… puntaje», «aprobar sin foto pide confirmación…» | ✅ |
+| APP-29 | Tasa de resolución (R-09) | Realizados / total con los colores de la web (≥ 80 verde, ≥ 48 ámbar, si no rojo) | `fotos_formato` «tasa de resolución (como el TUBO de la web)»; `sesion` «inicio correcto…» (tarjeta de la tasa) | ✅ |
+| APP-30 | Enlaces a la web (R-12) | «Ver en la web», PDF que abre en la web y «¿Olvidaste tu contraseña?» con la dirección del servidor | `compromisos` ««Ver en la web» abre la ficha…»; `sesion` «¿Olvidaste tu contraseña?…»; `cliente` «direccionWeb arma páginas…» | ✅ |
+| APP-31 | Servidor solo https en la app instalada (R-13) | `http://` se rechaza con aviso; en desarrollo se permite | `cliente` «en la app instalada solo acepta https:// (R-13)» | ✅ |
 
 ## 3. Ejecución
 
@@ -56,24 +61,24 @@ cd movil && npm install
 npm test                              # unitarias y de pantalla
 npm run test:cobertura
 bash scripts/probar_contra_api.sh     # integración contra Django (desde movil/ o la raíz)
-npx expo lint
+npm run lint                          # ESLint sobre la app y las pruebas
 ```
 
-Resultado del 11-12-2026 (Node 22, Expo SDK 58, React Native 0.88, Django 5.2 con SQLite y datos de demostración):
+Resultado del 11-12-2026, después de la revisión del equipo (R-01 a R-15) (Node 22, Expo SDK 58, React Native 0.88, Django 5.2 con SQLite y datos de demostración):
 
 | Conjunto | Exitosas | Fallidas | No ejecutadas |
 |---|---|---|---|
-| Unitarias y de pantalla (`npm test`) | 94 | 0 | 0 |
+| Unitarias y de pantalla (`npm test`) | 115 | 0 | 0 |
 | Integración contra la API real | 17 | 0 | 0 |
 | Compilación Android + iOS | 2 | 0 | 0 |
-| ESLint | sin errores ni advertencias | | |
+| ESLint (app y pruebas) | sin errores ni advertencias | | |
 
-Cobertura de `npm run test:cobertura`: **96 % de líneas, 94 % de instrucciones, 82 % de ramas** del código de la app.
+Cobertura de `npm run test:cobertura`: **96 % de líneas, 94 % de instrucciones, 83 % de ramas** del código de la app.
 
 **Dispositivos reales (11-12-2026):** la app se abrió en un **iPhone con Expo Go** (empaquetado iOS completo desde el
 computador del equipo, inicio de sesión contra AWS una vez encendido el laboratorio) y se compiló el **APK de Android
 en EAS** (perfil `preview`) para instalarla como app propia en una **tablet Android**. Queda por completar en el
-dispositivo la lista de la sección 5.
+dispositivo la lista de la sección 5. La demostración del lunes se hace con el APK (R-04) y Expo Go en el iPhone queda como plan B.
 
 | Hallazgo en dispositivo real | Causa | Solución |
 |---|---|---|
@@ -87,6 +92,14 @@ dispositivo la lista de la sección 5.
 | Las cifras del inicio quedaban en una sola columna en el teléfono | El cálculo del ancho no descontaba el relleno de la sección | Se descuentan márgenes y relleno; prueba «teléfono: … 2 columnas» |
 | «Validada por … el —» en compromisos validados sin fecha | Datos de demostración con `validada_en` vacío | La fecha se muestra solo si existe |
 | ESLint: `setState` dentro de efectos y dependencias no literales | Reglas nuevas de React 19 | Estado ajustado durante el render para los filtros de la ruta y `useCarga` con función estable |
+| Integración: 0 de 17 en la revisión del equipo (R-01) | Con `jest-expo/node` se cargaban `almacen.web.js` y `archivo.web.js` | `jest.integracion.config.js` fuerza los módulos del teléfono; 17 de 17 |
+| Contraseña de demostración escrita en el repositorio (R-02) | Script de integración con clave fija | Clave al azar en cada ejecución (`secrets.token_urlsafe`), sin valor por defecto |
+| La app no se parecía a la web (R-03, R-07, R-10, R-11) | Paleta azul y palabras propias | Rojo institucional `#920000`, estados del TUBO, «Validación», «Por validar», «Corregido tras un rechazo», vencidas en rojo claro e íconos reales |
+| Se podía aprobar sin ver la foto (R-05) | Botones arriba de las evidencias | Evidencias primero, aviso de puntaje al rechazar y confirmación si no hay foto |
+| Un toque movía el estado sin preguntar (R-06) | Sin confirmación | Ventana con el folio y los textos de la web; «Vencido» en rojo |
+| Faltaban la tasa de resolución y enlaces a la web (R-09, R-12) | No estaban en la app | Tarjeta «Tasa de resolución», «Ver en la web», PDF en la web y recuperar contraseña |
+| Se podía apuntar la app a un servidor `http://` (R-13) | Sin validación | Solo `https://` en la app instalada |
+| ESLint no revisaba las pruebas (R-14) | Globales de Jest sin declarar | Configuración para `__tests__` con globales de Jest y Node; `npm run lint` sin errores |
 
 ## 5. Antes de la presentación (en el dispositivo real)
 
@@ -105,10 +118,10 @@ dispositivo la lista de la sección 5.
 | `capturas/04-telefono-detalle-compromiso.png` | Detalle con Tomar foto, Galería y Avance |
 | `capturas/05-telefono-foto-por-subir.png` | Vista previa de la foto con descripción |
 | `capturas/06-telefono-evidencia-adjuntada.png` | «Evidencia adjuntada.» con la foto subida |
-| `capturas/07-telefono-marcado-realizado.png` | Compromiso movido a «Realizado» |
-| `capturas/08-tablet-inicio-coordinadora.png` | Inicio de la coordinadora en tablet con «Por aprobar» |
-| `capturas/09-tablet-por-aprobar.png` | Bandeja por aprobar en tablet |
-| `capturas/10-tablet-revision-con-foto.png` | Lista y detalle lado a lado con la foto y Aprobar / Rechazar |
+| `capturas/07-telefono-marcado-realizado.png` | Compromiso movido a «Realizado» tras confirmar |
+| `capturas/08-tablet-inicio-coordinadora.png` | Inicio de la coordinadora en tablet con «Por validar» y la tasa de resolución |
+| `capturas/09-tablet-por-aprobar.png` | Bandeja «Validación» en tablet |
+| `capturas/10-tablet-revision-con-foto.png` | Lista y detalle lado a lado con la foto arriba de Aprobar / Rechazar y «Ver en la web» |
 | `capturas/11-tablet-rechazo-con-motivo.png` | Rechazo con motivo |
 | `capturas/12-tablet-aprobado.png` | Aprobado: «Validada por Elena Muñoz Tapia» y la bandeja actualizada |
 

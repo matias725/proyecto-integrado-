@@ -6,7 +6,7 @@ Proyecto Integrado · INACAP 2026 · **Entrega final (EV4)** · versión `ev4-4.
 
 **Entrega final (EV4, `ev4-4.0.0`):**
 - **API REST para la app móvil** (`/api/v1/`): inicio de sesión con token, compromisos del funcionario, **subida de fotografías de evidencia** desde el teléfono, mover en el TUBO y **aprobación o rechazo** por la coordinación o el delegado. Las reglas son las mismas de la web. Guía para quien programa la app: [`docs/movil/notas_app_movil.md`](docs/movil/notas_app_movil.md).
-- **App móvil para Android, iPhone y tablet** ([`movil/`](movil/README.md), React Native con Expo SDK 58): el funcionario toma o elige la foto de evidencia, la sube y marca el compromiso realizado; la coordinación aprueba o rechaza con motivo. En tablet, lista y detalle lado a lado. 94 pruebas de la app más 17 de integración contra la API real ([resultados](docs/movil/pruebas_app_movil.md)).
+- **App móvil para Android, iPhone y tablet** ([`movil/`](movil/README.md), React Native con Expo SDK 58): el funcionario toma o elige la foto de evidencia, la sube y marca el compromiso realizado; la coordinación aprueba o rechaza con motivo. En tablet, lista y detalle lado a lado. 115 pruebas de la app más 17 de integración contra la API real ([resultados](docs/movil/pruebas_app_movil.md)).
 - **La coordinación aprueba las evidencias** (antes solo el delegado), desde la web o la app. La bandeja de validación muestra primero las actividades con foto, con su **vista previa**; si se rechaza, el funcionario sube una nueva foto y vuelve a revisión marcada como corregida.
 - **HTTPS** en https://3.211.71.204 con un certificado gratuito de Let's Encrypt para la IP elástica (TLS 1.2/1.3, renovación automática, cookies seguras, HSTS); por HTTP redirige a la dirección segura. CloudFront no está permitido en el Learner Lab.
 - La contraseña de las cuentas de demostración se define en el servidor (no en el repositorio) y la pantalla de acceso puede ocultarla.
@@ -71,7 +71,7 @@ Proyecto Integrado · INACAP 2026 · **Entrega final (EV4)** · versión `ev4-4.
 | Evidencias | **Operativo** | JPG, PNG y PDF validados por contenido, nombre aleatorio, descarga solo con permiso sobre la actividad |
 | Validación | **Operativo** | El delegado o la coordinación aprueban o rechazan con motivo, viendo la foto de la evidencia; nadie valida lo propio; la corrección vuelve a revisión |
 | API para la app móvil | **Operativo** | `/api/v1/` con token: compromisos, subida de fotos, mover en el TUBO, aprobar o rechazar (EV4) |
-| **App móvil** (Android, iPhone, tablet) | **Operativo** | `movil/`: foto de evidencia con cámara o galería, marcar realizado, bandeja por aprobar, aprobar o rechazar; vista dividida en tablet. Falta la prueba en un dispositivo físico |
+| **App móvil** (Android, iPhone, tablet) | **Operativo** | `movil/`: foto de evidencia con cámara o galería, marcar realizado, bandeja por aprobar, aprobar o rechazar; vista dividida en tablet; colores y palabras de la web. Probada en iPhone (Expo Go) y tablet Android (APK) |
 | Ausencias del equipo | **Operativo** | Solo el delegado; ajustan la meta a los días efectivos (9) |
 | Felicitaciones y reclamos | **Operativo** | Solo el delegado y con respaldo formal (8); +10 % (máx. 3) y −20 % |
 | Períodos y metas | **Operativo** | Trimestres con sus parámetros, un solo período abierto (también en la base), metas y ponderadores por cargo que suman 100 %, copia desde el período anterior |
