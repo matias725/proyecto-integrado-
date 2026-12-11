@@ -5,6 +5,7 @@
 import { render, screen, userEvent, waitFor } from '@testing-library/react-native';
 
 import App from '../App';
+import { confirmar } from '../src/util/confirmar';
 import { _reiniciar } from '../src/api/cliente';
 import {
   compromisoDetalle,
@@ -168,6 +169,43 @@ describe('bandeja «Por aprobar» (coordinación)', () => {
     expect(await screen.findByTestId('foto-ampliada')).toBeOnTheScreen();
     await user.press(screen.getByLabelText('Cerrar foto'));
     await waitFor(() => expect(screen.queryByTestId('foto-ampliada')).not.toBeOnTheScreen());
+  });
+
+  test('la foto aparece antes que los botones Aprobar / Rechazar', async () => {
+    instalarServidor(rutas());
+    const user = userEvent.setup();
+    await abrirRevision(user);
+    // los títulos de sección aparecen en el orden del árbol de la pantalla
+    const titulos = screen.getAllByText(/^(Evidencias \(1\)|Revisión de la evidencia)$/).map((t) => t.props.children);
+    expect(titulos).toEqual(['Evidencias (1)', 'Revisión de la evidencia']);
+  });
+
+  test('al rechazar avisa que la actividad deja de sumar puntaje', async () => {
+    instalarServidor(rutas());
+    const user = userEvent.setup();
+    await abrirRevision(user);
+    expect(screen.queryByText('La actividad dejará de sumar puntaje.')).not.toBeOnTheScreen();
+    await user.press(screen.getByRole('button', { name: 'Rechazar' }));
+    expect(screen.getByText('La actividad dejará de sumar puntaje.')).toBeOnTheScreen();
+  });
+
+  test('aprobar sin foto pide confirmación; al cancelar no se llama al servidor', async () => {
+    confirmar.mockResolvedValueOnce(false);
+    const pedidos = instalarServidor(rutas({ 'GET /compromisos/1234/': detallePorAprobar({ evidencias: [], total_evidencias: 0 }) }));
+    const user = userEvent.setup();
+    await abrirRevision(user);
+    await user.press(screen.getByRole('button', { name: 'Aprobar' }));
+    expect(confirmar).toHaveBeenCalledWith('¿Aprobar sin foto?', 'Este compromiso no tiene evidencia.', 'Sí, aprobar');
+    expect(pedidos.de('POST', '/compromisos/1234/aprobacion/')).toHaveLength(0);
+  });
+
+  test('con foto se aprueba sin preguntar', async () => {
+    instalarServidor(rutas({ 'POST /compromisos/1234/aprobacion/': detallePorAprobar({ validacion: 'VALIDADA', validacion_nombre: 'Validada', permisos: { aprobar: false }, mensaje: 'Compromiso aprobado.' }) }));
+    const user = userEvent.setup();
+    await abrirRevision(user);
+    await user.press(screen.getByRole('button', { name: 'Aprobar' }));
+    expect(await screen.findByText('Compromiso aprobado.')).toBeOnTheScreen();
+    expect(confirmar).not.toHaveBeenCalled();
   });
 
   test('cancelar el rechazo vuelve a los botones', async () => {

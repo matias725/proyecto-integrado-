@@ -10,6 +10,7 @@ import { Image, Modal, RefreshControl, ScrollView, StyleSheet, Text, TextInput, 
 
 import { aprobar, compromiso, moverEstado, rechazar, subirEvidencia } from '../api/cliente';
 import { obtenerFoto } from '../api/fotos';
+import { confirmar } from '../util/confirmar';
 import { Aviso, Boton, Cargando, Dato, Insignia, Seccion } from '../componentes/basicos';
 import FotoProtegida, { FotoAmpliada } from '../componentes/FotoProtegida';
 import { useSesion } from '../sesion/Sesion';
@@ -73,6 +74,9 @@ export default function DetalleCompromiso({ id, onCambio, incrustado = false }) 
 
   const decidirAprobar = () =>
     ejecutar('aprobar', async () => {
+      if (c.evidencias.length === 0 && !(await confirmar('¿Aprobar sin foto?', 'Este compromiso no tiene evidencia.', 'Sí, aprobar'))) {
+        return;
+      }
       const r = await aprobar(c.id);
       setDatos(r);
       setMensaje({ tipo: 'exito', texto: r.mensaje || 'Compromiso aprobado.' });
@@ -139,45 +143,6 @@ export default function DetalleCompromiso({ id, onCambio, incrustado = false }) 
           <Aviso tipo="alerta" texto={`${c.periodo.nombre} está cerrado: solo lectura.`} />
         ) : null}
 
-        {/* ---------- Aprobación (coordinación y delegado) ---------- */}
-        {p.aprobar ? (
-          <Seccion titulo="Revisión de la evidencia">
-            {c.evidencias.length === 0 ? (
-              <Aviso tipo="alerta" texto="Este compromiso todavía no tiene foto de evidencia." />
-            ) : null}
-            {!rechazando ? (
-              <View style={estilos.filaBotones}>
-                <View style={{ flex: 1 }}>
-                  <Boton titulo="Aprobar" variante="exito" onPress={decidirAprobar} cargando={ocupado === 'aprobar'} deshabilitado={!!ocupado} testID="boton-aprobar" />
-                </View>
-                <View style={{ flex: 1 }}>
-                  <Boton titulo="Rechazar" variante="peligro" onPress={() => setRechazando(true)} deshabilitado={!!ocupado} testID="boton-rechazar" />
-                </View>
-              </View>
-            ) : (
-              <View style={{ gap: 8 }}>
-                <Text style={estilos.etiqueta}>Motivo del rechazo (lo verá el funcionario)</Text>
-                <TextInput
-                  testID="campo-motivo"
-                  style={[estilos.campo, { minHeight: 80, textAlignVertical: 'top' }]}
-                  multiline
-                  value={motivo}
-                  onChangeText={setMotivo}
-                  placeholder="Ej.: la foto no muestra el pasaje despejado"
-                  maxLength={300}
-                />
-                <View style={estilos.filaBotones}>
-                  <View style={{ flex: 1 }}>
-                    <Boton titulo="Cancelar" variante="secundario" onPress={() => { setRechazando(false); setMotivo(''); }} deshabilitado={!!ocupado} />
-                  </View>
-                  <View style={{ flex: 1 }}>
-                    <Boton titulo="Confirmar rechazo" variante="peligroLleno" onPress={decidirRechazar} cargando={ocupado === 'rechazar'} testID="boton-confirmar-rechazo" />
-                  </View>
-                </View>
-              </View>
-            )}
-          </Seccion>
-        ) : null}
         {c.validacion !== 'PENDIENTE' && c.validada_por ? (
           <Aviso
             tipo={c.validacion === 'VALIDADA' ? 'exito' : 'error'}
@@ -231,6 +196,46 @@ export default function DetalleCompromiso({ id, onCambio, incrustado = false }) 
           ) : null}
         </Seccion>
 
+        {/* ---------- Aprobación (coordinación y delegado): después de las fotos, para verlas antes de decidir ---------- */}
+        {p.aprobar ? (
+          <Seccion titulo="Revisión de la evidencia">
+            {c.evidencias.length === 0 ? (
+              <Aviso tipo="alerta" texto="Este compromiso todavía no tiene foto de evidencia." />
+            ) : null}
+            {!rechazando ? (
+              <View style={estilos.filaBotones}>
+                <View style={{ flex: 1 }}>
+                  <Boton titulo="Aprobar" variante="exito" onPress={decidirAprobar} cargando={ocupado === 'aprobar'} deshabilitado={!!ocupado} testID="boton-aprobar" />
+                </View>
+                <View style={{ flex: 1 }}>
+                  <Boton titulo="Rechazar" variante="peligro" onPress={() => setRechazando(true)} deshabilitado={!!ocupado} testID="boton-rechazar" />
+                </View>
+              </View>
+            ) : (
+              <View style={{ gap: 8 }}>
+                <Text style={estilos.etiqueta}>Motivo del rechazo (lo verá el funcionario)</Text>
+                <TextInput
+                  testID="campo-motivo"
+                  style={[estilos.campo, { minHeight: 80, textAlignVertical: 'top' }]}
+                  multiline
+                  value={motivo}
+                  onChangeText={setMotivo}
+                  placeholder="Ej.: la foto no muestra el pasaje despejado"
+                  maxLength={300}
+                />
+                <Aviso tipo="alerta" texto="La actividad dejará de sumar puntaje." testID="aviso-puntaje" />
+                <View style={estilos.filaBotones}>
+                  <View style={{ flex: 1 }}>
+                    <Boton titulo="Cancelar" variante="secundario" onPress={() => { setRechazando(false); setMotivo(''); }} deshabilitado={!!ocupado} />
+                  </View>
+                  <View style={{ flex: 1 }}>
+                    <Boton titulo="Confirmar rechazo" variante="peligroLleno" onPress={decidirRechazar} cargando={ocupado === 'rechazar'} testID="boton-confirmar-rechazo" />
+                  </View>
+                </View>
+              </View>
+            )}
+          </Seccion>
+        ) : null}
         {/* ---------- Mover en el TUBO (responsable) ---------- */}
         {p.mover && (p.estados_posibles || []).length ? (
           <Seccion titulo="Avance">

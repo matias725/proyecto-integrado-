@@ -41,3 +41,6 @@ global.FormData = require('react-native/Libraries/Network/FormData').default;
 
 // Márgenes seguros fijos (sin esto SafeAreaProvider no dibuja nada en las pruebas)
 jest.mock('react-native-safe-area-context', () => require('react-native-safe-area-context/jest/mock').default);
+
+// Confirmaciones (Alert.alert): por defecto la persona confirma; cada prueba puede simular «Cancelar»
+jest.mock('./src/util/confirmar', () => ({ confirmar: jest.fn(async () => true) }));
