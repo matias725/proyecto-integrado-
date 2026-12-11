@@ -174,6 +174,7 @@ export default function Inicio({ navigation }) {
                 titulo="Sin foto"
                 valor={c.sin_evidencia}
                 colores={[COLORES.ambar, COLORES.ambarFondo]}
+                onPress={() => irA({ evidencia: 'sin' })}
                 ancho={anchoCifra}
               />
               <Cifra

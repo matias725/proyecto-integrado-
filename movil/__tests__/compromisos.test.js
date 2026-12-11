@@ -71,7 +71,7 @@ describe('lista de compromisos', () => {
     await abrirLista(user);
     expect(screen.getByText('AC-2026-001234')).toBeOnTheScreen();
     expect(screen.getByText('Vencida · 4 días de atraso')).toBeOnTheScreen();
-    expect(screen.getByText('Sin foto')).toBeOnTheScreen();
+    expect(screen.getByTestId('fotos-1234')).toHaveTextContent('Sin foto');
     expect(screen.getByText('2 fotos')).toBeOnTheScreen();
     expect(screen.getByTestId('contador')).toHaveTextContent('2 compromisos');
     expect(screen.getByRole('button', { name: /AC-2026-001234.*vencido/ })).toBeOnTheScreen();
@@ -108,6 +108,18 @@ describe('lista de compromisos', () => {
     await user.press(await screen.findByLabelText('Vencidos: 9'));
     await waitFor(() => expect(pedidos.de('GET', '/compromisos/').at(-1).consulta.plazo).toBe('vencidas'));
     expect(await screen.findByRole('button', { name: 'Vencidos' })).toBeSelected();
+  });
+
+  test('tocar la cifra «Sin foto» abre la lista con evidencia=sin; el chip la quita (S-3)', async () => {
+    const pedidos = instalarServidor(rutas());
+    const user = userEvent.setup();
+    await render(<App />);
+    await user.press(await screen.findByLabelText('Sin foto: 17'));
+    await waitFor(() => expect(pedidos.de('GET', '/compromisos/').at(-1).consulta.evidencia).toBe('sin'));
+    const chip = await screen.findByTestId('filtro-sin-foto');
+    expect(chip).toBeSelected();
+    await user.press(chip);
+    await waitFor(() => expect(pedidos.de('GET', '/compromisos/').at(-1).consulta.evidencia).toBeUndefined());
   });
 
   test('sin resultados: mensaje amable', async () => {

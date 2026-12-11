@@ -92,6 +92,11 @@ test('funcionario: la lista trae solo sus compromisos y acepta filtros', async (
   expect(porFolio.resultados.map((c) => c.id)).toContain(primero.id);
   // S-2 (ev4-4.1.0): cada compromiso dice si suma puntaje
   expect(lista.resultados.every((c) => typeof c.puntua === 'boolean')).toBe(true);
+  // S-3 (ev4-4.1.0): evidencia=sin trae los abiertos sin foto, el mismo número que «Sin foto» del resumen
+  const resumen = await api.resumen();
+  const sinFoto = await api.compromisos({ evidencia: 'sin', por_pagina: 50 });
+  expect(sinFoto.total).toBe(resumen.compromisos.sin_evidencia);
+  expect(sinFoto.resultados.every((c) => c.total_evidencias === 0 && c.estado !== 'REALIZADO')).toBe(true);
 });
 
 test('funcionario: sube una foto real como evidencia (multipart, como el teléfono)', async () => {
