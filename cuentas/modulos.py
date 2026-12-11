@@ -26,6 +26,7 @@ MODULOS = [
     ('tablero', 'Tablero y semáforo', OPERATIVO, ['ver'], 'bi-speedometer2', MATRIZ),
     ('actividades', 'Actividades', OPERATIVO, ['ver', 'crear'], 'bi-journal-text', MATRIZ),
     ('agenda', 'Compromisos (TUBO)', OPERATIVO, ['ver'], 'bi-calendar-week', MATRIZ),
+    ('cartas', 'TUBO de cartas', OPERATIVO, CRUD, 'bi-envelope-paper', MATRIZ),
     ('evidencias', 'Evidencias', OPERATIVO, ['ver', 'crear'], 'bi-paperclip', MATRIZ),
     ('validacion', 'Validación', OPERATIVO, ['ver', 'editar'], 'bi-patch-check', MATRIZ),
     ('ausencias', 'Ausencias del equipo', OPERATIVO, ['ver', 'crear', 'eliminar'], 'bi-calendar-x', MATRIZ),

@@ -40,12 +40,14 @@ ROLES = [
     },
     {
         'codigo': 'ROL02', 'nombre': 'Coordinador', 'alcance': Rol.GLOBAL,
-        'descripcion': 'Coordinación de Delegaciones: configura períodos, metas y catálogos, y supervisa la matriz '
-                       'SGR de todas las delegaciones.',
+        'descripcion': 'Coordinación de Delegaciones: configura períodos, metas y catálogos, supervisa la matriz '
+                       'SGR de todas las delegaciones y aprueba las evidencias de los compromisos.',
         'permisos': _crud('items', 'tipos_atencion', 'sub_atenciones', 'cargos', 'organizaciones', 'sectores')
         | _ver('delegaciones', 'roles', 'usuarios', 'atenciones', 'auditoria', 'tablero', 'actividades',
-               'agenda', 'evidencias', 'informes', 'ausencias', 'observaciones', 'atencion_social')
-        | {'validacion.ver', 'periodos.ver', 'periodos.crear', 'periodos.editar', 'metas.ver', 'metas.editar'},
+               'agenda', 'cartas', 'evidencias', 'informes', 'ausencias', 'observaciones', 'atencion_social')
+        | {'validacion.ver', 'periodos.ver', 'periodos.crear', 'periodos.editar', 'metas.ver', 'metas.editar'}
+        # EV4: la coordinación también aprueba o rechaza las evidencias de los compromisos (web y app móvil)
+        | {'validacion.editar'},
     },
     {
         'codigo': 'ROL03', 'nombre': 'Delegado municipal', 'alcance': Rol.DELEGACION,
@@ -57,7 +59,7 @@ ROLES = [
                      'validacion.ver', 'validacion.editar', 'observaciones.ver', 'observaciones.crear',
                      'organizaciones.ver', 'organizaciones.crear', 'organizaciones.editar',
                      'sectores.ver', 'sectores.crear', 'sectores.editar'}
-        | _crud('ausencias')
+        | _crud('ausencias', 'cartas')
         | _ver('delegaciones', 'items', 'tipos_atencion', 'sub_atenciones', 'cargos', 'tablero', 'agenda',
                'informes', 'atencion_social', 'metas', 'periodos'),
     },
@@ -66,14 +68,14 @@ ROLES = [
         'descripcion': 'Atiende a vecinos y vecinas de su delegación y registra su gestión diaria en la matriz SGR.',
         'permisos': {'atenciones.ver', 'atenciones.crear', 'atenciones.editar', 'actividades.ver',
                      'actividades.crear',
-                     'evidencias.ver', 'evidencias.crear'}
+                     'evidencias.ver', 'evidencias.crear', 'cartas.ver', 'cartas.crear', 'cartas.editar'}
         | _ver('tablero', 'agenda', 'ausencias', 'observaciones', 'organizaciones', 'atencion_social', 'metas'),
     },
     {
         'codigo': 'ROL05', 'nombre': 'Consultor', 'alcance': Rol.GLOBAL,
         'descripcion': 'Acceso de solo lectura a catálogos, atenciones, indicadores e informes.',
         'permisos': _ver('delegaciones', 'items', 'tipos_atencion', 'sub_atenciones', 'atenciones', 'tablero',
-                         'informes', 'organizaciones', 'cargos', 'sectores'),
+                         'informes', 'organizaciones', 'cargos', 'sectores', 'cartas'),
     },
 ]
 
@@ -361,6 +363,9 @@ def cargar_demo(clave=CLAVE_DEMO):
 
     from gestion.inicial import cargar_demo_matriz
     cargar_demo_matriz()
+
+    from cartas.inicial import cargar_demo_cartas
+    cargar_demo_cartas()
 
 
 DESCRIPCIONES_DEMO = [

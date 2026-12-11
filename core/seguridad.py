@@ -7,12 +7,13 @@ Cabeceras de seguridad y límite de intentos por dirección IP.
 - Cache-Control «no-store» en páginas con sesión: los datos de vecinos no quedan
   en la caché del navegador de un computador compartido.
 - Límite por IP en el acceso y la recuperación de clave (complementa el bloqueo
-  por cuenta: frena a quien prueba muchas cuentas distintas desde un mismo equipo).
+  por cuenta: frena a quien prueba muchas cuentas distintas desde un mismo equipo). También
+  cuenta el inicio de sesión de la app móvil, que recibe la respuesta en JSON.
 """
 
 from django.conf import settings
 from django.core.cache import cache
-from django.http import HttpResponse
+from django.http import HttpResponse, JsonResponse
 from django.template.loader import render_to_string
 
 CSP = '; '.join([
@@ -33,7 +34,7 @@ PERMISOS = 'camera=(), microphone=(), geolocation=(), payment=(), usb=(), intere
 
 def grupo_limitado(path):
     """Rutas con límite por IP: el acceso ('/') y todo el flujo de recuperación."""
-    if path == '/':
+    if path == '/' or path.rstrip('/') == '/api/v1/sesion':
         return 'acceso'
     if path.startswith('/recuperar/') or path.startswith('/bienvenida/'):
         return 'recuperar'
@@ -44,7 +45,15 @@ def ip_cliente(request):
     """
     IP real del cliente. Detrás de Nginx se toma la última entrada de X-Forwarded-For
     (la que agrega el propio Nginx), porque las anteriores las puede inventar el cliente.
+    Con CloudFront delante (SGR_CLOUDFRONT=1) se usa CloudFront-Viewer-Address («ip:puerto»), que
+    CloudFront escribe siempre y no copia del visitante.
     """
+    if settings.SGR_DETRAS_DE_PROXY and settings.SGR_CLOUDFRONT:
+        visor = request.META.get('HTTP_CLOUDFRONT_VIEWER_ADDRESS', '').strip()
+        if visor:
+            ip = visor.rsplit(':', 1)[0].strip('[]') if ':' in visor else visor
+            if ip:
+                return ip
     if settings.SGR_DETRAS_DE_PROXY:
         reenviada = [p.strip() for p in request.META.get('HTTP_X_FORWARDED_FOR', '').split(',') if p.strip()]
         if reenviada:
@@ -89,6 +98,13 @@ class SeguridadMiddleware:
         return respuesta
 
     def _limitada(self, request):
+        if request.path.startswith('/api/'):
+            respuesta = JsonResponse({
+                'error': f'Demasiados intentos desde esta conexión. Espere {settings.SGR_IP_VENTANA_MIN} minutos.',
+                'codigo': 'limite'}, status=429, json_dumps_params={'ensure_ascii': False})
+            respuesta['Retry-After'] = str(settings.SGR_IP_VENTANA_MIN * 60)
+            respuesta['Access-Control-Allow-Origin'] = '*'
+            return respuesta
         contenido = render_to_string('429.html', {'minutos': settings.SGR_IP_VENTANA_MIN}, request=request)
         respuesta = HttpResponse(contenido, status=429)
         respuesta['Retry-After'] = str(settings.SGR_IP_VENTANA_MIN * 60)

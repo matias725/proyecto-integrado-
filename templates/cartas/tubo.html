@@ -1,0 +1,137 @@
+{% extends "layouts/app.html" %}
+{% load sgr_tags %}
+{% block titulo %}TUBO de cartas{% endblock %}
+{% block titulo_pagina %}TUBO de cartas · Oficina de Partes{% endblock %}
+{% block bajada %}Seguimiento de las cartas que llegan a {{ delegacion_activa.nombre_completo }} {% if periodo %}en {{ periodo.nombre }}{% else %}en todos los períodos{% endif %}: a quién van dirigidas, quién hace el seguimiento y cómo terminan. Los porcentajes se calculan sobre las cartas que aplican, igual que en la hoja.{% endblock %}
+{% block traza %}Matriz SGR · hoja TUBO CARTAS · corrección del profesor{% endblock %}
+
+{% block accion %}
+{% if puede_crear %}<a href="{% url 'carta_nueva' %}" class="boton principal"><i class="bi bi-envelope-plus" aria-hidden="true"></i>Registrar carta</a>{% endif %}
+<a href="{% url 'cartas_exportar' %}{% querystring pagina=None vista=None por_pagina=None %}" class="boton secundario" data-exportar{% if not total %} aria-disabled="true" tabindex="-1"{% endif %}><i class="bi bi-file-earmark-excel" aria-hidden="true"></i>Exportar a Excel</a>
+{% endblock %}
+
+{% block contenido %}
+<form method="get" class="filtros-compromisos panel" role="search" aria-label="Filtros de cartas">
+    <input type="hidden" name="vista" value="{{ vista }}">
+    <div class="panel-cuerpo">
+        <div class="filtros filtros-amplios">
+            <div class="campo buscador-campo">
+                <label for="busqueda">Búsqueda</label>
+                <div class="buscador"><i class="bi bi-search" aria-hidden="true"></i>
+                    <input type="search" id="busqueda" name="q" value="{{ texto }}" maxlength="80" placeholder="N.º, folio, remitente, tema, derivación…" data-busqueda-viva{% if texto %} autofocus{% endif %}></div>
+            </div>
+            <div class="campo"><label for="periodo">Período</label>
+                <select id="periodo" name="periodo" data-enviar-al-cambiar>
+                    {% for p in periodos %}<option value="{{ p.pk }}"{% if p.pk == periodo.pk %} selected{% endif %}>{{ p.nombre }}</option>{% endfor %}
+                    <option value="todos"{% if todos_los_periodos %} selected{% endif %}>Todos los períodos</option></select></div>
+            <div class="campo"><label for="estado">Estado</label>
+                <select id="estado" name="estado" data-enviar-al-cambiar><option value="">Todos</option>
+                    {% for codigo, nombre in estados %}<option value="{{ codigo }}"{% if estado == codigo %} selected{% endif %}>{{ nombre }}</option>{% endfor %}</select></div>
+            <div class="campo"><label for="para">Dirigida a</label>
+                <select id="para" name="para" data-enviar-al-cambiar><option value="">Todos</option>
+                    {% for codigo, nombre in destinatarios %}<option value="{{ codigo }}"{% if para == codigo %} selected{% endif %}>{{ nombre }}</option>{% endfor %}</select></div>
+            <div class="campo"><label for="pronunciamiento">Pronunciamiento</label>
+                <select id="pronunciamiento" name="pronunciamiento" data-enviar-al-cambiar><option value="">Todos</option>
+                    {% for codigo, nombre in pronunciamientos %}<option value="{{ codigo }}"{% if pronunciamiento == codigo %} selected{% endif %}>{{ nombre }}</option>{% endfor %}
+                    <option value="sin"{% if pronunciamiento == 'sin' %} selected{% endif %}>Sin pronunciamiento</option></select></div>
+            <div class="campo"><label for="encargado">Encargado</label>
+                <select id="encargado" name="encargado" data-enviar-al-cambiar><option value="">Todo el equipo</option>
+                    {% for u in integrantes %}<option value="{{ u.pk }}"{% if encargado == u.pk|stringformat:'s' %} selected{% endif %}>{{ u.nombre }}</option>{% endfor %}
+                    <option value="ninguno"{% if encargado == 'ninguno' %} selected{% endif %}>Sin asignar</option></select></div>
+            <div class="campo"><label for="plazo">Plazo</label>
+                <select id="plazo" name="plazo" data-enviar-al-cambiar><option value="">Todos</option>
+                    {% for codigo, nombre in plazos %}<option value="{{ codigo }}"{% if plazo == codigo %} selected{% endif %}>{{ nombre }}</option>{% endfor %}</select></div>
+            <div class="campo"><label for="desde">Recibidas desde</label>
+                <input type="date" id="desde" name="desde" value="{{ desde|date:'Y-m-d' }}"></div>
+            <div class="campo"><label for="hasta">Recibidas hasta</label>
+                <input type="date" id="hasta" name="hasta" value="{{ hasta|date:'Y-m-d' }}"></div>
+        </div>
+    </div>
+    <div class="panel-pie">
+        <button type="submit" class="boton principal"><i class="bi bi-funnel" aria-hidden="true"></i>Filtrar</button>
+        {% if hay_filtros %}<a href="{% url 'cartas' %}?vista={{ vista }}" class="boton"><i class="bi bi-x-lg" aria-hidden="true"></i>Limpiar filtros</a>{% endif %}
+        <span class="espacio"></span>
+        <span class="ruta">Hoy {{ hoy|date:"l d-m-Y"|capfirst }}</span>
+    </div>
+</form>
+
+<div class="resumen-tubo resumen-cartas">
+    <div class="panel dato tubo-total"><span class="etiqueta">Cartas recibidas</span><span class="valor">{{ total }}</span>
+        <span class="apoyo"><span data-suma="EN_PROCESO VENCIDA APROBADA FINALIZADA">{{ aplican }}</span> requieren gestión · resueltas <span data-tasa="APROBADA FINALIZADA|EN_PROCESO VENCIDA APROBADA FINALIZADA">{{ pct_resueltas|cifra }}</span> %</span></div>
+    <div class="panel dato tubo-proceso"><span class="etiqueta">En proceso</span><span class="valor" data-suma="EN_PROCESO">{{ en_proceso }}</span>
+        <span class="apoyo"><span data-tasa="EN_PROCESO|EN_PROCESO VENCIDA APROBADA FINALIZADA">{{ pct_en_proceso|cifra }}</span> % de las que aplican</span></div>
+    <div class="panel dato cartas-aprobadas"><span class="etiqueta">Aprobadas</span><span class="valor" data-suma="APROBADA">{{ aprobadas }}</span>
+        <span class="apoyo"><span data-tasa="APROBADA|EN_PROCESO VENCIDA APROBADA FINALIZADA">{{ pct_aprobadas|cifra }}</span> % de las que aplican</span></div>
+    <div class="panel dato cartas-finalizadas"><span class="etiqueta">Finalizadas</span><span class="valor" data-suma="FINALIZADA">{{ finalizadas }}</span>
+        <span class="apoyo"><span data-tasa="FINALIZADA|EN_PROCESO VENCIDA APROBADA FINALIZADA">{{ pct_finalizadas|cifra }}</span> % de las que aplican</span></div>
+    <div class="panel dato cartas-no-aplica"><span class="etiqueta">No aplica</span><span class="valor" data-suma="NO_APLICA">{{ no_aplica }}</span>
+        <span class="apoyo">Solo para conocimiento: no cuentan en los porcentajes</span></div>
+    <a href="{% if plazo == 'vencidas' %}{% querystring plazo=None pagina=None %}{% else %}{% querystring plazo='vencidas' pagina=None %}{% endif %}" data-vencidas="{{ vencidas }}" class="panel dato tubo-vencidas{% if vencidas %} rojo{% else %} sin-vencidas{% endif %}{% if plazo == 'vencidas' %} activo{% endif %}"{% if plazo == 'vencidas' %} aria-current="true"{% endif %}>
+        <span class="etiqueta"><i class="bi bi-exclamation-octagon" aria-hidden="true"></i> Vencidas</span><span class="valor">{{ vencidas }}</span>
+        <span class="apoyo"><span data-suma="VENCIDA">{{ en_vencida }}</span> ya en la columna «Vencida» · {% if plazo == 'vencidas' %}mostrando solo las vencidas, ver todas{% else %}ver solo estas{% endif %}</span></a>
+</div>
+
+<nav class="vistas-compromisos" aria-label="Forma de ver las cartas">
+    <a href="{% querystring vista='tubo' pagina=None %}"{% if vista == 'tubo' %} aria-current="page"{% endif %}><i class="bi bi-kanban" aria-hidden="true"></i>TUBO en tarjetas</a>
+    <a href="{% querystring vista='tabla' pagina=None %}"{% if vista == 'tabla' %} aria-current="page"{% endif %}><i class="bi bi-table" aria-hidden="true"></i>Tabla</a>
+</nav>
+
+{% if vista == 'tabla' %}
+<div class="panel">
+    {% if pagina.object_list %}
+    <div class="desplazable">
+        <table class="tabla tabla-compromisos tabla-cartas">
+            <caption class="solo-lectores">Cartas del TUBO filtradas</caption>
+            <thead><tr><th>Folio y N.º</th><th>Recibida</th><th>Remite y tema</th><th>Para</th><th>Fecha de la actividad</th><th>Encargado</th><th>Estado</th><th>Pronunciamiento y derivación</th><th class="acciones">Acciones</th></tr></thead>
+            <tbody>
+            {% for c in pagina.object_list %}
+                <tr{% if c.vencida %} class="compromiso-vencido"{% elif c.cerrada %} class="carta-cerrada"{% endif %}>
+                    <td><span class="codigo">{{ c.folio }}</span><div class="ruta">{{ c.numero_texto }}</div></td>
+                    <td class="sin-quiebre">{{ c.fecha|date:"d-m-Y" }}{% if c.fecha_cierre %}<div class="ruta">cerrada {{ c.fecha_cierre|date:"d-m" }}</div>{% endif %}</td>
+                    <td><span class="titulo-compromiso">{{ c.tema }}</span><div class="ruta">{{ c.remitente }}{% if c.contacto %} · {{ c.contacto }}{% endif %}</div></td>
+                    <td>{{ c.get_para_display }}</td>
+                    <td class="sin-quiebre celda-compromiso">{{ c.fecha_actividad_texto|default:'—' }}
+                        {% with p=c.plazo %}{% if p %}<div class="plazo {{ p.clase }}">{{ p.texto }}</div>{% endif %}{% endwith %}</td>
+                    <td>{{ c.encargado.nombre|default:'Sin asignar' }}</td>
+                    <td>{% estado c.estado %}</td>
+                    <td>{{ c.get_pronunciamiento_display|default:'—' }}{% if c.derivada_a %}<div class="ruta">Derivada a {{ c.derivada_a }}</div>{% endif %}</td>
+                    <td class="acciones"><a class="enlace-accion" href="{% url 'carta_ver' c.pk %}">Ver</a></td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="vacio"><i class="bi bi-inbox" aria-hidden="true"></i><h3>Sin cartas</h3>
+        <p>{% if hay_filtros %}Ninguna carta coincide con los filtros. Pruebe con «Limpiar filtros».{% else %}No hay cartas registradas en este período.{% if puede_crear %} Use «Registrar carta».{% endif %}{% endif %}</p></div>
+    {% endif %}
+    {% include "parciales/_paginador.html" %}
+</div>
+{% else %}
+{% if hay_movibles %}<p class="ayuda-tubo ruta"><i class="bi bi-arrows-move" aria-hidden="true"></i> Arrastre una carta a otra columna para cambiar su estado, o use «Mover a…» en la tarjeta. Queda registrado en el historial de la carta.</p>{% endif %}
+<div class="columnas-tubo columnas-5"{% if hay_movibles %} data-tubo-arrastrable data-csrf="{{ csrf_token }}" data-cierres="APROBADA FINALIZADA NO_APLICA" data-elemento="carta" data-vacio="Sin cartas"{% endif %}>
+    {% for c in columnas %}
+    <section class="columna-tubo estado-{{ c.codigo|lower }}" aria-labelledby="col-{{ c.codigo }}">
+        <h3 id="col-{{ c.codigo }}">{{ forloop.counter }}. {{ c.nombre }} <span class="contador-columna" data-contador="{{ c.codigo }}">{{ c.total }}</span></h3>
+        <ul data-columna="{{ c.codigo }}" data-nombre="{{ c.nombre }}"{% if c.codigo == 'VENCIDA' %} data-solo-vencidas="Solo pasan a «Vencida» las cartas cuya fecha de actividad ya pasó." data-confirmar="¿Pasar {folio} a «Vencida»?" data-confirmar-texto="La actividad por la que escribieron ya pasó sin respuesta. El cambio queda en el historial de la carta." data-confirmar-etiqueta="Motivo del atraso (opcional)" data-confirmar-boton="Sí, vencida"{% elif c.codigo != 'EN_PROCESO' %} data-confirmar="¿Pasar {folio} a «{{ c.nombre }}»?" data-confirmar-texto="{% if c.codigo == 'NO_APLICA' %}Queda solo para conocimiento y deja de contar en los porcentajes.{% else %}La carta se cierra con la fecha de hoy.{% endif %}" data-confirmar-etiqueta="Respuesta o pronunciamiento (opcional)" data-confirmar-boton="Sí, mover"{% endif %}>{% for carta in c.filas %}
+            <li class="tarjeta-tubo{% if carta.vencida %} vencida{% endif %}{% if carta.cerrada %} cerrada{% endif %}{% if hay_movibles %} movible{% endif %}" data-estado="{{ carta.estado }}" data-folio="{{ carta.folio }}"{% if carta.vencida %} data-vencida{% endif %}{% if hay_movibles %} draggable="true" data-mover="{% url 'carta_mover' carta.pk %}"{% endif %}>
+                <a href="{% url 'carta_ver' carta.pk %}" draggable="false">
+                <span class="tarjeta-cabecera"><span class="codigo">{{ carta.folio }}</span>{% with p=carta.plazo %}<span class="marca-plazo{% if p %} {{ p.clase }}{% endif %}"{% if not p %} hidden{% endif %}>{{ p.texto }}</span>{% endwith %}</span>
+                <b>{{ carta.tema }}</b>
+                <div class="ruta">Remite: {{ carta.remitente }}</div>
+                <div class="ruta">{{ carta.numero_texto }} · para {{ carta.get_para_display|lower }}{% if carta.pronunciamiento %} · se pronuncia: {{ carta.get_pronunciamiento_display|lower }}{% endif %}</div>
+                {% if carta.derivada_a %}<div class="ruta">Derivada a {{ carta.derivada_a }}</div>{% endif %}
+                <div class="ruta">{{ carta.encargado.nombre|default:'Sin encargado' }} · recibida {{ carta.fecha|date:"d-m" }}{% if carta.fecha_actividad %} · actividad {{ carta.fecha_actividad|date:"d-m-Y" }}{% endif %}</div></a>
+                {% if hay_movibles %}<label class="mover-a"><span class="solo-lectores">Mover {{ carta.folio }} a</span>
+                    <select data-mover-a aria-label="Mover {{ carta.folio }} a otra columna">
+                        <option value="">Mover a…</option>
+                        {% for codigo, nombre in estados %}<option value="{{ codigo }}"{% if codigo == 'VENCIDA' %} data-solo-vencidas{% endif %}{% if codigo == carta.estado or codigo == 'VENCIDA' and not carta.vencida %} disabled{% endif %}>{{ nombre }}</option>{% endfor %}
+                    </select></label>{% endif %}
+            </li>
+        {% empty %}<li class="ruta sin-tarjetas">Sin cartas</li>{% endfor %}</ul>
+        {% if c.total > 30 %}<p class="ruta mas-en-tabla">Se muestran 30 de {{ c.total }}. <a href="{% querystring vista='tabla' estado=c.codigo pagina=None %}">Ver todas en la tabla</a></p>{% endif %}
+    </section>
+    {% endfor %}
+</div>
+{% endif %}
+{% endblock %}

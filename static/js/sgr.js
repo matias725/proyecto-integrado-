@@ -35,7 +35,7 @@
             confirmButtonColor: peligro ? '#B3261E' : COLOR,
         }).then(r => r.isConfirmed);
     }
-    window.SGR = { confirmar };
+    window.SGR = { confirmar, dialogo, aviso, escapar };
 
     document.addEventListener('DOMContentLoaded', () => {
 
@@ -524,5 +524,248 @@ document.addEventListener('DOMContentLoaded', () => {
         };
         padre.addEventListener('change', filtrar);
         filtrar();
+    });
+});
+
+/* ---------- TUBO en tarjetas (de trabajo y de cartas): arrastrar una tarjeta a otra columna cambia su estado ----------
+   Solo las tarjetas que el usuario puede mover traen data-mover. El servidor vuelve a revisar permisos,
+   período y estado; si rechaza el cambio, la tarjeta regresa a su columna. «Mover a…» hace lo mismo
+   sin mouse (teclado o celular). Lo propio de cada tablero se declara en el HTML:
+     raíz      data-tubo-arrastrable data-csrf data-cierres="REALIZADO" data-elemento="solicitud"
+     columna   ul[data-columna][data-nombre] y, si pide confirmación, data-confirmar="¿… {folio}…?"
+               data-confirmar-texto data-confirmar-etiqueta data-confirmar-boton; data-solo-vencidas="motivo"
+               si la columna solo acepta tarjetas vencidas (columna «Vencido»; su opción del menú lleva lo mismo)
+     resumen   [data-suma="A B"] cantidad · [data-tasa="A B|C D"] porcentaje (data-verde/data-ambar colorean
+               la tarjeta) · [data-vencidas] tarjeta de vencidas
+     tarjeta   .tarjeta-tubo[data-mover][data-estado][data-folio][data-vencida] con su .marca-plazo */
+document.addEventListener('DOMContentLoaded', () => {
+    const tablero = document.querySelector('[data-tubo-arrastrable]');
+    if (!tablero) return;
+    const { confirmar, dialogo, aviso, escapar } = window.SGR || {};
+    const cierres = (tablero.dataset.cierres || 'REALIZADO').split(/\s+/).filter(Boolean);
+    const elemento = tablero.dataset.elemento || 'solicitud';
+    const columna = (estado) => tablero.querySelector(`ul[data-columna="${estado}"]`);
+    let arrastrada = null;
+
+    const contador = (estado) => tablero.querySelector(`[data-contador="${estado}"]`);
+    const leer = (estado) => parseInt(contador(estado)?.textContent, 10) || 0;
+    const sumar = (estado, n) => { const c = contador(estado); if (c) c.textContent = leer(estado) + n; };
+    const sumaDe = (lista) => (lista || '').split(/\s+/).filter(Boolean).reduce((t, e) => t + leer(e), 0);
+    const cifra = (n) => n.toLocaleString('es-CL', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+
+    function marcarVacia(ul) {
+        const vacio = ul.querySelector('.sin-tarjetas');
+        const hay = ul.querySelector('.tarjeta-tubo');
+        if (hay && vacio) vacio.remove();
+        if (!hay && !vacio) {
+            const li = document.createElement('li');
+            li.className = 'ruta sin-tarjetas';
+            li.textContent = tablero.dataset.vacio || 'Sin solicitudes';
+            ul.append(li);
+        }
+    }
+
+    function actualizarResumen(cambioVencidas) {
+        document.querySelectorAll('[data-suma]').forEach(el => { el.textContent = sumaDe(el.dataset.suma); });
+        document.querySelectorAll('[data-tasa]').forEach(el => {
+            const [num, den] = el.dataset.tasa.split('|');
+            const total = sumaDe(den);
+            const tasa = total ? sumaDe(num) / total * 100 : 0;
+            el.textContent = cifra(tasa);
+            const dato = el.closest('.dato');
+            if (dato && el.dataset.verde) {
+                dato.classList.remove('verde', 'ambar', 'rojo');
+                dato.classList.add(tasa >= +el.dataset.verde ? 'verde' : tasa >= +el.dataset.ambar ? 'ambar' : 'rojo');
+            }
+        });
+        document.querySelectorAll('[data-vencidas]').forEach(el => {
+            const vencidas = Math.max(0, (parseInt(el.dataset.vencidas, 10) || 0) + cambioVencidas);
+            el.dataset.vencidas = vencidas;
+            el.classList.toggle('rojo', vencidas > 0);
+            el.classList.toggle('sin-vencidas', vencidas === 0);
+            const valor = el.querySelector('.valor');
+            if (valor) valor.textContent = vencidas;
+        });
+    }
+
+    /** «Mover a…»: deshabilita la columna actual y las que solo aceptan vencidas si la tarjeta no lo está. */
+    function actualizarMenu(tarjeta) {
+        const vencida = tarjeta.hasAttribute('data-vencida');
+        tarjeta.querySelectorAll('[data-mover-a] option[value]').forEach(o => {
+            if (!o.value) return;
+            o.disabled = o.value === tarjeta.dataset.estado || (o.hasAttribute('data-solo-vencidas') && !vencida);
+        });
+    }
+
+    /** Marca de plazo de la tarjeta (vencida, vence hoy, vence pronto) según lo que diga el servidor. */
+    function marcarPlazo(tarjeta, plazo, vencida) {
+        tarjeta.classList.toggle('vencida', !!vencida);
+        tarjeta.toggleAttribute('data-vencida', !!vencida);
+        actualizarMenu(tarjeta);
+        const marca = tarjeta.querySelector('.marca-plazo');
+        if (!marca) return;
+        marca.textContent = plazo ? plazo.texto : '';
+        marca.className = `marca-plazo ${plazo ? plazo.clase : ''}`.trim();
+        marca.hidden = !plazo;
+    }
+
+    /** Pone la tarjeta en la columna del estado y deja contadores, menú y resumen al día. */
+    function ubicar(tarjeta, estado, vencida, plazo) {
+        const origen = tarjeta.parentElement;
+        const anterior = tarjeta.dataset.estado;
+        const antesVencida = tarjeta.hasAttribute('data-vencida');
+        const destino = columna(estado);
+        destino.prepend(tarjeta);
+        tarjeta.dataset.estado = estado;
+        tarjeta.classList.toggle('realizada', estado === 'REALIZADO');
+        tarjeta.classList.toggle('cerrada', cierres.includes(estado));
+        marcarPlazo(tarjeta, plazo, vencida);
+        const menu = tarjeta.querySelector('[data-mover-a]');
+        if (menu) menu.value = '';
+        sumar(anterior, -1);
+        sumar(estado, 1);
+        marcarVacia(origen);
+        marcarVacia(destino);
+        actualizarResumen((vencida ? 1 : 0) - (antesVencida ? 1 : 0));
+    }
+
+    async function pedirConfirmacion(tarjeta, ul) {
+        const folio = tarjeta.dataset.folio;
+        const titulo = (ul.dataset.confirmar || '').replace('{folio}', folio);
+        if (dialogo) {
+            const r = await dialogo.fire({
+                icon: 'question', title: titulo, text: ul.dataset.confirmarTexto || '',
+                input: 'textarea', inputLabel: ul.dataset.confirmarEtiqueta || 'Observación (opcional)',
+                inputAttributes: { maxlength: 500 }, showCancelButton: true,
+                confirmButtonText: ul.dataset.confirmarBoton || 'Sí, mover', cancelButtonText: 'Cancelar',
+            });
+            return r.isConfirmed ? { observacion: (r.value || '').trim() } : null;
+        }
+        return (await confirmar({ titulo })) ? { observacion: '' } : null;
+    }
+
+    async function mover(tarjeta, estado) {
+        const anterior = tarjeta.dataset.estado;
+        if (!estado || estado === anterior || tarjeta.classList.contains('moviendo')) return;
+        const ul = columna(estado);
+        const nombre = ul.dataset.nombre;
+        const folio = tarjeta.dataset.folio;
+        let observacion = '';
+        if (ul.dataset.confirmar) {
+            const respuesta = await pedirConfirmacion(tarjeta, ul);
+            if (!respuesta) {
+                const menu = tarjeta.querySelector('[data-mover-a]');
+                if (menu) menu.value = '';
+                return;
+            }
+            observacion = respuesta.observacion;
+        }
+        const marca = tarjeta.querySelector('.marca-plazo');
+        const vuelta = { padre: tarjeta.parentElement, siguiente: tarjeta.nextElementSibling,
+                         vencida: tarjeta.hasAttribute('data-vencida'),
+                         plazo: marca && !marca.hidden ? { texto: marca.textContent, clase: marca.className.replace('marca-plazo', '').trim() } : null };
+        // Mientras responde el servidor: al cerrarse deja de estar vencida; si no, conserva su marca
+        const cierra = cierres.includes(estado);
+        ubicar(tarjeta, estado, vuelta.vencida && !cierra, cierra ? null : vuelta.plazo);
+        tarjeta.classList.add('moviendo');
+        tarjeta.setAttribute('aria-busy', 'true');
+        const datos = new FormData();
+        datos.append('estado', estado);
+        datos.append('observacion', observacion);
+        let respuesta = null;
+        try {
+            const r = await fetch(tarjeta.dataset.mover, {
+                method: 'POST', body: datos, credentials: 'same-origin',
+                headers: { 'X-CSRFToken': tablero.dataset.csrf, 'Accept': 'application/json' },
+            });
+            respuesta = await r.json().catch(() => ({ ok: false, error: 'El servidor no respondió como se esperaba.' }));
+            if (!r.ok && respuesta.ok !== false) respuesta = { ok: false, error: 'No se pudo guardar el cambio.' };
+        } catch (e) {
+            respuesta = { ok: false, error: 'Sin conexión con el servidor. Intente de nuevo.' };
+        }
+        tarjeta.classList.remove('moviendo');
+        tarjeta.removeAttribute('aria-busy');
+        if (respuesta.ok) {
+            // El servidor confirma si quedó vencida y qué marca de plazo lleva
+            const cambio = (respuesta.vencida ? 1 : 0) - (tarjeta.hasAttribute('data-vencida') ? 1 : 0);
+            marcarPlazo(tarjeta, respuesta.plazo || null, respuesta.vencida);
+            if (cambio) actualizarResumen(cambio);
+            if (aviso) aviso.fire({ icon: 'success', title: respuesta.mensaje || `${folio} quedó «${nombre}».` });
+            return;
+        }
+        // Rechazado: la tarjeta vuelve a su lugar
+        ubicar(tarjeta, anterior, vuelta.vencida, vuelta.plazo);
+        if (vuelta.siguiente && vuelta.siguiente.parentElement === vuelta.padre) {
+            vuelta.padre.insertBefore(tarjeta, vuelta.siguiente);
+        }
+        const motivo = respuesta.error || 'No se pudo guardar el cambio.';
+        if (dialogo) {
+            dialogo.fire({ icon: 'error', title: `No se movió la ${elemento}`, html: escapar(motivo),
+                           confirmButtonText: 'Entendido' });
+        } else {
+            window.alert(motivo);
+        }
+    }
+
+    tablero.addEventListener('dragstart', (e) => {
+        const tarjeta = e.target.closest && e.target.closest('.tarjeta-tubo[data-mover]');
+        if (!tarjeta) return;
+        arrastrada = tarjeta;
+        tarjeta.classList.add('arrastrando');
+        tablero.classList.add('arrastrando-tarjeta');
+        e.dataTransfer.effectAllowed = 'move';
+        e.dataTransfer.setData('text/plain', tarjeta.dataset.folio);
+    });
+    tablero.addEventListener('dragend', () => {
+        if (arrastrada) arrastrada.classList.remove('arrastrando');
+        arrastrada = null;
+        tablero.classList.remove('arrastrando-tarjeta');
+        tablero.querySelectorAll('.destino-activo, .destino-bloqueado')
+            .forEach(el => el.classList.remove('destino-activo', 'destino-bloqueado'));
+    });
+    tablero.querySelectorAll('.columna-tubo').forEach(seccion => {
+        const ul = seccion.querySelector('ul[data-columna]');
+        const otraColumna = () => arrastrada && arrastrada.dataset.estado !== ul.dataset.columna;
+        // Columna «Vencido»: solo recibe tarjetas cuya fecha de compromiso ya pasó
+        const bloqueada = () => ul.hasAttribute('data-solo-vencidas') && !arrastrada.hasAttribute('data-vencida');
+        seccion.addEventListener('dragover', (e) => {
+            if (!otraColumna()) return;
+            e.preventDefault();
+            if (bloqueada()) {
+                e.dataTransfer.dropEffect = 'none';
+                seccion.classList.add('destino-bloqueado');
+                return;
+            }
+            e.dataTransfer.dropEffect = 'move';
+            seccion.classList.add('destino-activo');
+        });
+        seccion.addEventListener('dragleave', (e) => {
+            if (!seccion.contains(e.relatedTarget)) seccion.classList.remove('destino-activo', 'destino-bloqueado');
+        });
+        seccion.addEventListener('drop', (e) => {
+            if (!otraColumna()) return;
+            e.preventDefault();
+            seccion.classList.remove('destino-activo', 'destino-bloqueado');
+            if (bloqueada()) {
+                const folio = arrastrada.dataset.folio;
+                arrastrada.classList.remove('arrastrando');
+                arrastrada = null;
+                tablero.classList.remove('arrastrando-tarjeta');
+                const motivo = `${folio} todavía está a tiempo. ${ul.dataset.soloVencidas}`;
+                if (dialogo) dialogo.fire({ icon: 'info', title: `No se movió la ${elemento}`, html: escapar(motivo),
+                                            confirmButtonText: 'Entendido' });
+                else window.alert(motivo);
+                return;
+            }
+            const tarjeta = arrastrada;
+            arrastrada = null;
+            tarjeta.classList.remove('arrastrando');
+            tablero.classList.remove('arrastrando-tarjeta');
+            mover(tarjeta, ul.dataset.columna);
+        });
+    });
+    tablero.addEventListener('change', (e) => {
+        if (!e.target.matches('[data-mover-a]')) return;
+        mover(e.target.closest('.tarjeta-tubo'), e.target.value);
     });
 });

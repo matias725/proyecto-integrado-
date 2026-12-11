@@ -1,249 +1,760 @@
-# Ejecución de las pruebas automáticas contra MySQL 8.0.46-0ubuntu0.24.04.4 · 16-11-2026 02:07
+# Ejecución de las pruebas automáticas contra MySQL 8.0.46-0ubuntu0.24.04.6 · 09-12-2026 17:23
 # Comando: SGR_DB_MOTOR=mysql python manage.py test pruebas -v 2
-PA-02 · Acceso correcto con correo (sin distinguir mayúsculas) ... /usr/local/lib/python3.13/site-packages/django/core/handlers/base.py:61: UserWarning: No directory at: /home/claude/sgr-ev2/staticfiles/
+test_acceso_correcto_con_correo_sin_distinguir_mayusculas (pruebas.test_acceso.AccesoTests.test_acceso_correcto_con_correo_sin_distinguir_mayusculas)
+PA-02 · Acceso correcto con correo (sin distinguir mayúsculas) ... ok
+test_acceso_correcto_con_usuario (pruebas.test_acceso.AccesoTests.test_acceso_correcto_con_usuario)
 PA-01 · Acceso correcto con nombre de usuario y contraseña ... ok
+test_bloqueo_temporal_tras_intentos_fallidos (pruebas.test_acceso.AccesoTests.test_bloqueo_temporal_tras_intentos_fallidos)
 PA-09 · Bloqueo temporal tras intentos fallidos consecutivos ... ok
+test_campos_vacios (pruebas.test_acceso.AccesoTests.test_campos_vacios)
 PA-05 · Campos vacíos: errores por campo y sin sesión ... ok
+test_cerrar_sesion (pruebas.test_acceso.AccesoTests.test_cerrar_sesion)
 PA-10 · Cerrar sesión invalida la sesión y vuelve al acceso ... ok
+test_clave_incorrecta_mensaje_generico (pruebas.test_acceso.AccesoTests.test_clave_incorrecta_mensaje_generico)
 PA-03 · Contraseña incorrecta: mensaje genérico, sin sesión ... ok
+test_contrasenas_no_se_guardan_en_texto (pruebas.test_acceso.AccesoTests.test_contrasenas_no_se_guardan_en_texto)
 PA-14 · Las contraseñas se almacenan con hash, nunca en texto plano ... ok
+test_cuenta_inactiva (pruebas.test_acceso.AccesoTests.test_cuenta_inactiva)
 PA-06 · Cuenta inactiva no puede ingresar ... ok
+test_cuenta_inactiva_con_clave_mala_no_revela_estado (pruebas.test_acceso.AccesoTests.test_cuenta_inactiva_con_clave_mala_no_revela_estado)
 PA-07 · Cuenta inactiva con contraseña errónea: no revela que existe ... ok
+test_redireccion_siguiente_segura (pruebas.test_acceso.AccesoTests.test_redireccion_siguiente_segura)
 PA-13 · Tras ingresar vuelve a la ruta pedida, nunca a un sitio externo ... ok
+test_rol_inactivo_impide_acceso (pruebas.test_acceso.AccesoTests.test_rol_inactivo_impide_acceso)
 PA-08 · Usuario con rol desactivado no puede ingresar ... ok
+test_rutas_protegidas_sin_sesion (pruebas.test_acceso.AccesoTests.test_rutas_protegidas_sin_sesion)
 PA-12 · Rutas protegidas redirigen al acceso cuando no hay sesión ... ok
-PA-11 · Cerrar sesión exige POST (protección CSRF) ... 2026-11-15 23:07:16,693 WARNING django.request Method Not Allowed (GET): /salir/
+test_salir_por_get_no_permitido (pruebas.test_acceso.AccesoTests.test_salir_por_get_no_permitido)
+PA-11 · Cerrar sesión exige POST (protección CSRF) ... 2026-12-09 17:23:20,553 WARNING django.request Method Not Allowed (GET): /salir/
+ok
+test_usuario_autenticado_en_acceso_va_a_inicio (pruebas.test_acceso.AccesoTests.test_usuario_autenticado_en_acceso_va_a_inicio)
 PA-15 · Un usuario con sesión que abre el acceso es llevado al inicio ... ok
+test_usuario_inexistente_mismo_mensaje (pruebas.test_acceso.AccesoTests.test_usuario_inexistente_mismo_mensaje)
 PA-04 · Usuario inexistente: mismo mensaje que clave incorrecta (no revela cuentas) ... ok
+test_bandeja_muestra_las_fotos (pruebas.test_api_movil.AprobacionCoordinacionWebTests.test_bandeja_muestra_las_fotos)
+AC-02 · La bandeja muestra la foto de cada evidencia; la vista previa sirve JPG/PNG en el navegador, manda a ... 2026-12-09 17:23:23,124 WARNING django.request Forbidden: /evidencias/8/ver/
+ok
+test_clave_demo_oculta_y_renovable (pruebas.test_api_movil.AprobacionCoordinacionWebTests.test_clave_demo_oculta_y_renovable)
+AC-05 · En AWS la contraseña de las cuentas de demostración se define en el servidor: la pantalla de acceso ... 2026-12-09 17:23:23,568 WARNING django.request Unauthorized: /api/v1/yo/
+2026-12-09 17:23:23,576 WARNING django.request Unauthorized: /api/v1/sesion/
+ok
+test_coordinacion_no_mueve_y_periodo_cerrado (pruebas.test_api_movil.AprobacionCoordinacionWebTests.test_coordinacion_no_mueve_y_periodo_cerrado)
+AC-04 · La ficha no ofrece a la coordinación cambiar el estado del TUBO (no registra actividades) y en un ... ok
+test_coordinacion_valida_en_la_web (pruebas.test_api_movil.AprobacionCoordinacionWebTests.test_coordinacion_valida_en_la_web)
+AC-01 · La coordinación (antes solo lectura) aprueba desde la bandeja web; la consulta sigue sin poder ... 2026-12-09 17:23:23,951 WARNING django.request Forbidden: /actividades/1548/validar/
+ok
+test_correccion_desde_la_web (pruebas.test_api_movil.AprobacionCoordinacionWebTests.test_correccion_desde_la_web)
+AC-03 · Una actividad rechazada vuelve a revisión cuando el responsable adjunta una nueva evidencia en la ... ok
+test_coordinacion_aprueba (pruebas.test_api_movil.CompromisosApiTests.test_coordinacion_aprueba)
+AM-13 · La coordinación ve en su bandeja los compromisos con evidencia y los aprueba desde la app; queda quién ... 2026-12-09 17:23:25,835 WARNING django.request Conflict: /api/v1/compromisos/2055/aprobacion/
+ok
+test_detalle_y_alcance (pruebas.test_api_movil.CompromisosApiTests.test_detalle_y_alcance)
+AM-10 · Ficha del compromiso con evidencias, historial y permisos; uno ajeno responde 404 y queda en la ... 2026-12-09 17:23:25,890 WARNING django.request Not Found: /api/v1/compromisos/2058/
+2026-12-09 17:23:25,898 WARNING django.request Not Found: /api/v1/compromisos/999999/
+ok
+test_evidencia_invalida (pruebas.test_api_movil.CompromisosApiTests.test_evidencia_invalida)
+AM-12 · Se rechaza otro formato, un contenido que no corresponde a la extensión, más de 2 MB, a quien no es ... 2026-12-09 17:23:25,926 WARNING django.request Bad Request: /api/v1/compromisos/2059/evidencias/
+2026-12-09 17:23:25,935 WARNING django.request Bad Request: /api/v1/compromisos/2059/evidencias/
+2026-12-09 17:23:25,949 WARNING django.request Bad Request: /api/v1/compromisos/2059/evidencias/
+2026-12-09 17:23:25,966 WARNING django.request Forbidden: /api/v1/compromisos/2059/evidencias/
+2026-12-09 17:23:25,976 WARNING django.request Conflict: /api/v1/compromisos/2059/evidencias/
+ok
+test_lista_con_alcance_filtros_y_orden (pruebas.test_api_movil.CompromisosApiTests.test_lista_con_alcance_filtros_y_orden)
+AM-09 · El funcionario ve solo sus compromisos, el delegado los del equipo; filtros por estado, plazo y ... ok
+test_mover_compromiso_desde_la_app (pruebas.test_api_movil.CompromisosApiTests.test_mover_compromiso_desde_la_app)
+AM-16 · El responsable marca el compromiso realizado desde la app (historial y fecha de cierre); «Vencido» ... 2026-12-09 17:23:26,129 WARNING django.request Bad Request: /api/v1/compromisos/2065/estado/
+2026-12-09 17:23:26,147 WARNING django.request Conflict: /api/v1/compromisos/2065/estado/
+2026-12-09 17:23:26,158 WARNING django.request Forbidden: /api/v1/compromisos/2065/estado/
+ok
+test_nadie_aprueba_lo_propio_ni_sin_permiso (pruebas.test_api_movil.CompromisosApiTests.test_nadie_aprueba_lo_propio_ni_sin_permiso)
+AM-15 · La delegada no aprueba su propio compromiso (403); el funcionario no tiene la bandeja ni puede ... 2026-12-09 17:23:26,181 WARNING django.request Forbidden: /api/v1/compromisos/2066/aprobacion/
+2026-12-09 17:23:26,193 WARNING django.request Forbidden: /api/v1/aprobaciones/
+2026-12-09 17:23:26,198 WARNING django.request Forbidden: /api/v1/compromisos/2067/aprobacion/
+2026-12-09 17:23:26,206 WARNING django.request Conflict: /api/v1/compromisos/2067/aprobacion/
+ok
+test_rechazo_y_correccion (pruebas.test_api_movil.CompromisosApiTests.test_rechazo_y_correccion)
+AM-14 · Rechazo con motivo obligatorio; el funcionario sube una nueva foto y el compromiso vuelve a revisión ... 2026-12-09 17:23:26,258 WARNING django.request Bad Request: /api/v1/compromisos/2068/aprobacion/
+ok
+test_resumen (pruebas.test_api_movil.CompromisosApiTests.test_resumen)
+AM-17 · Resumen de la pantalla de inicio: conteo por estado, vencidas, sin evidencia y bandeja por aprobar ... ok
+test_subir_evidencia (pruebas.test_api_movil.CompromisosApiTests.test_subir_evidencia)
+AM-11 · El responsable sube la foto desde la app: se guarda con nombre aleatorio, queda en la auditoría y ... 2026-12-09 17:23:26,521 WARNING django.request Unauthorized: /api/v1/evidencias/18/archivo/
+ok
+test_cookie_web_no_sirve_en_la_api (pruebas.test_api_movil.SesionApiTests.test_cookie_web_no_sirve_en_la_api)
+AM-05 · La sesión de la web (cookie) no autentica la API: sin token responde 401. Por eso la API no necesita ... 2026-12-09 17:23:28,470 WARNING django.request Unauthorized: /api/v1/yo/
+2026-12-09 17:23:28,475 WARNING django.request Unauthorized: /api/v1/compromisos/1/aprobacion/
+ok
+test_credenciales_y_bloqueo (pruebas.test_api_movil.SesionApiTests.test_credenciales_y_bloqueo)
+AM-03 · Mismo mensaje para usuario inexistente o clave errónea; 5 fallos bloquean la cuenta (423); ... 2026-12-09 17:23:28,490 WARNING django.request Unauthorized: /api/v1/sesion/
+2026-12-09 17:23:28,495 WARNING django.request Unauthorized: /api/v1/sesion/
+2026-12-09 17:23:28,501 WARNING django.request Unauthorized: /api/v1/sesion/
+2026-12-09 17:23:28,506 WARNING django.request Unauthorized: /api/v1/sesion/
+2026-12-09 17:23:28,512 WARNING django.request Unauthorized: /api/v1/sesion/
+2026-12-09 17:23:28,517 WARNING django.request Unauthorized: /api/v1/sesion/
+2026-12-09 17:23:28,520 WARNING django.request Locked: /api/v1/sesion/
+2026-12-09 17:23:28,524 WARNING django.request Forbidden: /api/v1/sesion/
+2026-12-09 17:23:28,525 WARNING django.request Bad Request: /api/v1/sesion/
+ok
+test_errores_de_forma (pruebas.test_api_movil.SesionApiTests.test_errores_de_forma)
+AM-08 · JSON mal formado (400), método no permitido (405 con Allow) y dirección sin barra final ... 2026-12-09 17:23:28,534 WARNING django.request Bad Request: /api/v1/sesion/
+2026-12-09 17:23:28,545 WARNING django.request Method Not Allowed: /api/v1/yo/
+ok
+test_indice_publico_y_cors (pruebas.test_api_movil.SesionApiTests.test_indice_publico_y_cors)
+AM-01 · /api/v1/ responde sin sesión (prueba de conexión) y las peticiones previas CORS reciben 204 ... ok
+test_inicio_de_sesion (pruebas.test_api_movil.SesionApiTests.test_inicio_de_sesion)
+AM-02 · Inicio de sesión: entrega un token que vence; en la base queda solo su huella SHA-256; queda en la ... ok
+test_limite_por_ip_y_cloudfront (pruebas.test_api_movil.SesionApiTests.test_limite_por_ip_y_cloudfront)
+AM-07 · El inicio de sesión de la API cuenta para el límite por IP (429 en JSON). Detrás de CloudFront cada ... 2026-12-09 17:23:28,603 WARNING django.request Unauthorized: /api/v1/sesion/
+2026-12-09 17:23:28,607 WARNING django.request Unauthorized: /api/v1/sesion/
+2026-12-09 17:23:28,611 WARNING django.request Unauthorized: /api/v1/sesion/
+2026-12-09 17:23:28,612 WARNING django.request Too Many Requests: /api/v1/sesion/
+2026-12-09 17:23:28,616 WARNING django.request Unauthorized: /api/v1/sesion/
+ok
+test_maximo_de_sesiones_abiertas (pruebas.test_api_movil.SesionApiTests.test_maximo_de_sesiones_abiertas)
+AM-06 · Una cuenta tiene a lo más 5 sesiones de app abiertas: la sexta cierra la más antigua ... 2026-12-09 17:23:28,682 WARNING django.request Unauthorized: /api/v1/yo/
+ok
+test_token_invalido_vencido_cerrado (pruebas.test_api_movil.SesionApiTests.test_token_invalido_vencido_cerrado)
+AM-04 · Sin token, con token inventado, vencido, cerrado o de una cuenta desactivada: 401 ... 2026-12-09 17:23:28,699 WARNING django.request Unauthorized: /api/v1/yo/
+2026-12-09 17:23:28,703 WARNING django.request Unauthorized: /api/v1/yo/
+2026-12-09 17:23:28,727 WARNING django.request Unauthorized: /api/v1/yo/
+2026-12-09 17:23:28,739 WARNING django.request Unauthorized: /api/v1/yo/
+2026-12-09 17:23:28,753 WARNING django.request Unauthorized: /api/v1/yo/
+2026-12-09 17:23:28,765 WARNING django.request Unauthorized: /api/v1/yo/
+ok
+test_api_subatenciones_solo_activas_del_tipo (pruebas.test_atenciones.IngresoAtencionTests.test_api_subatenciones_solo_activas_del_tipo)
 PT-07 · El selector dependiente entrega solo sub atenciones activas del tipo ... ok
-PT-08 · El selector dependiente rechaza tipos inválidos o inactivos ... 2026-11-15 23:07:19,145 WARNING django.request Bad Request: /api/subatenciones/
+test_api_subatenciones_tipo_invalido (pruebas.test_atenciones.IngresoAtencionTests.test_api_subatenciones_tipo_invalido)
+PT-08 · El selector dependiente rechaza tipos inválidos o inactivos ... 2026-12-09 17:23:31,751 WARNING django.request Bad Request: /api/subatenciones/
+ok
+test_busqueda_por_folio_y_rut (pruebas.test_atenciones.IngresoAtencionTests.test_busqueda_por_folio_y_rut)
 PT-16 · La búsqueda de atenciones encuentra por folio y por RUT ... ok
+test_campos_obligatorios (pruebas.test_atenciones.IngresoAtencionTests.test_campos_obligatorios)
 PT-09 · Solicitante, tipo, sub atención y descripción son obligatorios ... ok
+test_cancelar_no_crea (pruebas.test_atenciones.IngresoAtencionTests.test_cancelar_no_crea)
 PT-13 · Abrir el formulario y salir (cancelar) no crea registros ... ok
+test_delegacion_responsable_y_fecha_automaticos (pruebas.test_atenciones.IngresoAtencionTests.test_delegacion_responsable_y_fecha_automaticos)
 PT-02 · Delegación, responsable y fecha se asignan en el servidor, no desde el formulario ... ok
+test_descripcion_minima (pruebas.test_atenciones.IngresoAtencionTests.test_descripcion_minima)
 PT-11 · La descripción exige un mínimo de caracteres ... ok
+test_doble_envio_no_duplica (pruebas.test_atenciones.IngresoAtencionTests.test_doble_envio_no_duplica)
 PT-03 · Doble envío del mismo formulario no crea dos atenciones ... ok
+test_listado_solo_de_la_delegacion_activa (pruebas.test_atenciones.IngresoAtencionTests.test_listado_solo_de_la_delegacion_activa)
 PT-15 · El listado y el Excel de atenciones se limitan a la delegación activa ... ok
+test_registro_correcto_con_folio (pruebas.test_atenciones.IngresoAtencionTests.test_registro_correcto_con_folio)
 PT-01 · Registrar una atención entrega confirmación con identificador (folio) ... ok
+test_rut_invalido (pruebas.test_atenciones.IngresoAtencionTests.test_rut_invalido)
 PT-10 · El RUT se valida con dígito verificador ... ok
-PT-14 · Un perfil sin permiso de crear no puede registrar atenciones ... 2026-11-15 23:07:19,748 WARNING django.request Forbidden: /atenciones/nueva/
+test_sin_permiso_de_crear (pruebas.test_atenciones.IngresoAtencionTests.test_sin_permiso_de_crear)
+PT-14 · Un perfil sin permiso de crear no puede registrar atenciones ... 2026-12-09 17:23:32,344 WARNING django.request Forbidden: /atenciones/nueva/
+ok
+test_solicitante_existente_se_reutiliza (pruebas.test_atenciones.IngresoAtencionTests.test_solicitante_existente_se_reutiliza)
 PT-12 · Un vecino ya registrado se reutiliza (sin duplicar por RUT) ... ok
+test_sub_debe_pertenecer_al_tipo (pruebas.test_atenciones.IngresoAtencionTests.test_sub_debe_pertenecer_al_tipo)
 PT-04 · La sub atención debe pertenecer al tipo elegido ... ok
+test_sub_inactiva_rechazada (pruebas.test_atenciones.IngresoAtencionTests.test_sub_inactiva_rechazada)
 PT-05 · Una sub atención inactiva no puede usarse ... ok
+test_tipo_inactivo_rechazado (pruebas.test_atenciones.IngresoAtencionTests.test_tipo_inactivo_rechazado)
 PT-06 · Un tipo de atención inactivo no puede usarse ... ok
+test_cerrada_solo_admite_reapertura (pruebas.test_atenciones.SeguimientoAtencionTests.test_cerrada_solo_admite_reapertura)
 PT-24 · Una atención cerrada no recibe notas; se puede reabrir con motivo ... ok
+test_cerrar_con_resolucion (pruebas.test_atenciones.SeguimientoAtencionTests.test_cerrar_con_resolucion)
 PT-22 · Cerrar registra quién y cuándo, y la atención pasa a Cerrada ... ok
+test_comentario_obligatorio (pruebas.test_atenciones.SeguimientoAtencionTests.test_comentario_obligatorio)
 PT-23 · No se cierra ni se registra seguimiento sin comentario ... ok
-PT-25 · Un perfil de solo lectura ve el seguimiento pero no puede registrar ni cerrar ... 2026-11-15 23:07:22,771 WARNING django.request Forbidden: /atenciones/90/seguimiento/
+test_consultor_no_puede_seguir (pruebas.test_atenciones.SeguimientoAtencionTests.test_consultor_no_puede_seguir)
+PT-25 · Un perfil de solo lectura ve el seguimiento pero no puede registrar ni cerrar ... 2026-12-09 17:23:35,664 WARNING django.request Forbidden: /atenciones/180/seguimiento/
+ok
+test_filtro_y_exportacion_por_estado (pruebas.test_atenciones.SeguimientoAtencionTests.test_filtro_y_exportacion_por_estado)
 PT-27 · El listado filtra por estado y la exportación incluye estado y cierre ... ok
-PT-28 · El seguimiento solo se registra por POST ... 2026-11-15 23:07:22,943 WARNING django.request Method Not Allowed (GET): /atenciones/90/seguimiento/
+test_get_no_permitido (pruebas.test_atenciones.SeguimientoAtencionTests.test_get_no_permitido)
+PT-28 · El seguimiento solo se registra por POST ... 2026-12-09 17:23:35,862 WARNING django.request Method Not Allowed (GET): /atenciones/180/seguimiento/
+ok
+test_nace_abierta (pruebas.test_atenciones.SeguimientoAtencionTests.test_nace_abierta)
 PT-20 · Toda atención nueva queda en estado Abierta ... ok
+test_nota_de_seguimiento_mantiene_abierta (pruebas.test_atenciones.SeguimientoAtencionTests.test_nota_de_seguimiento_mantiene_abierta)
 PT-21 · Una nota de seguimiento queda en el historial y la atención sigue abierta ... ok
-PT-26 · No se puede cerrar una atención de una delegación no autorizada ... 2026-11-15 23:07:23,117 WARNING django.request Forbidden: /atenciones/92/seguimiento/
+test_otra_delegacion_denegada (pruebas.test_atenciones.SeguimientoAtencionTests.test_otra_delegacion_denegada)
+PT-26 · No se puede cerrar una atención de una delegación no autorizada ... 2026-12-09 17:23:36,049 WARNING django.request Forbidden: /atenciones/182/seguimiento/
+ok
+test_clave_debil_no_se_acepta (pruebas.test_bienvenida.BienvenidaTests.test_clave_debil_no_se_acepta)
 PB-06 · La contraseña creada desde la bienvenida cumple los mismos requisitos ... ok
+test_contrasena_enviada_por_el_administrador_se_ignora (pruebas.test_bienvenida.BienvenidaTests.test_contrasena_enviada_por_el_administrador_se_ignora)
 PB-07 · Aunque la solicitud traiga una contraseña, se ignora: la persona crea la suya con el enlace ... ok
+test_crear_sin_clave_envia_bienvenida (pruebas.test_bienvenida.BienvenidaTests.test_crear_sin_clave_envia_bienvenida)
 PB-01 · Crear una cuenta sin contraseña envía un correo de bienvenida a la persona ... ok
+test_editar_no_reenvia (pruebas.test_bienvenida.BienvenidaTests.test_editar_no_reenvia)
 PB-09 · Editar una cuenta existente no envía otra bienvenida ... ok
+test_enlace_alterado_se_rechaza (pruebas.test_bienvenida.BienvenidaTests.test_enlace_alterado_se_rechaza)
 PB-05 · Un enlace con el token alterado o de otra cuenta se rechaza ... ok
+test_enlace_crea_clave_y_permite_ingresar (pruebas.test_bienvenida.BienvenidaTests.test_enlace_crea_clave_y_permite_ingresar)
 PB-03 · El enlace permite crear la contraseña y luego ingresar con ella ... ok
+test_enlace_sirve_una_sola_vez (pruebas.test_bienvenida.BienvenidaTests.test_enlace_sirve_una_sola_vez)
 PB-04 · Usado el enlace, no sirve de nuevo ... ok
-PB-08 · Si el correo falla, la cuenta queda creada y se avisa al administrador ... 2026-11-15 23:07:25,935 ERROR cuentas.bienvenida No se pudo enviar la bienvenida a la cuenta 79
+test_falla_del_correo_no_impide_crear (pruebas.test_bienvenida.BienvenidaTests.test_falla_del_correo_no_impide_crear)
+PB-08 · Si el correo falla, la cuenta queda creada y se avisa al administrador ... 2026-12-09 17:23:39,639 ERROR cuentas.bienvenida No se pudo enviar la bienvenida a la cuenta 136
+Traceback (most recent call last):
+  File "/ruta/del/proyecto/cuentas/bienvenida.py", line 37, in enviar_bienvenida
+    send_mail(
+    ~~~~~~~~~^
+        'Bienvenida al Sistema de Gestión de Resultados · SGR La Serena',
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<8 lines>...
+        'Sistema de Gestión de Resultados · Municipalidad de La Serena',
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        None, [usuario.correo], fail_silently=False)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/unittest/mock.py", line 1169, in __call__
+    return self._mock_call(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/unittest/mock.py", line 1173, in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/unittest/mock.py", line 1234, in _execute_mock_call
+    raise effect
+OSError: SMTP caído
+ok
+test_no_puede_ingresar_antes_de_crear_su_clave (pruebas.test_bienvenida.BienvenidaTests.test_no_puede_ingresar_antes_de_crear_su_clave)
 PB-02 · Sin contraseña inicial, la cuenta no permite ingresar hasta usar el enlace ... ok
+test_detalle_y_exportacion_sin_contrasena (pruebas.test_bienvenida.ContrasenaPrivadaTests.test_detalle_y_exportacion_sin_contrasena)
 PB-12 · Ni el detalle ni la exportación muestran la contraseña ni su resumen cifrado ... ok
+test_editar_conserva_el_cargo (pruebas.test_bienvenida.ContrasenaPrivadaTests.test_editar_conserva_el_cargo)
 PB-13 · El formulario de edición muestra el cargo y guardarlo no lo borra ... ok
+test_editar_no_muestra_campo_contrasena (pruebas.test_bienvenida.ContrasenaPrivadaTests.test_editar_no_muestra_campo_contrasena)
 PB-10 · La edición de una cuenta no tiene campos de contraseña ... ok
+test_superadmin_no_puede_cambiar_contrasena_ajena (pruebas.test_bienvenida.ContrasenaPrivadaTests.test_superadmin_no_puede_cambiar_contrasena_ajena)
 PB-11 · Una contraseña enviada al editar se ignora y la de la persona no cambia ... ok
+test_crear_con_directiva_vinculada_a_vecinos (pruebas.test_correcciones_profesor.DirectivaVecinalTests.test_crear_con_directiva_vinculada_a_vecinos)
+PJ-01 · Presidente, tesorero y encargado quedan vinculados a vecinos; los nuevos se registran por RUT ... ok
+test_editar_quita_cargos_y_la_base_lo_asegura (pruebas.test_correcciones_profesor.DirectivaVecinalTests.test_editar_quita_cargos_y_la_base_lo_asegura)
+PJ-03 · Al editar se puede dejar un cargo vacío; la base no admite dos personas en un cargo ... ok
+test_historial_del_vecino_muestra_su_cargo (pruebas.test_correcciones_profesor.DirectivaVecinalTests.test_historial_del_vecino_muestra_su_cargo)
+PJ-04 · El historial por vecino muestra el cargo aunque el dirigente no tenga atenciones ... ok
+test_reglas_de_la_directiva (pruebas.test_correcciones_profesor.DirectivaVecinalTests.test_reglas_de_la_directiva)
+PJ-02 · RUT válido, nombre si es nuevo y el mismo vecino no ocupa dos cargos ... ok
+test_envio_llega_al_tubo (pruebas.test_correcciones_profesor.EnviarCompromisoTests.test_envio_llega_al_tubo)
+PJ-06 · Enviar crea la solicitud «Ingresada» en el TUBO con los datos del vecino y deja el rastro ... ok
+test_la_atencion_ofrece_enviar_a_compromiso (pruebas.test_correcciones_profesor.EnviarCompromisoTests.test_la_atencion_ofrece_enviar_a_compromiso)
+PJ-05 · La ficha de la atención muestra «Enviar a compromiso» y el ingreso ofrece guardar y enviar ... ok
+test_no_se_envia_dos_veces_ni_cerrada_ni_con_fecha_pasada (pruebas.test_correcciones_profesor.EnviarCompromisoTests.test_no_se_envia_dos_veces_ni_cerrada_ni_con_fecha_pasada)
+PJ-07 · Sin duplicados, sin fecha pasada y sin atenciones cerradas ... ok
+test_otra_delegacion_y_cupo_diario (pruebas.test_correcciones_profesor.EnviarCompromisoTests.test_otra_delegacion_y_cupo_diario)
+PJ-08 · No se envía una atención de otra delegación y se respeta el máximo diario (regla 3) ... 2026-12-09 17:23:49,233 WARNING django.request Forbidden: /atenciones/306/enviar-a-compromiso/
+ok
+test_compromisos_abre_el_tubo_en_tarjetas (pruebas.test_correcciones_profesor.TuboYTrimestreTests.test_compromisos_abre_el_tubo_en_tarjetas)
+PJ-09 · Compromisos abre el TUBO en tarjetas por estado; la tabla sigue disponible ... ok
+test_trimestre_visible_para_todos (pruebas.test_correcciones_profesor.TuboYTrimestreTests.test_trimestre_visible_para_todos)
+PJ-10 · Todos los perfiles ven el trimestre en curso en la cabecera de cualquier pantalla ... ok
+test_comuna_por_defecto_la_serena (pruebas.test_mantenedores.ComunaDelegacionTests.test_comuna_por_defecto_la_serena)
 PI-30 · Al crear una delegación, el selector de comuna viene en La Serena ... ok
+test_comuna_se_puede_cambiar (pruebas.test_mantenedores.ComunaDelegacionTests.test_comuna_se_puede_cambiar)
 PI-31 · Se puede elegir otra comuna de la lista; un valor fuera de la lista se rechaza ... ok
+test_campos_obligatorios_en_servidor (pruebas.test_mantenedores.CrudGenericoTests.test_campos_obligatorios_en_servidor)
 PC-03 · Campos obligatorios validados en el servidor ... ok
+test_ciclo_completo_en_los_seis_mantenedores (pruebas.test_mantenedores.CrudGenericoTests.test_ciclo_completo_en_los_seis_mantenedores)
 PC-01 · Crear, consultar, listar, editar, desactivar y eliminar en los 6 mantenedores ... ok
+test_codigo_propuesto (pruebas.test_mantenedores.CrudGenericoTests.test_codigo_propuesto)
 PC-06 · El formulario de alta propone el siguiente código disponible ... ok
+test_codigo_y_nombre_duplicados (pruebas.test_mantenedores.CrudGenericoTests.test_codigo_y_nombre_duplicados)
 PC-04 · Código o nombre duplicado (sin distinguir mayúsculas) es rechazado ... ok
-PC-02 · Eliminar y cambiar estado no se ejecutan por GET ... 2026-11-15 23:07:34,014 WARNING django.request Method Not Allowed (GET): /items/175/eliminar/
+test_eliminar_exige_post (pruebas.test_mantenedores.CrudGenericoTests.test_eliminar_exige_post)
+PC-02 · Eliminar y cambiar estado no se ejecutan por GET ... 2026-12-09 17:23:58,471 WARNING django.request Method Not Allowed (GET): /items/349/eliminar/
+2026-12-09 17:23:58,477 WARNING django.request Method Not Allowed (GET): /items/349/estado/
+ok
+test_formato_de_codigo (pruebas.test_mantenedores.CrudGenericoTests.test_formato_de_codigo)
 PC-05 · El código debe respetar el formato del catálogo (p. ej. TA001) ... ok
+test_formulario_usuario_sin_contrasena (pruebas.test_mantenedores.IntegridadTests.test_formulario_usuario_sin_contrasena)
 PI-14 · El formulario de usuarios no pide ni muestra contraseña (corrección EV2) ... ok
+test_no_activar_sub_con_tipo_inactivo (pruebas.test_mantenedores.IntegridadTests.test_no_activar_sub_con_tipo_inactivo)
 PI-05 · Una sub atención no puede activarse si su tipo está inactivo ... ok
+test_no_desactivar_delegacion_con_usuarios_activos (pruebas.test_mantenedores.IntegridadTests.test_no_desactivar_delegacion_con_usuarios_activos)
 PI-02 · No se desactiva una delegación con usuarios activos ... ok
+test_no_desactivar_tipo_con_subatenciones_activas (pruebas.test_mantenedores.IntegridadTests.test_no_desactivar_tipo_con_subatenciones_activas)
 PI-04 · No se desactiva un tipo con sub atenciones activas ... ok
+test_no_eliminar_delegacion_con_usuarios (pruebas.test_mantenedores.IntegridadTests.test_no_eliminar_delegacion_con_usuarios)
 PI-01 · No se elimina una delegación con usuarios o atenciones ... ok
+test_no_eliminar_rol_con_usuarios (pruebas.test_mantenedores.IntegridadTests.test_no_eliminar_rol_con_usuarios)
 PI-10 · No se elimina un rol asignado a usuarios ... ok
+test_no_eliminar_sub_con_atenciones (pruebas.test_mantenedores.IntegridadTests.test_no_eliminar_sub_con_atenciones)
 PI-08 · No se elimina una sub atención usada en atenciones ... ok
+test_no_eliminar_tipo_con_subatenciones (pruebas.test_mantenedores.IntegridadTests.test_no_eliminar_tipo_con_subatenciones)
 PI-03 · No se elimina un tipo de atención con sub atenciones ... ok
+test_no_eliminar_usuario_con_atenciones (pruebas.test_mantenedores.IntegridadTests.test_no_eliminar_usuario_con_atenciones)
 PI-12 · No se elimina un usuario con atenciones registradas (se desactiva) ... ok
+test_no_eliminarse_ni_desactivarse_a_si_mismo (pruebas.test_mantenedores.IntegridadTests.test_no_eliminarse_ni_desactivarse_a_si_mismo)
 PI-11 · Un usuario no puede eliminarse ni desactivarse a sí mismo ... ok
+test_nombre_sub_unico_dentro_del_tipo (pruebas.test_mantenedores.IntegridadTests.test_nombre_sub_unico_dentro_del_tipo)
 PI-07 · El nombre de sub atención es único dentro de su tipo ... ok
+test_rol_desactivado_no_puede_asignarse (pruebas.test_mantenedores.IntegridadTests.test_rol_desactivado_no_puede_asignarse)
 PI-15 · No se ofrece un rol inactivo al crear usuarios ... ok
+test_rol_protegido (pruebas.test_mantenedores.IntegridadTests.test_rol_protegido)
 PI-09 · El rol Superadministrador no se elimina ni se desactiva ... ok
+test_sub_solo_con_tipos_activos (pruebas.test_mantenedores.IntegridadTests.test_sub_solo_con_tipos_activos)
 PI-06 · Al crear una sub atención solo se ofrecen tipos activos ... ok
+test_usuario_correo_y_usuario_unicos (pruebas.test_mantenedores.IntegridadTests.test_usuario_correo_y_usuario_unicos)
 PI-13 · Correo y nombre de usuario únicos ... ok
+test_busqueda_parcial_multicampo_sin_mayusculas (pruebas.test_mantenedores.ListadosTests.test_busqueda_parcial_multicampo_sin_mayusculas)
 PL-03 · Búsqueda parcial, en varios campos y sin distinguir mayúsculas ... ok
+test_busqueda_varias_palabras (pruebas.test_mantenedores.ListadosTests.test_busqueda_varias_palabras)
 PL-04 · Varias palabras se combinan (todas deben coincidir) ... ok
+test_estado_textual_en_tabla (pruebas.test_mantenedores.ListadosTests.test_estado_textual_en_tabla)
 PL-08 · La tabla muestra el estado en texto (no solo color) ... ok
+test_excel_sin_formulas_inyectadas (pruebas.test_mantenedores.ListadosTests.test_excel_sin_formulas_inyectadas)
 PL-13 · Un texto que empieza con «=» se exporta como texto, no como fórmula ... ok
+test_exportacion_queda_auditada (pruebas.test_mantenedores.ListadosTests.test_exportacion_queda_auditada)
 PL-12 · Cada exportación queda registrada en la auditoría ... ok
+test_exportar_coincide_con_listado_filtrado (pruebas.test_mantenedores.ListadosTests.test_exportar_coincide_con_listado_filtrado)
 PL-10 · Excel coincide con el listado filtrado (búsqueda + estado) ... ok
+test_exportar_todos_los_filtrados (pruebas.test_mantenedores.ListadosTests.test_exportar_todos_los_filtrados)
 PL-09 · Excel incluye todos los resultados filtrados, no solo la página visible ... ok
+test_exportar_usuarios_sin_contrasenas (pruebas.test_mantenedores.ListadosTests.test_exportar_usuarios_sin_contrasenas)
 PL-11 · La exportación de usuarios no incluye contraseñas ni datos sensibles ... ok
+test_filtro_por_estado (pruebas.test_mantenedores.ListadosTests.test_filtro_por_estado)
 PL-07 · Filtro por estado activo/inactivo ... ok
+test_filtros_se_conservan_al_paginar (pruebas.test_mantenedores.ListadosTests.test_filtros_se_conservan_al_paginar)
 PL-06 · Los filtros se conservan en los enlaces del paginador ... ok
+test_pagina_fuera_de_rango (pruebas.test_mantenedores.ListadosTests.test_pagina_fuera_de_rango)
 PL-02 · Una página inexistente muestra la última válida (sin error) ... ok
+test_paginador_y_total (pruebas.test_mantenedores.ListadosTests.test_paginador_y_total)
 PL-01 · El listado pagina y muestra el total de registros ... ok
+test_sin_coincidencias (pruebas.test_mantenedores.ListadosTests.test_sin_coincidencias)
 PL-05 · Estado «sin coincidencias» distinto del listado vacío ... ok
+test_actividad_sin_puntaje_o_rechazada_no_cuenta (pruebas.test_matriz.CalculoTests.test_actividad_sin_puntaje_o_rechazada_no_cuenta)
 PM-04 · No cuentan: sin teléfono, gestión previa, del delegado, rechazada o pendiente ... ok
+test_cumplimiento_y_ponderado (pruebas.test_matriz.CalculoTests.test_cumplimiento_y_ponderado)
 PM-01 · 45 de 90 atenciones = 50 % del ítem y 10 puntos ponderados (pondera 20 %) ... ok
+test_esperado_al_dia (pruebas.test_matriz.CalculoTests.test_esperado_al_dia)
 PM-11 · 04-11-2026 es el día 35 de 92 del cuarto trimestre: 38,04 % esperado ... ok
+test_felicitaciones_suman_con_maximo_y_reclamos_descuentan (pruebas.test_matriz.CalculoTests.test_felicitaciones_suman_con_maximo_y_reclamos_descuentan)
 PM-08 · Felicitaciones +10 % (máximo 3) y reclamos −20 % ... ok
+test_item_tubo_es_proporcion (pruebas.test_matriz.CalculoTests.test_item_tubo_es_proporcion)
 PM-05 · Ítem TUBO: 3 de 4 solicitudes resueltas = 75 % frente a meta 80 % ... ok
+test_meta_que_excede_100_se_rechaza (pruebas.test_matriz.CalculoTests.test_meta_que_excede_100_se_rechaza)
 PM-15 · Agregar un ítem que haga superar 100 % al cargo se rechaza ... ok
+test_metas_de_la_matriz_suman_100 (pruebas.test_matriz.CalculoTests.test_metas_de_la_matriz_suman_100)
 PM-14 · Las metas cargadas desde la matriz suman 100 % por cargo ... ok
+test_regla10_resultado_de_equipo (pruebas.test_matriz.CalculoTests.test_regla10_resultado_de_equipo)
 PM-12 · Regla 10: el resultado del equipo es el promedio de quienes tienen metas ... ok
+test_regla6_alerta_tope_diario (pruebas.test_matriz.CalculoTests.test_regla6_alerta_tope_diario)
 PM-13 · Regla 6: llegar al tope diario genera una alerta de calidad para el delegado ... ok
+test_regla7_borde_exacto (pruebas.test_matriz.CalculoTests.test_regla7_borde_exacto)
 PM-03 · Borde: exactamente 120 % no se marca como topado ... ok
+test_regla7_tope_120_por_item (pruebas.test_matriz.CalculoTests.test_regla7_tope_120_por_item)
 PM-02 · Regla 7: 200 atenciones (222 %) aportan como máximo 120 % del ítem ... ok
+test_regla9_ausencia_ajusta_meta (pruebas.test_matriz.CalculoTests.test_regla9_ausencia_ajusta_meta)
 PM-06 · Regla 9: 23 días de ausencia en un trimestre de 92 reducen la meta de 90 a 67,5 ... ok
+test_regla9_ausencia_fuera_del_periodo_no_cuenta (pruebas.test_matriz.CalculoTests.test_regla9_ausencia_fuera_del_periodo_no_cuenta)
 PM-07 · Borde: solo cuentan los días de ausencia dentro del período ... ok
+test_semaforo (pruebas.test_matriz.CalculoTests.test_semaforo)
 PM-10 · Semáforo: verde ≥ esperado; naranjo ≥ 60 % de lo esperado; rojo bajo eso ... ok
+test_tablero_y_informe_muestran_ficha (pruebas.test_matriz.CalculoTests.test_tablero_y_informe_muestran_ficha)
 PM-16 · El tablero muestra la ficha propia y el informe exporta la matriz a Excel ... ok
+test_total_no_es_negativo_ni_supera_tope (pruebas.test_matriz.CalculoTests.test_total_no_es_negativo_ni_supera_tope)
 PM-09 · Borde: el total queda entre 0 y el tope total del período (150 %) ... ok
-PE-05 · Un funcionario de otra delegación no descarga la evidencia (403) ... 2026-11-15 23:07:44,618 WARNING django.request Forbidden: /contexto/delegacion/
-PE-06 · No se adjuntan archivos a actividades de otro funcionario (403) ... 2026-11-15 23:07:44,700 WARNING django.request Forbidden: /actividades/7182/evidencia/
+test_descarga_fuera_de_alcance (pruebas.test_matriz.EvidenciasTests.test_descarga_fuera_de_alcance)
+PE-05 · Un funcionario de otra delegación no descarga la evidencia (403) ... 2026-12-09 17:24:11,212 WARNING django.request Forbidden: /contexto/delegacion/
+2026-12-09 17:24:11,225 WARNING django.request Forbidden: /evidencias/69/descargar/
+ok
+test_no_adjunta_en_actividad_ajena (pruebas.test_matriz.EvidenciasTests.test_no_adjunta_en_actividad_ajena)
+PE-06 · No se adjuntan archivos a actividades de otro funcionario (403) ... 2026-12-09 17:24:11,284 WARNING django.request Forbidden: /actividades/13708/evidencia/
+ok
+test_rechaza_archivo_grande (pruebas.test_matriz.EvidenciasTests.test_rechaza_archivo_grande)
 PE-04 · Borde: un archivo sobre el tamaño máximo se rechaza ... ok
+test_rechaza_contenido_falso (pruebas.test_matriz.EvidenciasTests.test_rechaza_contenido_falso)
 PE-03 · Un archivo de texto renombrado a .pdf se rechaza por su contenido ... ok
+test_rechaza_extension_no_permitida (pruebas.test_matriz.EvidenciasTests.test_rechaza_extension_no_permitida)
 PE-02 · Un ejecutable se rechaza ... ok
+test_sube_png_con_nombre_aleatorio (pruebas.test_matriz.EvidenciasTests.test_sube_png_con_nombre_aleatorio)
 PE-01 · Un PNG válido se guarda con nombre aleatorio (no el original) ... ok
-PO-05 · Un delegado solo ve organizaciones de sus delegaciones ... 2026-11-15 23:07:47,138 WARNING django.request Forbidden: /contexto/delegacion/
+test_delegado_solo_ve_su_territorio (pruebas.test_matriz.OrganizacionesTests.test_delegado_solo_ve_su_territorio)
+PO-05 · Un delegado solo ve organizaciones de sus delegaciones ... 2026-12-09 17:24:13,733 WARNING django.request Forbidden: /contexto/delegacion/
+ok
+test_formulario_actividad_ofrece_organizaciones_del_territorio (pruebas.test_matriz.OrganizacionesTests.test_formulario_actividad_ofrece_organizaciones_del_territorio)
 PO-06 · Al registrar una actividad solo se ofrecen organizaciones de la delegación activa ... ok
+test_importacion_con_datos_dudosos (pruebas.test_matriz.OrganizacionesTests.test_importacion_con_datos_dudosos)
 PO-02 · Importa, traduce territorios y sectores, omite repetidos y anota datos dudosos ... ok
+test_reimportar_no_pisa_verificadas (pruebas.test_matriz.OrganizacionesTests.test_reimportar_no_pisa_verificadas)
 PO-03 · Reimportar actualiza, pero no pisa una organización ya verificada ... ok
+test_simulacion_no_guarda (pruebas.test_matriz.OrganizacionesTests.test_simulacion_no_guarda)
 PO-04 · La importación simulada no guarda nada ... ok
+test_subfamilias (pruebas.test_matriz.OrganizacionesTests.test_subfamilias)
 PO-01 · Clasificación por subfamilia según el nombre ... ok
+test_compromiso_obligatorio_si_queda_pendiente (pruebas.test_matriz.ReglasTests.test_compromiso_obligatorio_si_queda_pendiente)
 RG-17 · Una solicitud que no queda realizada necesita fecha de compromiso ... ok
+test_doble_envio_no_duplica (pruebas.test_matriz.ReglasTests.test_doble_envio_no_duplica)
 RG-15 · Un segundo envío del mismo formulario no crea un duplicado ni consume cupo ... ok
+test_regla1_delegado_es_otra_gestion (pruebas.test_matriz.ReglasTests.test_regla1_delegado_es_otra_gestion)
 RG-01 · Regla 1: si el solicitante es el delegado, se guarda como otra gestión sin puntaje ... ok
+test_regla2_sin_nombre_no_suma (pruebas.test_matriz.ReglasTests.test_regla2_sin_nombre_no_suma)
 RG-03 · Regla 2: sin nombre del usuario no suma ... ok
+test_regla2_sin_telefono_no_suma (pruebas.test_matriz.ReglasTests.test_regla2_sin_telefono_no_suma)
 RG-02 · Regla 2: sin teléfono del usuario la actividad se registra pero no suma ... ok
+test_regla2_telefono_invalido_se_rechaza (pruebas.test_matriz.ReglasTests.test_regla2_telefono_invalido_se_rechaza)
 RG-04 · Un teléfono que no es chileno de 9 dígitos se rechaza con mensaje claro ... ok
+test_regla2_telefono_se_normaliza (pruebas.test_matriz.ReglasTests.test_regla2_telefono_se_normaliza)
 RG-05 · Borde: móvil sin prefijo, con +56 y fijo de La Serena se normalizan igual ... ok
+test_regla3_cupo_es_por_dia_de_ingreso (pruebas.test_matriz.ReglasTests.test_regla3_cupo_es_por_dia_de_ingreso)
 RG-08 · Regla 3: 7 ingresos ayer no impiden ingresar hoy ... ok
+test_regla3_octavo_ingreso_rechazado (pruebas.test_matriz.ReglasTests.test_regla3_octavo_ingreso_rechazado)
 RG-07 · Regla 3 (borde): el 8.º ingreso del día se rechaza y no se guarda ... ok
+test_regla3_septimo_ingreso_permitido (pruebas.test_matriz.ReglasTests.test_regla3_septimo_ingreso_permitido)
 RG-06 · Regla 3 (borde): el 7.º ingreso del día se acepta ... ok
+test_regla4_fecha_futura_rechazada (pruebas.test_matriz.ReglasTests.test_regla4_fecha_futura_rechazada)
 RG-12 · Una fecha posterior a hoy se rechaza ... ok
+test_regla4_lunes_aun_acepta_semana_anterior (pruebas.test_matriz.ReglasTests.test_regla4_lunes_aun_acepta_semana_anterior)
 RG-11 · Regla 4 (borde): el lunes 09-11 aún se ingresa el viernes 06-11; el martes 10-11 ya no ... ok
+test_regla4_semana_actual_se_acepta (pruebas.test_matriz.ReglasTests.test_regla4_semana_actual_se_acepta)
 RG-09 · Regla 4: el lunes de la semana en curso se acepta ... ok
+test_regla4_semana_anterior_cerrada_desde_martes (pruebas.test_matriz.ReglasTests.test_regla4_semana_anterior_cerrada_desde_martes)
 RG-10 · Regla 4 (borde): el miércoles ya no se ingresa el domingo anterior ... ok
+test_regla5_gestion_previa_no_suma (pruebas.test_matriz.ReglasTests.test_regla5_gestion_previa_no_suma)
 RG-13 · Regla 5: una coordinación o correo (gestión previa) no da punto ... ok
+test_regla5_punto_al_realizar (pruebas.test_matriz.ReglasTests.test_regla5_punto_al_realizar)
 RG-14 · Regla 5: una solicitud pendiente suma solo cuando pasa a «Realizado» ... ok
+test_responsable_y_delegacion_los_asigna_el_servidor (pruebas.test_matriz.ReglasTests.test_responsable_y_delegacion_los_asigna_el_servidor)
 RG-16 · Responsable, delegación y día de ingreso no se pueden alterar desde el formulario ... ok
+test_tablero_consultas_acotadas (pruebas.test_matriz.RendimientoTests.test_tablero_consultas_acotadas)
 PF-01 · El tablero usa las mismas consultas con 10 o con 500 actividades (sin N+1) ... ok
+test_ausencias_superpuestas_se_rechazan (pruebas.test_matriz.ValidacionYAccesoTests.test_ausencias_superpuestas_se_rechazan)
 PV-08 · Borde: una ausencia que se superpone a otra del mismo funcionario se rechaza ... ok
+test_base_de_datos_impide_dos_periodos_abiertos (pruebas.test_matriz.ValidacionYAccesoTests.test_base_de_datos_impide_dos_periodos_abiertos)
 PV-16 · Aunque se salte la pantalla, la base de datos rechaza un segundo período abierto ... ok
-PV-15 · El perfil de consulta no registra actividades (403) ... 2026-11-15 23:07:54,941 WARNING django.request Forbidden: /actividades/nueva/
-PV-05 · Un delegado de otra delegación no abre ni valida la actividad (403) ... 2026-11-15 23:07:54,993 WARNING django.request Forbidden: /contexto/delegacion/
+test_consultor_no_registra (pruebas.test_matriz.ValidacionYAccesoTests.test_consultor_no_registra)
+PV-15 · El perfil de consulta no registra actividades (403) ... 2026-12-09 17:24:20,910 WARNING django.request Forbidden: /actividades/nueva/
+ok
+test_delegado_de_otra_delegacion_no_ve (pruebas.test_matriz.ValidacionYAccesoTests.test_delegado_de_otra_delegacion_no_ve)
+PV-05 · Un delegado de otra delegación no abre ni valida la actividad (403) ... 2026-12-09 17:24:20,945 WARNING django.request Forbidden: /contexto/delegacion/
+2026-12-09 17:24:20,955 WARNING django.request Forbidden: /actividades/16264/
+2026-12-09 17:24:20,964 WARNING django.request Forbidden: /actividades/16264/validar/
+ok
+test_delegado_valida_y_rechaza (pruebas.test_matriz.ValidacionYAccesoTests.test_delegado_valida_y_rechaza)
 PV-01 · El delegado valida; un rechazo exige motivo y deja de sumar ... ok
-PV-03 · Un funcionario no puede validar (403) ... 2026-11-15 23:07:55,166 WARNING django.request Forbidden: /actividades/9740/validar/
-PV-04 · Acceso por objeto: un funcionario no abre la actividad de un compañero (403) ... 2026-11-15 23:07:55,231 WARNING django.request Forbidden: /actividades/9741/
+test_funcionario_no_valida (pruebas.test_matriz.ValidacionYAccesoTests.test_funcionario_no_valida)
+PV-03 · Un funcionario no puede validar (403) ... 2026-12-09 17:24:21,084 WARNING django.request Forbidden: /actividades/16266/validar/
+ok
+test_funcionario_no_ve_actividad_ajena (pruebas.test_matriz.ValidacionYAccesoTests.test_funcionario_no_ve_actividad_ajena)
+PV-04 · Acceso por objeto: un funcionario no abre la actividad de un compañero (403) ... 2026-12-09 17:24:21,138 WARNING django.request Forbidden: /actividades/16267/
+ok
+test_funcionario_solo_lista_lo_suyo (pruebas.test_matriz.ValidacionYAccesoTests.test_funcionario_solo_lista_lo_suyo)
 PV-06 · El listado del funcionario muestra solo sus actividades ... ok
-PV-02 · El delegado no puede validar una actividad propia (403) ... 2026-11-15 23:07:55,346 WARNING django.request Forbidden: /actividades/9743/validar/
+test_nadie_valida_lo_propio (pruebas.test_matriz.ValidacionYAccesoTests.test_nadie_valida_lo_propio)
+PV-02 · El delegado no puede validar una actividad propia (403) ... 2026-12-09 17:24:21,259 WARNING django.request Forbidden: /actividades/16269/validar/
+ok
+test_periodo_cerrado_congela (pruebas.test_matriz.ValidacionYAccesoTests.test_periodo_cerrado_congela)
 PV-12 · Con el período cerrado no se cambia el estado de sus actividades ... ok
+test_periodos_superpuestos_se_rechazan (pruebas.test_matriz.ValidacionYAccesoTests.test_periodos_superpuestos_se_rechazan)
 PV-14 · Un período que se superpone con otro existente se rechaza ... ok
+test_regla8_delegado_registra_con_respaldo (pruebas.test_matriz.ValidacionYAccesoTests.test_regla8_delegado_registra_con_respaldo)
 PV-10 · Regla 8: el delegado registra la felicitación con respaldo PDF y suma al funcionario ... ok
+test_regla8_felicitacion_requiere_respaldo (pruebas.test_matriz.ValidacionYAccesoTests.test_regla8_felicitacion_requiere_respaldo)
 PV-09 · Regla 8: sin respaldo formal no se registra la felicitación ... ok
-PV-11 · Regla 8: la felicitación no puede venir del funcionario (403) ... 2026-11-15 23:07:55,729 WARNING django.request Forbidden: /felicitaciones-reclamos/
-PV-07 · Regla 9: el funcionario no puede registrar ausencias (403); el delegado sí ... 2026-11-15 23:07:55,776 WARNING django.request Forbidden: /semaforo/
+test_regla8_funcionario_no_registra_felicitaciones (pruebas.test_matriz.ValidacionYAccesoTests.test_regla8_funcionario_no_registra_felicitaciones)
+PV-11 · Regla 8: la felicitación no puede venir del funcionario (403) ... 2026-12-09 17:24:21,573 WARNING django.request Forbidden: /felicitaciones-reclamos/
+ok
+test_regla9_solo_delegado_registra_ausencias (pruebas.test_matriz.ValidacionYAccesoTests.test_regla9_solo_delegado_registra_ausencias)
+PV-07 · Regla 9: el funcionario no puede registrar ausencias (403); el delegado sí ... 2026-12-09 17:24:21,618 WARNING django.request Forbidden: /semaforo/
+ok
+test_un_solo_periodo_abierto (pruebas.test_matriz.ValidacionYAccesoTests.test_un_solo_periodo_abierto)
 PV-13 · No se puede abrir un segundo período mientras otro está abierto ... ok
-PD-08 · Ver una atención de una delegación no autorizada devuelve 403 ... 2026-11-15 23:07:58,009 WARNING django.request Forbidden: /atenciones/485/
+test_cantidad_por_pagina (pruebas.test_paginacion.PaginacionTests.test_cantidad_por_pagina)
+PH-01 · Los listados muestran 10, 20, 50 o 100 por página; otro valor vuelve a 10 ... ok
+test_selector_conserva_los_filtros (pruebas.test_paginacion.PaginacionTests.test_selector_conserva_los_filtros)
+PH-02 · El selector «Mostrar N por página» conserva búsqueda y filtros, y la paginación conserva la cantidad ... ok
+test_todos_los_listados (pruebas.test_paginacion.PaginacionTests.test_todos_los_listados)
+PH-03 · El selector está en los mantenedores, atenciones, compromisos, cartas y auditoría ... ok
+test_atencion_de_otra_delegacion (pruebas.test_permisos.ContextoDelegacionTests.test_atencion_de_otra_delegacion)
+PD-08 · Ver una atención de una delegación no autorizada devuelve 403 ... 2026-12-09 17:24:27,415 WARNING django.request Forbidden: /atenciones/697/
+ok
+test_cabecera_muestra_delegacion_usuario_y_rol (pruebas.test_permisos.ContextoDelegacionTests.test_cabecera_muestra_delegacion_usuario_y_rol)
 PD-01 · La cabecera muestra código y nombre de la delegación, usuario y rol ... ok
-PD-05 · Forzar una delegación no autorizada se rechaza (403) y el contexto no cambia ... 2026-11-15 23:07:58,100 WARNING django.request Forbidden: /contexto/delegacion/
+test_cambio_a_delegacion_no_autorizada (pruebas.test_permisos.ContextoDelegacionTests.test_cambio_a_delegacion_no_autorizada)
+PD-05 · Forzar una delegación no autorizada se rechaza (403) y el contexto no cambia ... 2026-12-09 17:24:27,502 WARNING django.request Forbidden: /contexto/delegacion/
+ok
+test_cambio_de_contexto_actualiza_listados (pruebas.test_permisos.ContextoDelegacionTests.test_cambio_de_contexto_actualiza_listados)
 PD-04 · Cambiar la delegación activa cambia el listado y la exportación ... ok
-PD-07 · El cambio de contexto exige POST con token CSRF ... 2026-11-15 23:07:58,225 WARNING django.request Method Not Allowed (GET): /contexto/delegacion/
-PD-09 · Consultar por URL una delegación no autorizada devuelve 403 ... 2026-11-15 23:07:58,261 WARNING django.request Forbidden: /delegaciones/93/
+test_cambio_de_contexto_exige_post (pruebas.test_permisos.ContextoDelegacionTests.test_cambio_de_contexto_exige_post)
+PD-07 · El cambio de contexto exige POST con token CSRF ... 2026-12-09 17:24:27,656 WARNING django.request Method Not Allowed (GET): /contexto/delegacion/
+ok
+test_delegacion_fuera_de_alcance_por_url (pruebas.test_permisos.ContextoDelegacionTests.test_delegacion_fuera_de_alcance_por_url)
+PD-09 · Consultar por URL una delegación no autorizada devuelve 403 ... 2026-12-09 17:24:27,705 WARNING django.request Forbidden: /delegaciones/135/
+ok
+test_sesion_alterada_vuelve_a_delegacion_valida (pruebas.test_permisos.ContextoDelegacionTests.test_sesion_alterada_vuelve_a_delegacion_valida)
 PD-06 · Si la sesión apunta a una delegación ajena, el servidor la corrige ... ok
+test_una_delegacion_contexto_fijo (pruebas.test_permisos.ContextoDelegacionTests.test_una_delegacion_contexto_fijo)
 PD-02 · Con una sola delegación el contexto es fijo (sin selector) ... ok
+test_varias_delegaciones_selector_solo_autorizadas (pruebas.test_permisos.ContextoDelegacionTests.test_varias_delegaciones_selector_solo_autorizadas)
 PD-03 · Con varias delegaciones el selector ofrece solo las autorizadas ... ok
+test_delegado_no_asigna_delegacion_ajena (pruebas.test_permisos.EscaladaPrivilegiosTests.test_delegado_no_asigna_delegacion_ajena)
 PP-12 · Un delegado no puede asignar delegaciones que no tiene autorizadas ... ok
+test_delegado_no_asigna_rol_global (pruebas.test_permisos.EscaladaPrivilegiosTests.test_delegado_no_asigna_rol_global)
 PP-11 · Un delegado no puede asignar roles globales (escalada de privilegios) ... ok
-PP-15 · Un delegado no puede editar cuentas con rol global ... 2026-11-15 23:08:00,601 WARNING django.request Forbidden: /usuarios/304/
-PP-14 · Alterar el id en la URL para editar un usuario ajeno se rechaza con 403 ... 2026-11-15 23:08:00,647 WARNING django.request Forbidden: /usuarios/311/editar/
+test_delegado_no_edita_superadministrador (pruebas.test_permisos.EscaladaPrivilegiosTests.test_delegado_no_edita_superadministrador)
+PP-15 · Un delegado no puede editar cuentas con rol global ... 2026-12-09 17:24:31,251 WARNING django.request Forbidden: /usuarios/437/
+ok
+test_delegado_no_edita_usuario_de_otra_delegacion (pruebas.test_permisos.EscaladaPrivilegiosTests.test_delegado_no_edita_usuario_de_otra_delegacion)
+PP-14 · Alterar el id en la URL para editar un usuario ajeno se rechaza con 403 ... 2026-12-09 17:24:31,291 WARNING django.request Forbidden: /usuarios/444/editar/
+ok
+test_delegado_solo_ve_usuarios_de_sus_delegaciones (pruebas.test_permisos.EscaladaPrivilegiosTests.test_delegado_solo_ve_usuarios_de_sus_delegaciones)
 PP-13 · Un delegado solo lista usuarios de sus delegaciones ... ok
+test_editar_conserva_delegaciones_fuera_de_alcance (pruebas.test_permisos.EscaladaPrivilegiosTests.test_editar_conserva_delegaciones_fuera_de_alcance)
 PP-16 · Al editar, el delegado no borra delegaciones que no administra ... ok
+test_botones_segun_permiso (pruebas.test_permisos.MenuPorRolTests.test_botones_segun_permiso)
 PP-05 · Los botones Crear/Editar/Eliminar aparecen solo con permiso ... ok
-PP-06 · Quitar un permiso al rol oculta el módulo y bloquea la ruta ... 2026-11-15 23:08:03,235 WARNING django.request Forbidden: /atenciones/
+test_cambio_de_permisos_se_refleja (pruebas.test_permisos.MenuPorRolTests.test_cambio_de_permisos_se_refleja)
+PP-06 · Quitar un permiso al rol oculta el módulo y bloquea la ruta ... 2026-12-09 17:24:34,656 WARNING django.request Forbidden: /atenciones/
+ok
+test_coordinador (pruebas.test_permisos.MenuPorRolTests.test_coordinador)
 PP-02 · Coordinador ve catálogos y auditoría, pero no la bandeja de correos ... ok
+test_delegado_municipal (pruebas.test_permisos.MenuPorRolTests.test_delegado_municipal)
 PP-03 · Delegado municipal no ve Roles ni Auditoría ... ok
+test_funcionario (pruebas.test_permisos.MenuPorRolTests.test_funcionario)
 PP-04 · Funcionario solo ve atenciones y sus módulos operativos de trabajo ... ok
+test_superadministrador_ve_todo (pruebas.test_permisos.MenuPorRolTests.test_superadministrador_ve_todo)
 PP-01 · Superadministrador ve todos los módulos del menú ... ok
-PP-07 · Escribir la URL de un módulo no autorizado devuelve 403 y queda auditado ... 2026-11-15 23:08:05,766 WARNING django.request Forbidden: /roles/
-PP-09 · Consultor puede ver catálogos pero no crear ni editar ... 2026-11-15 23:08:05,877 WARNING django.request Forbidden: /items/nuevo/
-PP-10 · Los módulos simulados también respetan los permisos del rol ... 2026-11-15 23:08:05,968 WARNING django.request Forbidden: /periodos/
-PP-08 · Un POST directo sin permiso no modifica datos ... 2026-11-15 23:08:06,001 WARNING django.request Forbidden: /roles/96/eliminar/
+test_acceso_directo_por_url_sin_permiso (pruebas.test_permisos.RutasProtegidasTests.test_acceso_directo_por_url_sin_permiso)
+PP-07 · Escribir la URL de un módulo no autorizado devuelve 403 y queda auditado ... 2026-12-09 17:24:37,616 WARNING django.request Forbidden: /roles/
+2026-12-09 17:24:37,623 WARNING django.request Forbidden: /usuarios/nuevo/
+2026-12-09 17:24:37,629 WARNING django.request Forbidden: /delegaciones/
+2026-12-09 17:24:37,636 WARNING django.request Forbidden: /auditoria/
+2026-12-09 17:24:37,643 WARNING django.request Forbidden: /correos/
+2026-12-09 17:24:37,649 WARNING django.request Forbidden: /items/exportar/
+2026-12-09 17:24:37,656 WARNING django.request Forbidden: /roles/exportar/
+ok
+test_consultor_solo_lectura (pruebas.test_permisos.RutasProtegidasTests.test_consultor_solo_lectura)
+PP-09 · Consultor puede ver catálogos pero no crear ni editar ... 2026-12-09 17:24:37,703 WARNING django.request Forbidden: /items/nuevo/
+2026-12-09 17:24:37,711 WARNING django.request Forbidden: /items/1/editar/
+ok
+test_modulos_simulados_respetan_permisos (pruebas.test_permisos.RutasProtegidasTests.test_modulos_simulados_respetan_permisos)
+PP-10 · Los módulos simulados también respetan los permisos del rol ... 2026-12-09 17:24:37,777 WARNING django.request Forbidden: /periodos/
+ok
+test_post_sin_permiso (pruebas.test_permisos.RutasProtegidasTests.test_post_sin_permiso)
+PP-08 · Un POST directo sin permiso no modifica datos ... 2026-12-09 17:24:37,809 WARNING django.request Forbidden: /roles/131/eliminar/
+ok
+test_bandeja_oculta_codigo_con_correo_real (pruebas.test_recuperacion.RecuperacionTests.test_bandeja_oculta_codigo_con_correo_real)
 PR-23 · Con el correo real activo, la bandeja no guarda ni muestra el código de recuperación ... ok
+test_bandeja_oculta_correos_antiguos (pruebas.test_recuperacion.RecuperacionTests.test_bandeja_oculta_correos_antiguos)
 PR-24 · Al activar el correo real, también se ocultan los correos guardados antes ... ok
+test_codigo_formato_invalido (pruebas.test_recuperacion.RecuperacionTests.test_codigo_formato_invalido)
 PR-11 · El código debe tener exactamente 6 dígitos ... ok
+test_codigo_incorrecto_descuenta_intentos (pruebas.test_recuperacion.RecuperacionTests.test_codigo_incorrecto_descuenta_intentos)
 PR-06 · Código incorrecto informa intentos restantes ... ok
+test_codigo_queda_invalidado_al_cambiar (pruebas.test_recuperacion.RecuperacionTests.test_codigo_queda_invalidado_al_cambiar)
 PR-20 · Al cambiar la contraseña el código queda usado y la sesión de recuperación se cierra ... ok
+test_codigo_reutilizado (pruebas.test_recuperacion.RecuperacionTests.test_codigo_reutilizado)
 PR-10 · Un código ya usado no puede reutilizarse ... ok
+test_codigo_vencido (pruebas.test_recuperacion.RecuperacionTests.test_codigo_vencido)
 PR-08 · Código vencido (más de 10 minutos) es rechazado ... ok
+test_confirmacion_debe_coincidir (pruebas.test_recuperacion.RecuperacionTests.test_confirmacion_debe_coincidir)
 PR-18 · La confirmación debe coincidir con la nueva contraseña ... ok
+test_correo_inexistente_respuesta_identica (pruebas.test_recuperacion.RecuperacionTests.test_correo_inexistente_respuesta_identica)
 PR-02 · Correo no registrado: misma respuesta, sin enviar correo (no revela cuentas) ... ok
+test_correo_invalido (pruebas.test_recuperacion.RecuperacionTests.test_correo_invalido)
 PR-03 · Correo con formato inválido es rechazado en el servidor ... ok
+test_correo_no_revela_contrasena (pruebas.test_recuperacion.RecuperacionTests.test_correo_no_revela_contrasena)
 PR-21 · El correo contiene solo el código, nunca contraseñas ... ok
+test_cuenta_inactiva_no_recibe_codigo (pruebas.test_recuperacion.RecuperacionTests.test_cuenta_inactiva_no_recibe_codigo)
 PR-04 · Una cuenta inactiva no recibe código (respuesta genérica) ... ok
+test_falla_smtp_no_interrumpe_recuperacion (pruebas.test_recuperacion.RecuperacionTests.test_falla_smtp_no_interrumpe_recuperacion)
 PR-22 · Si el servidor SMTP falla, la solicitud continúa y la copia queda en la bandeja ... ok
+test_flujo_completo_y_clave_antigua_deja_de_funcionar (pruebas.test_recuperacion.RecuperacionTests.test_flujo_completo_y_clave_antigua_deja_de_funcionar)
 PR-05 · Flujo completo: código válido, nueva contraseña funciona y la antigua no ... ok
+test_limite_de_codigos_por_hora (pruebas.test_recuperacion.RecuperacionTests.test_limite_de_codigos_por_hora)
 PR-14 · Límite de códigos por hora ... ok
+test_limite_de_intentos (pruebas.test_recuperacion.RecuperacionTests.test_limite_de_intentos)
 PR-07 · Superado el límite de intentos, ni el código correcto sirve ... ok
+test_nueva_igual_a_la_actual (pruebas.test_recuperacion.RecuperacionTests.test_nueva_igual_a_la_actual)
 PR-19 · La nueva contraseña debe ser distinta de la actual ... ok
+test_paso3_exige_codigo_verificado (pruebas.test_recuperacion.RecuperacionTests.test_paso3_exige_codigo_verificado)
 PR-16 · El paso 3 exige haber verificado el código ... ok
+test_reenvio_anula_codigo_anterior (pruebas.test_recuperacion.RecuperacionTests.test_reenvio_anula_codigo_anterior)
 PR-13 · Reenviar emite un código nuevo y anula el anterior ... ok
+test_reenvio_respeta_espera_de_45_segundos (pruebas.test_recuperacion.RecuperacionTests.test_reenvio_respeta_espera_de_45_segundos)
 PR-12 · No se puede reenviar antes de 45 segundos ... ok
+test_requisitos_de_contrasena (pruebas.test_recuperacion.RecuperacionTests.test_requisitos_de_contrasena)
 PR-17 · La nueva contraseña debe cumplir los requisitos ... ok
+test_solicitud_envia_codigo (pruebas.test_recuperacion.RecuperacionTests.test_solicitud_envia_codigo)
 PR-01 · Solicitar código con correo registrado envía un código de 6 dígitos ... ok
+test_validar_sin_solicitud_previa (pruebas.test_recuperacion.RecuperacionTests.test_validar_sin_solicitud_previa)
 PR-15 · No se puede saltar al paso 2 o 3 sin solicitar un código ... ok
+test_vigencia_es_de_diez_minutos (pruebas.test_recuperacion.RecuperacionTests.test_vigencia_es_de_diez_minutos)
 PR-09 · El código vence 10 minutos después de emitido ... ok
+test_busqueda_por_folio_y_tablero (pruebas.test_revision_ev2.CompromisosTests.test_busqueda_por_folio_y_tablero)
 PK-05 · Se busca por folio, y la vista tablero reparte el mismo total en sus 4 columnas ... ok
+test_exportacion_respeta_filtros (pruebas.test_revision_ev2.CompromisosTests.test_exportacion_respeta_filtros)
 PK-06 · El Excel trae las mismas filas que la tabla filtrada, con sector y plazo, y queda auditado ... ok
+test_filtro_por_plazo (pruebas.test_revision_ev2.CompromisosTests.test_filtro_por_plazo)
 PK-02 · Plazo: vencidas, vencen en 7 días y realizadas filtran sin mezclarse ... ok
+test_filtro_por_sector_responsable_estado_y_fechas (pruebas.test_revision_ev2.CompromisosTests.test_filtro_por_sector_responsable_estado_y_fechas)
 PK-03 · Filtros combinados: sector (o sin sector), responsable, estado y rango de fechas ... ok
+test_funcionario_solo_ve_lo_suyo (pruebas.test_revision_ev2.CompromisosTests.test_funcionario_solo_ve_lo_suyo)
 PK-04 · El funcionario ve solo sus compromisos aunque pida los de otro responsable en la URL ... ok
-PK-01 · Por defecto se ve la tabla: solo compromisos, primero lo pendiente por fecha y al final lo realizado ... ok
+test_tabla_ordenada_por_urgencia (pruebas.test_revision_ev2.CompromisosTests.test_tabla_ordenada_por_urgencia)
+PK-01 · La tabla muestra solo compromisos, primero lo pendiente por fecha y al final lo realizado ... ok
+test_actividad_con_sector (pruebas.test_revision_ev2.EncargadosYSectorTests.test_actividad_con_sector)
 PG-09 · La actividad guarda el sector de su territorio, hereda el de la organización y rechaza uno ajeno ... ok
+test_base_de_datos_limita_a_tres (pruebas.test_revision_ev2.EncargadosYSectorTests.test_base_de_datos_limita_a_tres)
 PG-11 · La base de datos impide un 4.º encargado y repetir a un funcionario en la misma organización ... ok
+test_catalogo_de_sectores (pruebas.test_revision_ev2.EncargadosYSectorTests.test_catalogo_de_sectores)
 PG-07 · Sectores: el delegado crea en su delegación; el nombre no se repite en la misma; otra delegación sí ... ok
+test_crear_con_tres_encargados (pruebas.test_revision_ev2.EncargadosYSectorTests.test_crear_con_tres_encargados)
 PG-01 · Se registra la organización con 3 funcionarios encargados, en orden; la ficha los muestra ... ok
+test_editar_reordena_y_quita (pruebas.test_revision_ev2.EncargadosYSectorTests.test_editar_reordena_y_quita)
 PG-03 · Al editar, los puestos quedan correlativos y se pueden quitar todos (hasta 3, no obligatorios) ... ok
+test_ficha_con_fechas_responde (pruebas.test_revision_ev2.EncargadosYSectorTests.test_ficha_con_fechas_responde)
 PG-06 · La ficha de una organización con fecha de constitución se muestra (antes fallaba con error 500) ... ok
+test_importacion_deduce_sector_por_nombre (pruebas.test_revision_ev2.EncargadosYSectorTests.test_importacion_deduce_sector_por_nombre)
 PG-10 · Al importar la base, el sector se deduce del nombre cuando coincide con uno del territorio ... ok
+test_listado_busqueda_y_exportacion (pruebas.test_revision_ev2.EncargadosYSectorTests.test_listado_busqueda_y_exportacion)
 PG-05 · El listado muestra encargados y puestos; se busca por encargado, se filtra «a mi cargo» y el ... ok
+test_reglas_de_los_encargados (pruebas.test_revision_ev2.EncargadosYSectorTests.test_reglas_de_los_encargados)
 PG-02 · Solo funcionarios de la delegación, sin repetir; sin delegación no se asignan ... ok
+test_sector_debe_ser_de_la_delegacion (pruebas.test_revision_ev2.EncargadosYSectorTests.test_sector_debe_ser_de_la_delegacion)
 PG-04 · Un sector de otra delegación se rechaza aunque se envíe a mano ... ok
-PG-08 · Un sector con organizaciones no se elimina, y el funcionario no administra sectores (403) ... 2026-11-15 23:08:15,571 WARNING django.request Forbidden: /sectores/
+test_sector_en_uso_no_se_elimina (pruebas.test_revision_ev2.EncargadosYSectorTests.test_sector_en_uso_no_se_elimina)
+PG-08 · Un sector con organizaciones no se elimina, y el funcionario no administra sectores (403) ... 2026-12-09 17:24:48,018 WARNING django.request Forbidden: /sectores/
+ok
+test_sin_la_delegacion_deja_de_ser_encargado (pruebas.test_revision_ev2.EncargadosYSectorTests.test_sin_la_delegacion_deja_de_ser_encargado)
 PG-12 · Si al funcionario le quitan la delegación, deja de ser encargado de sus organizaciones ... ok
+test_delegado_ve_solo_sus_delegaciones (pruebas.test_revision_ev2.PeriodosTests.test_delegado_ve_solo_sus_delegaciones)
 PN-03 · En el detalle, el delegado solo ve el resultado de sus delegaciones ... ok
+test_detalle_cuadra_con_los_datos (pruebas.test_revision_ev2.PeriodosTests.test_detalle_cuadra_con_los_datos)
 PN-02 · El detalle suma lo mismo por estado que el total y muestra las 6 delegaciones al coordinador ... ok
+test_fases_y_cierre_desde_el_detalle (pruebas.test_revision_ev2.PeriodosTests.test_fases_y_cierre_desde_el_detalle)
 PN-05 · Fases por fecha (finalizado, en curso, por comenzar) y cerrar desde el detalle vuelve al detalle ... ok
+test_listado_muestra_periodo_en_curso (pruebas.test_revision_ev2.PeriodosTests.test_listado_muestra_periodo_en_curso)
 PN-01 · El listado destaca el período en curso: día 35 de 92, parámetros y tarjetas de todos ... ok
-PN-04 · Un funcionario sin permiso de períodos recibe 403 en el detalle ... 2026-11-15 23:08:18,153 WARNING django.request Forbidden: /periodos/45/
+test_sin_permiso_no_ve_el_detalle (pruebas.test_revision_ev2.PeriodosTests.test_sin_permiso_no_ve_el_detalle)
+PN-04 · Un funcionario sin permiso de períodos recibe 403 en el detalle ... 2026-12-09 17:24:50,863 WARNING django.request Forbidden: /periodos/59/
+ok
+test_cabeceras_en_pagina_publica (pruebas.test_seguridad.CabecerasTests.test_cabeceras_en_pagina_publica)
 SG-01 · La página de acceso envía CSP estricta, Permissions-Policy, nosniff y anti-iframe ... ok
+test_paginas_con_sesion_no_se_guardan_en_cache (pruebas.test_seguridad.CabecerasTests.test_paginas_con_sesion_no_se_guardan_en_cache)
 SG-02 · Las páginas con sesión llevan Cache-Control no-store (equipos compartidos) ... ok
+test_plantillas_sin_scripts_ni_estilos_en_linea (pruebas.test_seguridad.CabecerasTests.test_plantillas_sin_scripts_ni_estilos_en_linea)
 SG-03 · Ninguna pantalla trae <style>, style="…" ni manejadores on…= (requisito de la CSP) ... ok
-SG-07 · La recuperación de clave también tiene límite por IP ... 2026-11-15 23:08:23,100 WARNING django.request Too Many Requests: /recuperar/
-SG-04 · Tras 3 intentos desde la misma IP, el 4.º responde 429 aunque cambie la cuenta ... 2026-11-15 23:08:23,120 WARNING django.request Too Many Requests: /
+test_limite_en_recuperacion (pruebas.test_seguridad.LimitePorIPTests.test_limite_en_recuperacion)
+SG-07 · La recuperación de clave también tiene límite por IP ... 2026-12-09 17:24:58,219 WARNING django.request Too Many Requests: /recuperar/
+ok
+test_limite_por_ip_en_acceso (pruebas.test_seguridad.LimitePorIPTests.test_limite_por_ip_en_acceso)
+SG-04 · Tras 3 intentos desde la misma IP, el 4.º responde 429 aunque cambie la cuenta ... 2026-12-09 17:24:58,240 WARNING django.request Too Many Requests: /
+ok
+test_navegar_no_consume_intentos (pruebas.test_seguridad.LimitePorIPTests.test_navegar_no_consume_intentos)
 SG-08 · Solo cuentan los envíos (POST); abrir la página de acceso no consume intentos ... ok
-SG-05 · El límite es por IP: otra dirección sigue pudiendo intentar ... 2026-11-15 23:08:23,164 WARNING django.request Too Many Requests: /
+test_otra_ip_no_se_ve_afectada (pruebas.test_seguridad.LimitePorIPTests.test_otra_ip_no_se_ve_afectada)
+SG-05 · El límite es por IP: otra dirección sigue pudiendo intentar ... 2026-12-09 17:24:58,291 WARNING django.request Too Many Requests: /
+ok
+test_sin_proxy_se_ignora_x_forwarded_for (pruebas.test_seguridad.LimitePorIPTests.test_sin_proxy_se_ignora_x_forwarded_for)
 SG-09 · Sin proxy configurado se usa REMOTE_ADDR y se ignora X-Forwarded-For ... ok
-SG-06 · Inventar X-Forwarded-For no evita el límite: se usa la IP que agrega Nginx ... 2026-11-15 23:08:23,205 WARNING django.request Too Many Requests: /
+test_x_forwarded_for_falso_no_evita_el_limite (pruebas.test_seguridad.LimitePorIPTests.test_x_forwarded_for_falso_no_evita_el_limite)
+SG-06 · Inventar X-Forwarded-For no evita el límite: se usa la IP que agrega Nginx ... 2026-12-09 17:24:58,323 WARNING django.request Too Many Requests: /
+ok
+test_auditoria_no_registra_contrasenas (pruebas.test_sistema.AuditoriaTests.test_auditoria_no_registra_contrasenas)
 PU-01 · La auditoría nunca guarda contraseñas ... ok
-PU-02 · La auditoría lista y filtra eventos; no ofrece edición ... 2026-11-15 23:08:25,760 WARNING django.request Method Not Allowed (POST): /auditoria/
+test_auditoria_solo_lectura_y_filtro (pruebas.test_sistema.AuditoriaTests.test_auditoria_solo_lectura_y_filtro)
+PU-02 · La auditoría lista y filtra eventos; no ofrece edición ... 2026-12-09 17:25:01,572 WARNING django.request Method Not Allowed (POST): /auditoria/
+ok
+test_cabeceras_de_seguridad (pruebas.test_sistema.SistemaTests.test_cabeceras_de_seguridad)
 PX-04 · Las respuestas incluyen cabeceras de seguridad básicas ... ok
-PX-06 · Un envío sin token CSRF se rechaza con una pantalla clara y sin guardar ... 2026-11-15 23:08:27,892 WARNING django.security.csrf Forbidden (CSRF cookie not set.): /
+test_formulario_sin_token_csrf (pruebas.test_sistema.SistemaTests.test_formulario_sin_token_csrf)
+PX-06 · Un envío sin token CSRF se rechaza con una pantalla clara y sin guardar ... 2026-12-09 17:25:05,696 WARNING django.security.csrf Forbidden (CSRF cookie not set.): /
+ok
+test_modulos_matriz_operativos (pruebas.test_sistema.SistemaTests.test_modulos_matriz_operativos)
 PX-05 · Los módulos de la matriz SGR son operativos: sin datos en memoria ni marca «simulado» ... ok
-PX-02 · Una ruta inexistente devuelve 404 ... 2026-11-15 23:08:28,264 WARNING django.request Not Found: /no-existe/
-PX-03 · Un registro inexistente devuelve 404 (no error 500) ... 2026-11-15 23:08:28,300 WARNING django.request Not Found: /items/99999/
+test_pagina_inexistente (pruebas.test_sistema.SistemaTests.test_pagina_inexistente)
+PX-02 · Una ruta inexistente devuelve 404 ... 2026-12-09 17:25:06,205 WARNING django.request Not Found: /no-existe/
+ok
+test_registro_inexistente (pruebas.test_sistema.SistemaTests.test_registro_inexistente)
+PX-03 · Un registro inexistente devuelve 404 (no error 500) ... 2026-12-09 17:25:06,255 WARNING django.request Not Found: /items/99999/
+ok
+test_salud (pruebas.test_sistema.SistemaTests.test_salud)
 PX-01 · El punto de salud responde 200 con la base de datos disponible ... ok
+test_confirmacion_antes_de_eliminar (pruebas.test_sistema.SweetAlertTests.test_confirmacion_antes_de_eliminar)
 PS-03 · Los formularios de eliminar y desactivar piden confirmación (data-confirmar) ... ok
+test_error_no_muestra_exito (pruebas.test_sistema.SweetAlertTests.test_error_no_muestra_exito)
 PS-02 · Si la operación falla se muestra error y nunca un mensaje de éxito ... ok
+test_exito_se_entrega_a_sweetalert (pruebas.test_sistema.SweetAlertTests.test_exito_se_entrega_a_sweetalert)
 PS-01 · Una operación exitosa se comunica a SweetAlert2 con nivel «success» ... ok
+test_libreria_cargada_localmente (pruebas.test_sistema.SweetAlertTests.test_libreria_cargada_localmente)
 PS-04 · SweetAlert2 se sirve desde el propio sistema (sin depender de un CDN) ... ok
+test_mensajes_escapados (pruebas.test_sistema.SweetAlertTests.test_mensajes_escapados)
 PS-05 · Los mensajes con caracteres especiales no inyectan código ... ok
-Ran 245 tests in 76.717s
+test_datos_no_validos (pruebas.test_tubo_arrastrable.TuboArrastrableTests.test_datos_no_validos)
+PW-05 · Estado inexistente o el mismo estado se rechazan; solo se acepta POST; sin sesión no entra ... 2026-12-09 17:25:12,301 WARNING django.request Bad Request: /actividades/29198/mover/
+2026-12-09 17:25:12,311 WARNING django.request Bad Request: /actividades/29198/mover/
+2026-12-09 17:25:12,318 WARNING django.request Method Not Allowed (GET): /actividades/29198/mover/
+2026-12-09 17:25:12,323 WARNING django.request Unauthorized: /actividades/29198/mover/
+ok
+test_demo_columna_vencido (pruebas.test_tubo_arrastrable.TuboArrastrableTests.test_demo_columna_vencido)
+PW-12 · Datos de demostración: la mitad de lo vencido parte en «Vencido» y la otra mitad queda por ... ok
+test_mover_a_vencido (pruebas.test_tubo_arrastrable.TuboArrastrableTests.test_mover_a_vencido)
+PW-09 · Columna «Vencido»: una solicitud con la fecha de compromiso pasada se mueve ahí con el motivo ... ok
+test_mover_informa_el_plazo (pruebas.test_tubo_arrastrable.TuboArrastrableTests.test_mover_informa_el_plazo)
+PW-08 · Al mover una tarjeta, el servidor devuelve su marca de plazo para repintarla ... ok
+test_otro_funcionario_no_puede_mover (pruebas.test_tubo_arrastrable.TuboArrastrableTests.test_otro_funcionario_no_puede_mover)
+PW-03 · Un funcionario no mueve la solicitud de otro; el delegado sí puede ... 2026-12-09 17:25:12,716 WARNING django.request Forbidden: /actividades/29206/mover/
+ok
+test_periodo_cerrado_no_se_mueve (pruebas.test_tubo_arrastrable.TuboArrastrableTests.test_periodo_cerrado_no_se_mueve)
+PW-04 · En un período cerrado las tarjetas no se mueven (ni por la URL) ... 2026-12-09 17:25:12,830 WARNING django.request Conflict: /actividades/29207/mover/
+ok
+test_realizado_cierra_y_guarda_la_respuesta (pruebas.test_tubo_arrastrable.TuboArrastrableTests.test_realizado_cierra_y_guarda_la_respuesta)
+PW-02 · Al soltar en «Realizado» la solicitud se cierra con la fecha de hoy y guarda la respuesta ... ok
+test_responsable_mueve_su_tarjeta (pruebas.test_tubo_arrastrable.TuboArrastrableTests.test_responsable_mueve_su_tarjeta)
+PW-01 · El responsable mueve su solicitud: cambia el estado, queda en el historial y en la auditoría ... ok
+test_tablero_marca_solo_lo_que_se_puede_mover (pruebas.test_tubo_arrastrable.TuboArrastrableTests.test_tablero_marca_solo_lo_que_se_puede_mover)
+PW-06 · En el TUBO solo son arrastrables las tarjetas que el usuario puede mover ... ok
+test_tarjeta_vencida (pruebas.test_tubo_arrastrable.TuboArrastrableTests.test_tarjeta_vencida)
+PW-07 · Tarjeta vencida (corrección del profesor): resumen «Vencidas», tarjeta roja con días de atraso ... ok
+test_vencido_en_columnas_filtros_y_resumen (pruebas.test_tubo_arrastrable.TuboArrastrableTests.test_vencido_en_columnas_filtros_y_resumen)
+PW-11 · El TUBO tiene 5 columnas (Vencido entre En proceso y Realizado); «Vencido» cuenta como vencida ... ok
+test_vencido_solo_si_la_fecha_paso (pruebas.test_tubo_arrastrable.TuboArrastrableTests.test_vencido_solo_si_la_fecha_paso)
+PW-10 · No pasa a «Vencido» una solicitud que todavía está a tiempo: ni arrastrando, ni por la URL, ... 2026-12-09 17:25:13,644 WARNING django.request Bad Request: /actividades/29220/mover/
+2026-12-09 17:25:13,666 WARNING django.request Bad Request: /actividades/29221/mover/
+ok
+test_busqueda_y_filtros (pruebas.test_tubo_cartas.TuboCartasTests.test_busqueda_y_filtros)
+PY-09 · Búsqueda por N.º, folio o texto y filtros por estado, destinatario y encargado ... ok
+test_demo_columna_vencida (pruebas.test_tubo_cartas.TuboCartasTests.test_demo_columna_vencida)
+PY-15 · Demostración: la mitad de las cartas vencidas parte en «Vencida»; si la columna ya tiene ... ok
+test_editar (pruebas.test_tubo_cartas.TuboCartasTests.test_editar)
+PY-08 · Editar la carta conserva sus datos y, si cambia el estado, lo deja en el historial ... ok
+test_exportar (pruebas.test_tubo_cartas.TuboCartasTests.test_exportar)
+PY-10 · La exportación trae las columnas de la hoja TUBO CARTAS, solo lo filtrado, y se audita ... ok
+test_menu_y_demo (pruebas.test_tubo_cartas.TuboCartasTests.test_menu_y_demo)
+PY-11 · «TUBO de cartas» aparece en el menú de quien puede verlo y la demostración trae cartas ficticias ... ok
+test_mover_a_vencida (pruebas.test_tubo_cartas.TuboCartasTests.test_mover_a_vencida)
+PY-12 · Columna «Vencida»: la carta cuya actividad ya pasó se mueve ahí con el motivo; sigue contando ... ok
+test_mover_desde_el_tablero (pruebas.test_tubo_cartas.TuboCartasTests.test_mover_desde_el_tablero)
+PY-05 · Mover una carta cambia su estado, la cierra con fecha, deja historial y la saca de vencidas ... 2026-12-09 17:25:17,292 WARNING django.request Bad Request: /cartas/2294/mover/
+2026-12-09 17:25:17,299 WARNING django.request Bad Request: /cartas/2294/mover/
+2026-12-09 17:25:17,303 WARNING django.request Method Not Allowed (GET): /cartas/2294/mover/
+ok
+test_permisos (pruebas.test_tubo_cartas.TuboCartasTests.test_permisos)
+PY-06 · Consulta solo mira; el funcionario no elimina; nadie toca cartas de otra delegación ... 2026-12-09 17:25:17,366 WARNING django.request Forbidden: /cartas/2295/mover/
+2026-12-09 17:25:17,374 WARNING django.request Forbidden: /cartas/nueva/
+2026-12-09 17:25:17,434 WARNING django.request Forbidden: /cartas/2295/eliminar/
+2026-12-09 17:25:17,445 WARNING django.request Forbidden: /cartas/2296/
+2026-12-09 17:25:17,451 WARNING django.request Forbidden: /cartas/2296/mover/
+2026-12-09 17:25:17,461 WARNING django.request Forbidden: /cartas/2296/editar/
+2026-12-09 17:25:17,468 WARNING django.request Unauthorized: /cartas/2295/mover/
+ok
+test_registrar_carta (pruebas.test_tubo_cartas.TuboCartasTests.test_registrar_carta)
+PY-01 · El funcionario registra una carta: queda en su delegación, con folio, historial y auditoría ... ok
+test_resumen_como_la_hoja (pruebas.test_tubo_cartas.TuboCartasTests.test_resumen_como_la_hoja)
+PY-03 · Resumen igual al de la hoja: cantidad por estado y porcentaje sobre las que aplican ... ok
+test_seguimiento_desde_la_ficha (pruebas.test_tubo_cartas.TuboCartasTests.test_seguimiento_desde_la_ficha)
+PY-07 · «Actualizar seguimiento» cambia estado, pronunciamiento y derivación en un solo paso ... ok
+test_validaciones (pruebas.test_tubo_cartas.TuboCartasTests.test_validaciones)
+PY-02 · No se aceptan fecha futura, contacto inválido, actividad que termina antes de empezar ... ok
+test_vencida_en_filtros_y_edicion (pruebas.test_tubo_cartas.TuboCartasTests.test_vencida_en_filtros_y_edicion)
+PY-14 · El filtro de vencidas trae las de la columna y las que faltan por mover; al editar, una carta ... ok
+test_vencida_solo_si_la_actividad_paso (pruebas.test_tubo_cartas.TuboCartasTests.test_vencida_solo_si_la_actividad_paso)
+PY-13 · No pasa a «Vencida» una carta a tiempo o sin fecha de actividad: ni por el tablero, ni por la ... 2026-12-09 17:25:18,050 WARNING django.request Bad Request: /cartas/2314/mover/
+2026-12-09 17:25:18,058 WARNING django.request Bad Request: /cartas/2315/mover/
+2026-12-09 17:25:18,067 WARNING django.request Bad Request: /cartas/2314/mover/
+2026-12-09 17:25:18,074 WARNING django.request Bad Request: /cartas/2315/mover/
+ok
+test_vencidas (pruebas.test_tubo_cartas.TuboCartasTests.test_vencidas)
+PY-04 · Una carta en proceso cuya actividad ya pasó queda vencida: tarjeta roja, conteo y filtro ... ok
+
+----------------------------------------------------------------------
+Ran 307 tests in 121.361s
+
 OK

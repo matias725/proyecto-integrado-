@@ -1,6 +1,6 @@
 # Modelo de datos · SGR La Serena (EV2)
 
-Base de datos relacional en **MySQL 8.0** (producción, AWS EC2) y SQLite (desarrollo y pruebas). El esquema lo generan las migraciones de Django; el volcado equivalente está en [`sgr_ev2_esquema_mysql.sql`](sgr_ev2_esquema_mysql.sql) (33 tablas, `utf8mb4_0900_ai_ci`, InnoDB).
+Base de datos relacional en **MySQL 8.0** (producción, AWS EC2) y SQLite (desarrollo y pruebas). El esquema lo generan las migraciones de Django; el volcado equivalente está en [`sgr_ev2_esquema_mysql.sql`](sgr_ev2_esquema_mysql.sql) (37 tablas, `utf8mb4_0900_ai_ci`, InnoDB; actualizado en la EV3 con la directiva vecinal y el TUBO de cartas, y en la EV4 con las sesiones de la app móvil).
 
 | Archivo | Contenido |
 |---|---|
@@ -58,7 +58,16 @@ erDiagram
     SECTOR |o--o{ ORGANIZACION : "funciona en"
     ORGANIZACION ||--o{ ENCARGADO_ORGANIZACION : "tiene a cargo"
     USUARIO ||--o{ ENCARGADO_ORGANIZACION : "es encargado"
+    ORGANIZACION ||--o{ DIRIGENTE_ORGANIZACION : "tiene directiva"
+    SOLICITANTE ||--o{ DIRIGENTE_ORGANIZACION : "es dirigente"
+    ATENCION |o--o| ACTIVIDAD : "se envía a compromiso"
+
+    DELEGACION ||--o{ CARTA : recibe
+    ORGANIZACION |o--o{ CARTA : remite
+    USUARIO |o--o{ CARTA : "hace el seguimiento"
+    CARTA ||--o{ HISTORIAL_CARTA : "cambia de estado"
     USUARIO |o--o{ AUDITORIA : genera
+    USUARIO ||--o{ TOKEN_APP : "inicia sesión en la app"
 
     USUARIO {
         bigint id PK
@@ -120,7 +129,7 @@ erDiagram
         varchar solicitante_nombre "regla 2"
         varchar solicitante_telefono "regla 2"
         bool solicitante_es_delegado "regla 1"
-        varchar estado
+        varchar estado "ingresado, pendiente, en proceso, vencido, realizado"
         date fecha_compromiso "TUBO"
         varchar validacion
         bool puntua
@@ -174,6 +183,48 @@ erDiagram
         smallint orden "puesto 1 a 3"
         datetime asignado_el
     }
+    DIRIGENTE_ORGANIZACION {
+        bigint id PK
+        bigint organizacion_id FK
+        varchar cargo "presidente, tesorero, encargado"
+        bigint vecino_id FK "solicitante por RUT"
+        datetime asignado_el
+    }
+    CARTA {
+        bigint id PK
+        bigint delegacion_id FK
+        date fecha "recepción"
+        int numero "N.º Oficina de Partes, null"
+        varchar para "alcaldesa, delegado, otro"
+        varchar remitente
+        bigint organizacion_id FK "null"
+        varchar contacto "teléfono o correo"
+        varchar tema "actividad o tema"
+        date fecha_actividad "null: sin fecha"
+        bigint encargado_id FK "null"
+        varchar estado "en proceso, vencida, aprobada, finalizada, no aplica"
+        varchar pronunciamiento "gabinete, delegado, alcaldesa, no aplica"
+        varchar derivada_a
+        date fecha_cierre "null mientras está en proceso"
+    }
+    HISTORIAL_CARTA {
+        bigint id PK
+        bigint carta_id FK
+        bigint usuario_id FK
+        varchar estado_anterior
+        varchar estado_nuevo
+        varchar observacion
+    }
+    TOKEN_APP {
+        bigint id PK
+        bigint usuario_id FK
+        char huella UK "SHA-256 del token; el token nunca se guarda"
+        varchar dispositivo
+        datetime creado
+        datetime usado "último uso"
+        datetime vence
+        datetime revocado "null mientras está abierta"
+    }
 ```
 
 ### Entidades por módulo
@@ -184,15 +235,18 @@ erDiagram
 | Cuentas | `cuentas_usuario`, `cuentas_rol`, `cuentas_permiso`, `cuentas_rol_permisos`, `cuentas_usuario_delegaciones`, `cuentas_codigorecuperacion`, `cuentas_correosaliente` | Acceso, perfiles, alcance por delegación y recuperación de clave |
 | Atenciones | `atenciones_solicitante`, `atenciones_atencion`, `atenciones_seguimientoatencion` | Atención a vecinos por RUT (EV1), con estado abierta/cerrada y su seguimiento (corrección EV2) |
 | Matriz SGR | `gestion_periodo`, `gestion_metacargo`, `gestion_actividad`, `gestion_historialactividad`, `gestion_evidencia`, `gestion_ausencia`, `gestion_observacion` | Las hojas por cargo, SEMÁFORO, TUBO, FELICITACIONES y RECLAMOS del Excel trimestral |
-| Organizaciones | `gestion_tipoorganizacion`, `gestion_organizacion`, `gestion_encargadoorganizacion` | Base JJVV y organizaciones funcionales por territorio y sector, con hasta 3 funcionarios municipales encargados (revisión EV2) |
+| Organizaciones | `gestion_tipoorganizacion`, `gestion_organizacion`, `gestion_encargadoorganizacion`, `gestion_dirigenteorganizacion` | Base JJVV y organizaciones funcionales por territorio y sector, con hasta 3 funcionarios municipales encargados (revisión EV2) y su directiva vecinal por RUT |
+| TUBO de cartas | `cartas_carta`, `cartas_historialcarta` | Hoja «TUBO CARTAS»: cartas de Oficina de Partes de cada delegación y su seguimiento (EV3) |
 | Control | `core_auditoria` | Bitácora de operaciones y accesos denegados |
+| App móvil | `api_tokenapp` | Sesiones de la app (EV4): huella SHA-256 del token, dispositivo, vencimiento y cierre |
 
 ### Del Excel a la base
 
 | Hoja del Excel trimestral | Dónde queda |
 |---|---|
 | Una hoja por cargo (metas y ponderaciones) | `gestion_metacargo` (período × cargo × ítem) |
-| Filas de actividades y TUBO | `gestion_actividad` (con `fecha_compromiso` para el TUBO) |
+| Filas de actividades y TUBO | `gestion_actividad` (con `fecha_compromiso` para el TUBO; vencida = fecha de compromiso pasada sin realizar, como el relleno rojo de la hoja) |
+| TUBO CARTAS (seguimiento de cartas de Oficina de Partes) | `cartas_carta` (una fila por carta) y `cartas_historialcarta`; el resumen por estado y sus porcentajes se calculan, no se guardan |
 | Columna «TERRITORIO» del TUBO (lista de sectores) | `catalogos_sector`, referenciado por `gestion_actividad.sector_id` y `gestion_organizacion.sector_id` |
 | SEMÁFORO (días de ausencia) | `gestion_ausencia`; los días efectivos se calculan |
 | FELICITACIONES y RECLAMOS | `gestion_observacion` con respaldo obligatorio |
@@ -244,7 +298,10 @@ erDiagram
 | Una meta por cargo e ítem en cada período | `UNIQUE (periodo_id, cargo_id, item_id)` |
 | Sin doble envío | `UNIQUE (token_envio)` en actividades y atenciones (RG-15, UI-07) |
 | Una organización por registro de personalidad jurídica | `UNIQUE (registro_pj)` |
+| Carta de la delegación activa y su seguimiento | `cartas_carta.delegacion_id` lo asigna el servidor; el encargado y la organización deben ser de esa delegación (formulario, prueba PY-02); `fecha_cierre` se fija al cerrar y se borra al reabrir; cada cambio de estado deja una fila en `cartas_historialcarta` (PY-05, PY-07) |
 | Cupo diario (regla 3) bajo concurrencia | `SELECT … FOR UPDATE` sobre el usuario dentro de la transacción del registro |
+| Sesiones de la app | `UNIQUE (huella)` en `api_tokenapp`; índice `token_usuario_abierto (usuario_id, revocado)` para contar las sesiones abiertas (máximo 5 por cuenta) y cerrarlas todas al cambiar la contraseña (AM-04, AM-06) |
+| Aprobación y corrección de evidencias | Al aprobar o rechazar quedan `validacion`, `validada_por_id` y `validada_en` en la actividad, más la fila de auditoría; una nueva evidencia sobre una actividad rechazada la devuelve a «Por validar» conservando `motivo_rechazo` (AM-14, AC-03) |
 
 ---
 

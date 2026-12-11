@@ -4,9 +4,7 @@ import uuid
 from functools import reduce
 from operator import or_
 
-from django.conf import settings
 from django.contrib import messages
-from django.core.paginator import Paginator
 from django.core.exceptions import ValidationError
 from django.db import IntegrityError, transaction
 from django.utils import timezone
@@ -20,6 +18,7 @@ from catalogos.models import SubAtencion, TipoAtencion
 from core.excel import respuesta_excel
 from core.models import registrar
 from core.validadores import formatear_rut, limpiar_rut, validar_rut
+from core.paginacion import paginar
 from cuentas.permisos import denegar, permiso_requerido
 
 from .forms import AtencionForm, SeguimientoForm
@@ -67,7 +66,7 @@ def _filtrar(request):
 @permiso_requerido('atenciones', 'ver')
 def lista(request):
     consulta, texto, tipo, estado, _ = _filtrar(request)
-    pagina = Paginator(consulta, settings.SGR_POR_PAGINA).get_page(request.GET.get('pagina'))
+    pagina = paginar(request, consulta)
     return render(request, 'atenciones/lista.html', {
         'pagina': pagina, 'texto': texto, 'tipo': tipo, 'estado': estado, 'estados': Atencion.ESTADOS,
         'total_general': _consulta(request).count(),

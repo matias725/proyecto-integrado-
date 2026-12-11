@@ -71,6 +71,8 @@ INSTALLED_APPS = [
     'catalogos',
     'atenciones',
     'gestion',
+    'cartas',
+    'api',
 ]
 
 MIDDLEWARE = [
@@ -172,6 +174,11 @@ CACHES = {'default': {'BACKEND': 'django.core.cache.backends.locmem.LocMemCache'
                 'LOCATION': env('SGR_CACHE_DIR', str(BASE_DIR / 'cache'))}}
 # En AWS el sistema queda detrás de Nginx: la IP real es la última de X-Forwarded-For
 SGR_DETRAS_DE_PROXY = env_bool('SGR_DETRAS_DE_PROXY', not DEBUG)
+# EV4 · HTTPS con Amazon CloudFront delante de Nginx: la IP del visitante llega en CloudFront-Viewer-Address
+# (la última de X-Forwarded-For sería la del borde de CloudFront, compartida por muchos visitantes)
+SGR_CLOUDFRONT = env_bool('SGR_CLOUDFRONT', False)
+# EV4 · Sesiones de la app móvil: horas de vigencia del token (una semana de trabajo en terreno)
+SGR_API_TOKEN_HORAS = int(env('SGR_API_TOKEN_HORAS', '168'))
 
 # ---------------------------------------------------------------------------
 # Correo
@@ -229,7 +236,11 @@ LOGGING = {
 SGR_POR_PAGINA = 10
 # Muestra las cuentas de evaluación en la pantalla de acceso (apagar en producción real)
 SGR_CUENTAS_DEMO = env_bool('SGR_CUENTAS_DEMO', DEBUG)
-SGR_VERSION = env('SGR_VERSION', 'ev2-2.2.0')
+# EV4 · Contraseña de las cuentas de demostración. En AWS se define en el .env del servidor (no en el repositorio)
+# y con SGR_CLAVE_DEMO_VISIBLE=0 la pantalla de acceso muestra los usuarios pero no la contraseña.
+SGR_CLAVE_DEMO = env('SGR_CLAVE_DEMO', '')
+SGR_CLAVE_DEMO_VISIBLE = env_bool('SGR_CLAVE_DEMO_VISIBLE', True)
+SGR_VERSION = env('SGR_VERSION', 'ev4-4.0.0')
 
 # Fecha de trabajo fija (AAAA-MM-DD) para demostraciones y pruebas. Vacía = fecha real.
 SGR_FECHA_HOY = date.fromisoformat(env('SGR_FECHA_HOY')) if env('SGR_FECHA_HOY') else None

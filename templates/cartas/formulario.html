@@ -1,0 +1,50 @@
+{% extends "layouts/app.html" %}
+{% load sgr_tags %}
+
+{% block titulo %}{% if carta %}Editar {{ carta.folio }}{% else %}Registrar carta{% endif %}{% endblock %}
+{% block migas %}<a href="{% url 'inicio' %}">Inicio</a> / <a href="{% url 'cartas' %}">TUBO de cartas</a> / {% if carta %}<a href="{% url 'carta_ver' carta.pk %}">{{ carta.folio }}</a> / Editar{% else %}Registrar{% endif %}{% endblock %}
+{% block titulo_pagina %}{% if carta %}Editar {{ carta.folio }}{% else %}Registrar carta{% endif %}{% endblock %}
+{% block bajada %}{{ delegacion_activa.nombre_completo }}. Mismas columnas que la hoja TUBO CARTAS: recepción, remitente, tema, seguimiento y resultado. El folio, la delegación y quién la registra se asignan solos.{% endblock %}
+{% block traza %}Matriz SGR · hoja TUBO CARTAS{% endblock %}
+
+{% block contenido %}
+<form method="post" novalidate data-validar data-un-envio data-vigilar-cambios>
+    {% csrf_token %}
+    <div class="panel">
+        <div class="panel-cuerpo">
+            {% include "parciales/_errores_formulario.html" %}
+            <h3 class="subtitulo-seccion"><i class="bi bi-envelope-paper" aria-hidden="true"></i>Recepción</h3>
+            <div class="rejilla rejilla-3">
+                {% include "parciales/_campo.html" with campo=form.fecha %}
+                {% include "parciales/_campo.html" with campo=form.numero %}
+                {% include "parciales/_campo.html" with campo=form.para %}
+            </div>
+            <h3 class="subtitulo-seccion"><i class="bi bi-person-lines-fill" aria-hidden="true"></i>Remitente</h3>
+            <div class="rejilla rejilla-3">
+                {% include "parciales/_campo.html" with campo=form.remitente %}
+                {% include "parciales/_campo.html" with campo=form.organizacion %}
+                {% include "parciales/_campo.html" with campo=form.contacto %}
+            </div>
+            <h3 class="subtitulo-seccion"><i class="bi bi-card-text" aria-hidden="true"></i>Actividad o tema</h3>
+            {% include "parciales/_campo.html" with campo=form.tema %}
+            <div class="rejilla rejilla-2">
+                {% include "parciales/_campo.html" with campo=form.fecha_actividad %}
+                {% include "parciales/_campo.html" with campo=form.fecha_actividad_hasta %}
+            </div>
+            <h3 class="subtitulo-seccion"><i class="bi bi-person-check" aria-hidden="true"></i>Seguimiento</h3>
+            <div class="rejilla rejilla-2">
+                {% include "parciales/_campo.html" with campo=form.encargado %}
+                {% include "parciales/_campo.html" with campo=form.derivada_a %}
+                {% include "parciales/_campo.html" with campo=form.estado %}
+                {% include "parciales/_campo.html" with campo=form.pronunciamiento %}
+            </div>
+            {% include "parciales/_campo.html" with campo=form.observacion %}
+            <datalist id="unidades-municipales">{% for u in unidades %}<option value="{{ u }}">{% endfor %}</datalist>
+        </div>
+        <div class="panel-pie">
+            <button type="submit" class="boton principal" data-texto-envio="Guardando…"><i class="bi bi-check-lg" aria-hidden="true"></i>{% if carta %}Guardar cambios{% else %}Registrar carta{% endif %}</button>
+            <a href="{% if carta %}{% url 'carta_ver' carta.pk %}{% else %}{% url 'cartas' %}{% endif %}" class="boton">Cancelar</a>
+        </div>
+    </div>
+</form>
+{% endblock %}

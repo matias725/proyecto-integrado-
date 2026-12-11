@@ -11,9 +11,7 @@ operaciones con permisos, alcance y auditoría ya resueltos:
 from functools import reduce
 from operator import or_
 
-from django.conf import settings
 from django.contrib import messages
-from django.core.paginator import Paginator
 from django.db import IntegrityError, transaction
 from django.db.models import ProtectedError, Q
 from django.http import Http404
@@ -22,6 +20,7 @@ from django.urls import path, reverse
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.utils.text import capfirst
 from django.views.decorators.http import require_POST
+from .paginacion import paginar
 
 from cuentas.permisos import denegar, permiso_requerido
 
@@ -147,7 +146,7 @@ class Mantenedor:
     # ---------------- Vistas ----------------
     def vista_listar(self, request):
         consulta, texto, estado, _filtros = self.filtrar(request)
-        pagina = Paginator(consulta, settings.SGR_POR_PAGINA).get_page(request.GET.get('pagina'))
+        pagina = paginar(request, consulta)
         filas = [{'obj': o, 'celdas': [valor(o, ruta) for ruta, _ in self.columnas],
                   'activo': self._activo(o), 'modificable': self.puede_modificar(request, o)}
                  for o in pagina.object_list]

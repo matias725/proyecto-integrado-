@@ -8,23 +8,21 @@ from datetime import date, timedelta
 from functools import reduce
 from operator import or_
 
-from django.conf import settings
 from django.contrib import messages
 from django.core.exceptions import ValidationError
-from django.core.paginator import Paginator
 from django.db import IntegrityError, transaction
-from django.db.models import Case, Count, IntegerField, Q, Sum, Value, When
+from django.db.models import Case, Count, IntegerField, Prefetch, Q, Sum, Value, When
 from django.db.models.functions import TruncMonth
-from django.http import FileResponse, Http404
+from django.http import FileResponse, Http404, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
-from django.utils import timezone
 from django.views.decorators.http import require_POST
 
 from atenciones.models import Atencion, SeguimientoAtencion, Solicitante
-from catalogos.models import Cargo, Delegacion, ItemMedicion, Sector
+from catalogos.models import Cargo, Delegacion, Sector
 from core.excel import respuesta_excel
 from core.models import registrar
+from core.paginacion import paginar
 from cuentas.models import Usuario
 from cuentas.permisos import denegar, permiso_requerido
 
@@ -34,16 +32,14 @@ from .forms import (ActividadForm, AusenciaForm, EnviarCompromisoForm, EstadoAct
 from .models import (Actividad, Ausencia, Evidencia, HistorialActividad, MetaCargo, Observacion, Periodo)
 from .reglas import (MAX_INGRESOS_DIARIOS, aplicar_reglas_de_puntaje, fecha_minima_de_ingreso, hoy,
                      ingresos_del_dia, validar_cupo_diario, validar_fecha_actividad)
+# Reglas compartidas con la API de la app móvil (EV4): mismas condiciones en la web y en el teléfono
+from .servicios import (adjuntar_evidencia, cambiar_estado, decidir_validacion, puede_mover,  # noqa: F401
+                        puede_subir_evidencia, puede_validar, ve_equipo)
 
 
 # ---------------------------------------------------------------------------
 # Utilidades de alcance
 # ---------------------------------------------------------------------------
-def ve_equipo(usuario):
-    """Delegado, coordinación y consulta ven a todo el equipo; el funcionario, lo suyo."""
-    return usuario.alcance_global or usuario.tiene_permiso('validacion', 'ver')
-
-
 def equipo(request):
     """Funcionarios activos de la delegación activa."""
     if not request.delegacion_activa:
@@ -115,7 +111,7 @@ def tablero(request):
         if ve_equipo(request.user) and request.delegacion_activa else [],
         'total_actividades': base.count(),
         'por_validar': base.filter(validacion=Actividad.VALIDACION_PENDIENTE).count(),
-        'vencidas': base.filter(fecha_compromiso__lt=hoy()).exclude(estado=Actividad.REALIZADO).count(),
+        'vencidas': base.filter(Actividad.filtro_vencidas()).count(),
         'sin_puntaje': base.filter(puntua=False).count(),
         'ingresos_hoy': ingresos_del_dia(request.user), 'max_diario': MAX_INGRESOS_DIARIOS,
     })
@@ -161,7 +157,7 @@ def _filtrar_actividades(request):
 @permiso_requerido('actividades', 'ver')
 def actividades(request):
     consulta, texto, _filtros = _filtrar_actividades(request)
-    pagina = Paginator(consulta, settings.SGR_POR_PAGINA).get_page(request.GET.get('pagina'))
+    pagina = paginar(request, consulta)
     return render(request, 'gestion/actividades.html', {
         'pagina': pagina, 'texto': texto, 'estados': Actividad.ESTADOS, 'estado': request.GET.get('estado', ''),
         'puntaje': request.GET.get('puntaje', ''), 'funcionario': request.GET.get('funcionario', ''),
@@ -261,16 +257,14 @@ def actividad_ver(request, pk):
     actividad = obtener_actividad(request, pk)
     if actividad is None:
         return denegar(request, f'actividad {pk} fuera de alcance')
-    es_responsable = actividad.funcionario_id == request.user.pk
-    puede_seguir = es_responsable or request.user.tiene_permiso('validacion', 'editar')
+    puede_seguir = puede_mover(request.user, actividad)
     return render(request, 'gestion/actividad_ver.html', {
         'a': actividad, 'historial': actividad.historial.select_related('usuario'),
         'evidencias': actividad.evidencias.select_related('subida_por'),
         'form_estado': EstadoActividadForm(actividad=actividad) if puede_seguir and actividad.periodo.abierto else None,
-        'form_evidencia': EvidenciaForm() if (es_responsable and request.user.tiene_permiso('evidencias', 'crear')
+        'form_evidencia': EvidenciaForm() if (puede_subir_evidencia(request.user, actividad)
                                               and actividad.periodo.abierto) else None,
-        'puede_validar': (request.user.tiene_permiso('validacion', 'editar') and not es_responsable
-                          and actividad.periodo.abierto),
+        'puede_validar': puede_validar(request.user, actividad) and actividad.periodo.abierto,
         'nueva': request.GET.get('nueva') == '1',
     })
 
@@ -281,24 +275,54 @@ def actividad_estado(request, pk):
     actividad = obtener_actividad(request, pk)
     if actividad is None:
         return denegar(request, f'actividad {pk} fuera de alcance')
-    if actividad.funcionario_id != request.user.pk and not request.user.tiene_permiso('validacion', 'editar'):
+    if not puede_mover(request.user, actividad):
         return denegar(request, f'actividad {pk}: solo el responsable o el delegado cambian su estado')
     if not actividad.periodo.abierto:
         messages.error(request, 'El período está cerrado: sus actividades ya no se modifican.')
         return redirect('actividad_ver', pk=pk)
     form = EstadoActividadForm(request.POST, actividad=actividad)
     if form.is_valid():
-        anterior = actividad.estado
-        actividad.estado = form.cleaned_data['estado']
-        actividad.fecha_cierre = hoy() if actividad.estado == Actividad.REALIZADO else None
-        actividad.save(update_fields=['estado', 'fecha_cierre'])
-        HistorialActividad.objects.create(actividad=actividad, usuario=request.user, estado_anterior=anterior,
-                                          estado_nuevo=actividad.estado, observacion=form.cleaned_data['observacion'])
-        registrar(request, 'CAMBIO_ESTADO', 'actividades', actividad.pk, f'{anterior} → {actividad.estado}')
+        cambiar_estado(request, actividad, form.cleaned_data['estado'], form.cleaned_data['observacion'])
         messages.success(request, f'{actividad.folio} quedó «{actividad.get_estado_display()}».')
     else:
         messages.error(request, ' '.join(e for errores in form.errors.values() for e in errores))
     return redirect('actividad_ver', pk=pk)
+
+
+@require_POST
+def actividad_mover(request, pk):
+    """
+    TUBO en tarjetas: mover una solicitud a otra columna (arrastrar y soltar o «Mover a…»).
+    Responde JSON para que la página se actualice sin recargar; aplica las mismas reglas que la ficha.
+    """
+    def error(texto, estado_http):
+        return JsonResponse({'ok': False, 'error': texto}, status=estado_http)
+
+    if not request.user.is_authenticated:
+        return error('Su sesión terminó. Vuelva a ingresar.', 401)
+    actividad = Actividad.objects.select_related('periodo', 'delegacion').filter(pk=pk).first()
+    if actividad is None:
+        return error('La solicitud ya no existe.', 404)
+    if (actividad.delegacion not in request.delegaciones_autorizadas or not puede_mover(request.user, actividad)
+            or (not ve_equipo(request.user) and actividad.funcionario_id != request.user.pk)):
+        registrar(request, 'ACCESO_DENEGADO', request.path[:60], detalle=f'actividad {pk}: mover en el TUBO')
+        return error('Solo el responsable de la solicitud o el delegado pueden cambiar su estado.', 403)
+    if not actividad.periodo.abierto:
+        return error('El período está cerrado: sus solicitudes ya no se modifican.', 409)
+    estados = dict(Actividad.ESTADOS)
+    estado = request.POST.get('estado', '')
+    if estado not in estados:
+        return error('Estado no válido.', 400)
+    if estado == actividad.estado:
+        return error(f'{actividad.folio} ya está en «{estados[estado]}».', 400)
+    if motivo := actividad.error_al_pasar_a(estado):
+        return error(motivo, 400)
+    observacion = ' '.join(request.POST.get('observacion', '').split())[:500] or (
+        f'Movida en el TUBO de «{estados[actividad.estado]}» a «{estados[estado]}».')
+    cambiar_estado(request, actividad, estado, observacion)
+    return JsonResponse({'ok': True, 'folio': actividad.folio, 'estado': estado, 'nombre': estados[estado],
+                         'vencida': actividad.vencida, 'plazo': actividad.plazo,
+                         'mensaje': f'{actividad.folio} quedó «{estados[estado]}».'})
 
 
 # ---------------------------------------------------------------------------
@@ -308,16 +332,17 @@ def actividad_estado(request, pk):
 @permiso_requerido('evidencias', 'crear')
 def evidencia_subir(request, pk):
     actividad = obtener_actividad(request, pk)
-    if actividad is None or actividad.funcionario_id != request.user.pk:
+    if actividad is None or not puede_subir_evidencia(request.user, actividad):
         return denegar(request, f'evidencia para actividad {pk} ajena')
+    if not actividad.periodo.abierto:
+        messages.error(request, 'El período está cerrado: ya no se adjuntan evidencias.')
+        return redirect('actividad_ver', pk=pk)
     form = EvidenciaForm(request.POST, request.FILES)
     if form.is_valid():
-        archivo = form.cleaned_data['archivo']
-        evidencia = Evidencia.objects.create(
-            actividad=actividad, archivo=archivo, nombre_original=archivo.name[:150], tipo_mime=form.tipo_mime,
-            tamano=archivo.size, descripcion=form.cleaned_data['descripcion'], subida_por=request.user)
-        registrar(request, 'ALTA', 'evidencias', evidencia.pk, f'{actividad.folio} · {evidencia.nombre_original}')
-        messages.success(request, 'Evidencia adjuntada.')
+        _, volvio = adjuntar_evidencia(request, actividad, form.cleaned_data['archivo'], form.tipo_mime,
+                                       form.cleaned_data['descripcion'])
+        messages.success(request, 'Evidencia adjuntada. La actividad volvió a revisión.' if volvio
+                         else 'Evidencia adjuntada.')
     else:
         messages.error(request, ' '.join(e for errores in form.errors.values() for e in errores))
     return redirect('actividad_ver', pk=pk)
@@ -327,7 +352,7 @@ def evidencia_subir(request, pk):
 def evidencias(request):
     consulta = Evidencia.objects.filter(actividad__in=actividades_visibles(request)).select_related(
         'actividad', 'actividad__funcionario', 'subida_por')
-    pagina = Paginator(consulta, settings.SGR_POR_PAGINA).get_page(request.GET.get('pagina'))
+    pagina = paginar(request, consulta)
     return render(request, 'gestion/evidencias.html', {'pagina': pagina})
 
 
@@ -341,15 +366,34 @@ def evidencia_descargar(request, pk):
                         content_type=evidencia.tipo_mime)
 
 
+@permiso_requerido('evidencias', 'ver')
+def evidencia_ver(request, pk):
+    """
+    Vista previa de una fotografía (EV4: quien aprueba revisa la evidencia en la misma bandeja).
+    Mismo control de alcance que la descarga; solo JPG y PNG se muestran en el navegador, el resto se descarga.
+    """
+    evidencia = get_object_or_404(Evidencia.objects.select_related('actividad'), pk=pk)
+    if obtener_actividad(request, evidencia.actividad_id) is None:
+        return denegar(request, f'evidencia {pk} fuera de alcance')
+    if not evidencia.es_imagen:
+        return redirect('evidencia_descargar', pk=pk)
+    return FileResponse(evidencia.archivo.open('rb'), as_attachment=False, filename=evidencia.nombre_original,
+                        content_type=evidencia.tipo_mime)
+
+
 # ---------------------------------------------------------------------------
 # Validación por el delegado
 # ---------------------------------------------------------------------------
 @permiso_requerido('validacion', 'ver')
 def validacion(request):
+    # EV4: primero las que ya traen evidencia (listas para revisar la foto y aprobar), luego por fecha
     consulta = actividades_visibles(request).filter(validacion=Actividad.VALIDACION_PENDIENTE,
                                                     periodo__estado=Periodo.ABIERTO).annotate(
-        total_evidencias=Count('evidencias')).order_by('fecha', 'id')
-    pagina = Paginator(consulta, settings.SGR_POR_PAGINA).get_page(request.GET.get('pagina'))
+        total_evidencias=Count('evidencias'),
+        sin_evidencia=Case(When(total_evidencias=0, then=Value(1)), default=Value(0), output_field=IntegerField()),
+    ).prefetch_related(Prefetch('evidencias', queryset=Evidencia.objects.order_by('-subida_en'))).order_by(
+        'sin_evidencia', 'fecha', 'id')
+    pagina = paginar(request, consulta)
     return render(request, 'gestion/validacion.html', {
         'pagina': pagina, 'puede_validar': request.user.tiene_permiso('validacion', 'editar')})
 
@@ -360,18 +404,13 @@ def validar(request, pk):
     actividad = obtener_actividad(request, pk)
     if actividad is None:
         return denegar(request, f'validación de actividad {pk} fuera de alcance')
-    if actividad.funcionario_id == request.user.pk:
+    if not puede_validar(request.user, actividad):
         return denegar(request, f'actividad {pk}: nadie valida sus propias actividades')
     form = ValidacionForm(request.POST)
     if not actividad.periodo.abierto:
         messages.error(request, 'El período está cerrado.')
     elif form.is_valid():
-        actividad.validacion = form.cleaned_data['decision']
-        actividad.motivo_rechazo = form.cleaned_data['motivo'] if actividad.validacion == Actividad.RECHAZADA else ''
-        actividad.validada_por, actividad.validada_en = request.user, timezone.now()
-        actividad.save(update_fields=['validacion', 'motivo_rechazo', 'validada_por', 'validada_en'])
-        registrar(request, 'MODIFICACION', 'validacion', actividad.pk,
-                  f'{actividad.folio} {actividad.validacion} {actividad.motivo_rechazo}'[:500])
+        decidir_validacion(request, actividad, form.cleaned_data['decision'], form.cleaned_data['motivo'].strip())
         messages.success(request, f'{actividad.folio} {actividad.get_validacion_display().lower()}.')
     else:
         messages.error(request, ' '.join(e for errores in form.errors.values() for e in errores))
@@ -432,9 +471,10 @@ def _filtrar_compromisos(request):
         filtros.append(('Sector', Sector.objects.filter(pk=sector).first()))
         elegidos['sector'] = sector
     plazo, dia = request.GET.get('plazo', ''), hoy()
-    pendientes = consulta.exclude(estado=Actividad.REALIZADO)
+    # «Vencido» es columna propia: no entra en «vencen en 7 días» ni en «al día»
+    pendientes = consulta.exclude(estado__in=[Actividad.REALIZADO, Actividad.VENCIDO])
     if plazo == 'vencidas':
-        consulta = pendientes.filter(fecha_compromiso__lt=dia)
+        consulta = consulta.filter(Actividad.filtro_vencidas(dia))
     elif plazo == 'semana':
         consulta = pendientes.filter(fecha_compromiso__gte=dia, fecha_compromiso__lte=dia + timedelta(days=7))
     elif plazo == 'al_dia':
@@ -467,7 +507,7 @@ def agenda(request):
     por_estado = dict(consulta.order_by().values_list('estado').annotate(n=Count('id')))
     total = sum(por_estado.values())
     resueltas = por_estado.get(Actividad.REALIZADO, 0)
-    vencidas = consulta.filter(fecha_compromiso__lt=hoy()).exclude(estado=Actividad.REALIZADO).count()
+    vencidas = consulta.filter(Actividad.filtro_vencidas()).count()
     contexto = {
         'periodo': periodo, 'periodos': Periodo.objects.all(), 'hoy': hoy(), 'vista': vista, 'texto': texto,
         'estados': Actividad.ESTADOS, 'plazos': PLAZOS, 'desde': desde, 'hasta': hasta, **elegidos,
@@ -478,14 +518,21 @@ def agenda(request):
         'total': total, 'resueltas': resueltas, 'vencidas': vencidas,
         'porcentaje': resueltas / total * 100 if total else 0,
         'en_proceso': por_estado.get(Actividad.EN_PROCESO, 0),
+        'en_vencido': por_estado.get(Actividad.VENCIDO, 0),
         'por_iniciar': por_estado.get(Actividad.INGRESADO, 0) + por_estado.get(Actividad.PENDIENTE, 0),
     }
     if vista == 'tubo':
+        abierto = periodo is not None and periodo.abierto
         contexto['columnas'] = [{'codigo': codigo, 'nombre': nombre, 'total': por_estado.get(codigo, 0),
                                  'filas': list(consulta.filter(estado=codigo)[:30])}
                                 for codigo, nombre in Actividad.ESTADOS]
+        for columna in contexto['columnas']:
+            for fila in columna['filas']:
+                fila.movible = abierto and puede_mover(request.user, fila)
+        contexto['tubo_abierto'] = abierto
+        contexto['hay_movibles'] = any(f.movible for c in contexto['columnas'] for f in c['filas'])
     else:
-        contexto['pagina'] = Paginator(consulta, settings.SGR_POR_PAGINA).get_page(request.GET.get('pagina'))
+        contexto['pagina'] = paginar(request, consulta)
     return render(request, 'gestion/agenda.html', contexto)
 
 
@@ -585,7 +632,7 @@ def atencion_social(request):
         total=Count('atenciones', filter=Q(atenciones__delegacion=delegacion))).order_by('-total', 'nombre')
     if texto:
         consulta = consulta.filter(Q(nombre__icontains=texto) | Q(rut__icontains=texto))
-    pagina = Paginator(consulta.distinct(), settings.SGR_POR_PAGINA).get_page(request.GET.get('pagina'))
+    pagina = paginar(request, consulta.distinct())
     elegido = request.GET.get('rut', '')
     caso = None
     if elegido:
@@ -738,7 +785,7 @@ def periodos(request):
             total=Count('id'), realizadas=Count('id', filter=Q(estado=Actividad.REALIZADO)),
             suman=Count('id', filter=Q(puntua=True)),
             por_validar=Count('id', filter=Q(validacion=Actividad.VALIDACION_PENDIENTE)),
-            vencidas=Count('id', filter=Q(fecha_compromiso__lt=hoy()) & ~Q(estado=Actividad.REALIZADO)))
+            vencidas=Count('id', filter=Actividad.filtro_vencidas()))
         resumen['funcionarios'] = base.values('funcionario').distinct().count()
     return render(request, 'gestion/periodos.html', {
         'form': form, 'periodos': lista, 'abierto': abierto, 'resumen': resumen,
@@ -770,7 +817,7 @@ def periodo_ver(request, pk):
         rechazadas=Count('id', filter=Q(validacion=Actividad.RECHAZADA)),
         por_validar=Count('id', filter=Q(validacion=Actividad.VALIDACION_PENDIENTE)),
         compromisos=Count('id', filter=Q(fecha_compromiso__isnull=False)),
-        vencidas=Count('id', filter=Q(fecha_compromiso__lt=hoy()) & ~Q(estado=Actividad.REALIZADO)))
+        vencidas=Count('id', filter=Actividad.filtro_vencidas()))
     # Resultado del equipo por delegación (regla 10), con el mismo cálculo del tablero
     por_delegacion = []
     conteo_delegacion = {f['delegacion_id']: f for f in base.order_by().values('delegacion_id').annotate(

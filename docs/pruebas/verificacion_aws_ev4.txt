@@ -1,0 +1,38 @@
+# Verificación del sistema publicado en AWS (EV4) · scripts/verificar_despliegue.py
+# Ejecutado desde AWS CloudShell (us-east-1) el 10-12-2026 a las 05:48 UTC (02:48 en Chile):
+#   python3 verificar_despliegue.py https://3.211.71.204
+# Sin cuenta de usuario: no se usó ninguna contraseña.
+
+Verificación de https://3.211.71.204 · 10-12-2026 05:48
+
+Resultado  OWASP      Control · detalle
+OK         —          Servicio y base de datos responden (/salud/) · 200 · versión ev4-4.0.0
+OK         A02        HTTP redirige a HTTPS · 301 → https://3.211.71.204/
+OK         A02        Certificado TLS válido · la conexión HTTPS se verificó con los certificados del sistema
+OK         —          Página de acceso disponible · 200
+OK         A03 / A05  Content-Security-Policy sin unsafe-inline · default-src 'self'; script-src 'self'; style-src 'self'; img…
+OK         A05        Sin incrustación en otros sitios (X-Frame-Options) · DENY
+OK         A05        X-Content-Type-Options: nosniff · nosniff
+OK         A05        Referrer-Policy · same-origin
+OK         A05        Permissions-Policy (sin cámara ni ubicación en la web) · camera=(), microphone=(), geolocation=()
+OK         A02        HSTS (Strict-Transport-Security) · max-age=3600
+OK         A02 / A07  Cookies con Secure, HttpOnly o SameSite · csrftoken Secure
+OK         A05        No se ven trazas de error ni versión del framework · la página no expone detalles internos
+OK         A01        Pantallas internas exigen sesión · 302 → /?next=/inicio/
+OK         A05        No hay panel /admin/ expuesto · 404
+OK         A01        Las evidencias no están en una carpeta pública · 404
+OK         —          API de la app responde · 200
+OK         A01 / A07  API exige token (sin token → 401) · 401
+OK         A07        API rechaza un token inventado · 401
+OK         A07        Credenciales erróneas: mensaje genérico (401) · 401
+
+19 de 19 controles aprobados.
+
+# Comprobaciones adicionales de la misma sesión
+# - Formulario de acceso por HTTPS (A01/A08, CSRF): POST con el token CSRF → 200 (cuenta inexistente, mensaje
+#   genérico); POST sin el token → 403.
+# - Certificado: emitido por Let's Encrypt para «IP Address:3.211.71.204» (perfil shortlived), vence el
+#   16-12-2026 20:48 UTC; sgr-certificado.timer activo (revisa al encender y cada 4 horas).
+# - certbot renew --dry-run → «Congratulations, all simulated renewals succeeded».
+# - Navegador (panel integrado de la app de escritorio de Claude): https://3.211.71.204 abre la pantalla de acceso
+#   sin advertencias de certificado.

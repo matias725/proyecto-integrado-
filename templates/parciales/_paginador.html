@@ -1,5 +1,5 @@
 {% load sgr_tags %}
-{# Paginador que conserva búsqueda y filtros al cambiar de página #}
+{# Paginador que conserva búsqueda y filtros al cambiar de página o de cantidad por página (10, 20, 50 o 100) #}
 <div class="paginador">
     <span class="resumen-resultados" aria-live="polite">
         {% if pagina.paginator.count %}
@@ -8,6 +8,17 @@
             0 registros
         {% endif %}
     </span>
+    {% if pagina.opciones_por_pagina and pagina.paginator.count > 10 %}
+    <form method="get" class="por-pagina" aria-label="Registros por página">
+        {% for clave, valores in request.GET.lists %}{% if clave != 'por_pagina' and clave != 'pagina' %}{% for v in valores %}<input type="hidden" name="{{ clave }}" value="{{ v }}">{% endfor %}{% endif %}{% endfor %}
+        <label for="por-pagina">Mostrar</label>
+        <select id="por-pagina" name="por_pagina" data-enviar-al-cambiar>
+            {% for n in pagina.opciones_por_pagina %}<option value="{{ n }}"{% if n == pagina.paginator.per_page %} selected{% endif %}>{{ n }}</option>{% endfor %}
+        </select>
+        <span>por página</span>
+        <noscript><button type="submit" class="boton pequeno">Aplicar</button></noscript>
+    </form>
+    {% endif %}
     {% if pagina.paginator.num_pages > 1 %}
     <nav class="paginas" aria-label="Paginación">
         {% if pagina.has_previous %}

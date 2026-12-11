@@ -5,6 +5,8 @@ urlpatterns = [
     path('', include('catalogos.urls')),
     path('', include('atenciones.urls')),
     path('', include('gestion.urls')),
+    path('', include('cartas.urls')),
+    path('', include('api.urls')),
     path('', include('core.urls')),
 ]
 

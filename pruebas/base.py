@@ -7,6 +7,7 @@ Cada prueba lleva en la primera línea de su docstring un identificador
 """
 
 import re
+import tempfile
 
 from django.core import mail
 from django.core.cache import cache
@@ -19,7 +20,7 @@ from cuentas.models import Usuario
 HASH_RAPIDO = ['django.contrib.auth.hashers.MD5PasswordHasher']
 
 
-@override_settings(PASSWORD_HASHERS=HASH_RAPIDO,
+@override_settings(PASSWORD_HASHERS=HASH_RAPIDO, MEDIA_ROOT=tempfile.mkdtemp(prefix='sgr-pruebas-base-'),
                    EMAIL_BACKEND='django.core.mail.backends.locmem.EmailBackend',
                    STORAGES={'staticfiles': {'BACKEND': 'django.contrib.staticfiles.storage.StaticFilesStorage'},
                              'default': {'BACKEND': 'django.core.files.storage.FileSystemStorage'}})

@@ -580,7 +580,9 @@ body.menu-abierto::after { content: ""; position: fixed; inset: 0; background: r
 .filtros-compromisos label { display: block; font-size: .82rem; font-weight: 700; margin-bottom: 5px; }
 .filtros-compromisos input, .filtros-compromisos select { width: 100%; padding: 8px 10px; border: 1px solid var(--linea);
     border-radius: var(--radio); font: inherit; font-size: .9rem; background: #fff; min-height: 38px; }
-.resumen-tubo { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 14px; }
+.resumen-tubo { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin-bottom: 14px; }
+.resumen-tubo.resumen-cartas { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+@media (max-width: 1180px) { .resumen-tubo, .resumen-tubo.resumen-cartas { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 .resumen-tubo .dato { border-left: 4px solid var(--linea); margin: 0; }
 .resumen-tubo .tubo-total { border-left-color: var(--inst); }
 .resumen-tubo .tubo-total .valor { color: var(--inst); }
@@ -616,8 +618,8 @@ body.menu-abierto::after { content: ""; position: fixed; inset: 0; background: r
 .columna-tubo li a .codigo { display: block; font-size: .75rem; margin-bottom: 3px; }
 .columna-tubo li.realizada b { text-decoration: line-through; color: var(--tinta-media); }
 .mas-en-tabla { padding: 0 12px 12px; margin: 0; }
-@media (max-width: 900px) { .resumen-tubo { grid-template-columns: 1fr 1fr; } .filtros-amplios .buscador-campo { grid-column: 1 / -1; } }
-@media (max-width: 560px) { .resumen-tubo { grid-template-columns: 1fr; } }
+@media (max-width: 900px) { .resumen-tubo, .resumen-tubo.resumen-cartas { grid-template-columns: 1fr 1fr; } .filtros-amplios .buscador-campo { grid-column: 1 / -1; } }
+@media (max-width: 560px) { .resumen-tubo, .resumen-tubo.resumen-cartas { grid-template-columns: 1fr; } }
 
 /* ---------- Períodos: período en curso, línea de tiempo, tarjetas y detalle (corrección EV2) ---------- */
 .periodo-actual { border-top: 4px solid var(--inst); }
@@ -693,3 +695,92 @@ body.menu-abierto::after { content: ""; position: fixed; inset: 0; background: r
     .barra-fila { grid-template-columns: 1fr auto; } .barra-fila .pista { grid-column: 1 / -1; grid-row: 2; } }
 .puesto-encargado { display: grid; grid-template-columns: auto 1fr; gap: 10px; align-items: start; }
 .puesto-encargado .numero-persona { margin-top: 30px; }
+
+/* ---------- TUBO en tarjetas: arrastrar y soltar entre columnas ---------- */
+.ayuda-tubo { margin: 0 0 8px; display: flex; gap: 6px; align-items: center; }
+.columna-tubo ul { min-height: 64px; }
+.tarjeta-tubo.movible { cursor: grab; position: relative; }
+.tarjeta-tubo.movible:active { cursor: grabbing; }
+.tarjeta-tubo.arrastrando { opacity: .45; }
+.tarjeta-tubo.moviendo { opacity: .7; pointer-events: none; }
+.tarjeta-tubo.moviendo a::after { content: ' Guardando…'; font-size: .75rem; color: var(--tinta-media); }
+.arrastrando-tarjeta .columna-tubo { transition: background-color .15s, box-shadow .15s; }
+.columna-tubo.destino-activo { background: var(--inst-suave); box-shadow: 0 0 0 2px var(--inst-borde) inset; }
+.columna-tubo.destino-activo ul { outline: 2px dashed var(--inst-borde); outline-offset: -4px; border-radius: var(--radio); }
+.mover-a { display: block; margin-top: 4px; }
+.mover-a select { width: 100%; font-size: .78rem; padding: 3px 6px; min-height: 0; color: var(--tinta-media);
+                  border: 1px solid var(--linea-suave); border-radius: var(--radio); background: var(--superficie); }
+.mover-a select:focus { color: inherit; }
+
+/* ---------- Tarjeta vencida del TUBO (corrección del profesor) ----------
+   Una solicitud vencida se distingue en cualquier columna: borde y fondo rojos y marca con los días de
+   atraso, igual que el relleno rojo que la hoja TUBO pone a la FECHA DE COMPROMISO ya pasada. */
+.tarjeta-cabecera { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 6px;
+    margin-bottom: 4px; }
+.columna-tubo li a .tarjeta-cabecera .codigo { margin-bottom: 0; white-space: nowrap; }
+.marca-plazo { flex: none; font-size: .68rem; font-weight: 700; line-height: 1.3; padding: 2px 7px; border-radius: 999px;
+    text-transform: uppercase; letter-spacing: .02em; white-space: nowrap; }
+.marca-plazo.vencido { background: var(--rojo); color: #fff; }
+.marca-plazo.hoy { background: var(--ambar); color: #fff; }
+.marca-plazo.proximo { background: var(--ambar-fondo); color: var(--ambar); border: 1px solid #E8C98F; }
+.columna-tubo li.tarjeta-tubo.vencida a { border: 1px solid #E3A9A5; border-left: 5px solid var(--rojo); background: var(--rojo-fondo); }
+.columna-tubo li.tarjeta-tubo.vencida a:hover { background: #F4D9D7; }
+.tabla-compromisos tr.compromiso-vencido td.celda-compromiso { background: #F4C7C3; }
+.resumen-tubo a.dato { color: inherit; text-decoration: none; display: block; }
+.resumen-tubo .tubo-vencidas { border-left-color: var(--rojo); }
+.resumen-tubo .tubo-vencidas.rojo { background: var(--rojo-fondo); }
+.resumen-tubo .tubo-vencidas.sin-vencidas { border-left-color: var(--verde); }
+.resumen-tubo .tubo-vencidas.sin-vencidas .valor { color: var(--verde); }
+.resumen-tubo a.tubo-vencidas:hover, .resumen-tubo a.tubo-vencidas:focus-visible { box-shadow: 0 0 0 2px var(--inst-borde); }
+.resumen-tubo .tubo-vencidas.activo { box-shadow: 0 0 0 2px var(--rojo); }
+.resumen-tubo .tubo-vencidas .apoyo { text-decoration: underline; text-underline-offset: 2px; }
+
+/* ---------- TUBO de cartas (hoja «TUBO CARTAS»): columnas por estado ---------- */
+.columna-tubo.estado-aprobada h3 { color: var(--azul); }
+.columna-tubo.estado-finalizada h3 { color: var(--verde); }
+.columna-tubo.estado-no_aplica h3 { color: var(--tinta-media); }
+.columna-tubo.estado-aprobada li a { border-left: 3px solid var(--azul); }
+.columna-tubo.estado-finalizada li a { border-left: 3px solid var(--verde); }
+.columna-tubo.estado-no_aplica li a { border-left: 3px solid #9E9E9E; }
+.columna-tubo.estado-no_aplica li a b { color: var(--tinta-media); }
+.resumen-tubo .cartas-aprobadas { border-left-color: var(--azul); }
+.resumen-tubo .cartas-aprobadas .valor { color: var(--azul); }
+.resumen-tubo .cartas-finalizadas { border-left-color: var(--verde); }
+.resumen-tubo .cartas-finalizadas .valor { color: var(--verde); }
+.resumen-tubo .cartas-no-aplica { border-left-color: #9E9E9E; }
+.pista .relleno.estado-aprobada { background: var(--azul); }
+.pista .relleno.estado-finalizada { background: var(--verde); }
+.pista .relleno.estado-no_aplica { background: #9E9E9E; }
+
+/* ---------- Paginador: registros por página (10, 20, 50 o 100) ---------- */
+.por-pagina { display: flex; align-items: center; gap: 6px; font-size: .85rem; color: var(--tinta-media); }
+.por-pagina label { font-weight: 400; margin: 0; }
+.por-pagina select { padding: 4px 8px; min-height: 32px; border: 1px solid var(--linea); border-radius: var(--radio);
+    background: #fff; font: inherit; font-size: .85rem; }
+
+/* ---------- EV3: columna «Vencido» del TUBO de compromisos ---------- */
+.columnas-tubo.columnas-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+/* También la columna «Vencida» del TUBO de cartas */
+.columna-tubo.estado-vencido, .columna-tubo.estado-vencida { background: #FDF4F3; border-color: #E9B8B2; }
+.columna-tubo.estado-vencido h3, .columna-tubo.estado-vencida h3 { color: #9B1C1C; }
+.columna-tubo.estado-vencido h3::before, .columna-tubo.estado-vencida h3::before { content: "\F33A"; font-family: "bootstrap-icons"; margin-right: 6px; font-weight: normal; }
+.columna-tubo.estado-vencido li a, .columna-tubo.estado-vencida li a { border-left: 3px solid #9B1C1C; }
+/* Con 5 columnas la marca larga («Vencida · actividad hace 38 días») se parte en dos líneas en vez de
+   ensanchar la tarjeta por sobre la columna vecina */
+.columnas-5 .columna-tubo ul > li { min-width: 0; }
+.columnas-5 .marca-plazo { flex: 0 1 auto; white-space: normal; max-width: 100%; }
+.columna-tubo.destino-bloqueado { opacity: .55; outline: 2px dashed var(--linea); outline-offset: -2px; cursor: not-allowed; }
+.pista .relleno.estado-vencido, .pista .relleno.estado-vencida { background: #9B1C1C; }
+@media (max-width: 1180px) { .columnas-tubo.columnas-5 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 900px) { .columnas-tubo.columnas-5 { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 560px) { .columnas-tubo.columnas-5 { grid-template-columns: 1fr; } }
+
+/* ---------- EV4: vista previa de evidencias para quien aprueba ---------- */
+.miniaturas { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.miniatura { width: 56px; height: 56px; object-fit: cover; border-radius: 6px; border: 1px solid var(--linea);
+    display: block; background: var(--fondo); }
+.miniaturas a:hover .miniatura, .celda-miniatura a:hover .miniatura { outline: 2px solid var(--inst); outline-offset: 1px; }
+.miniatura-archivo { width: 56px; height: 56px; border-radius: 6px; border: 1px solid var(--linea); display: inline-flex;
+    align-items: center; justify-content: center; font-size: 1.4rem; color: var(--rojo); background: var(--fondo); }
+.celda-miniatura { width: 64px; }
+.ruta.corregida { color: var(--ambar); }

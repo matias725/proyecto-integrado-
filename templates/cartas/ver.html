@@ -1,0 +1,74 @@
+{% extends "layouts/app.html" %}
+{% load sgr_tags %}
+
+{% block titulo %}{{ c.folio }}{% endblock %}
+{% block migas %}<a href="{% url 'inicio' %}">Inicio</a> / <a href="{% url 'cartas' %}">TUBO de cartas</a> / {{ c.folio }}{% endblock %}
+{% block titulo_pagina %}{{ c.folio }} · {{ c.tema }}{% endblock %}
+{% block bajada %}{{ c.numero_texto }} · recibida el {{ c.fecha|date:"d-m-Y" }} · {{ c.delegacion.nombre_completo }}{% endblock %}
+{% block traza %}Matriz SGR · hoja TUBO CARTAS{% endblock %}
+
+{% block accion %}
+<a href="{% url 'cartas' %}" class="boton"><i class="bi bi-arrow-left" aria-hidden="true"></i>Volver al TUBO</a>
+{% if puede_editar %}<a href="{% url 'carta_editar' c.pk %}" class="boton"><i class="bi bi-pencil" aria-hidden="true"></i>Editar</a>{% endif %}
+{% if puede_eliminar %}<form method="post" action="{% url 'carta_eliminar' c.pk %}" data-confirmar="¿Eliminar {{ c.folio }}?" data-confirmar-detalle="Se borra la carta y su historial. Esta acción no se puede deshacer." data-confirmar-boton="Sí, eliminar">{% csrf_token %}<button type="submit" class="boton peligro"><i class="bi bi-trash" aria-hidden="true"></i>Eliminar</button></form>{% endif %}
+{% endblock %}
+
+{% block contenido %}
+{% if c.vencida %}
+<div class="aviso error"><i class="bi bi-exclamation-octagon" aria-hidden="true"></i>
+    <div><b>Carta vencida.</b> Sigue en proceso y la actividad por la que escribieron fue el {{ c.fecha_actividad|date:"d-m-Y" }}, hace {{ c.dias_vencida }} día{{ c.dias_vencida|pluralize }}. Registre la respuesta o ciérrela.</div></div>
+{% elif c.plazo %}
+<div class="aviso alerta"><i class="bi bi-alarm" aria-hidden="true"></i><div><b>{{ c.plazo.texto }}.</b> Responda antes de la fecha de la actividad.</div></div>
+{% endif %}
+
+<div class="rejilla rejilla-2 alineado-arriba">
+    <div class="panel">
+        <div class="panel-cabecera"><h2>Datos de la carta</h2></div>
+        <table class="tabla ficha">
+            <tr><th>Fecha de recepción</th><td>{{ c.fecha|date:"d-m-Y" }} <span class="ruta">· {{ c.numero_texto }}</span></td></tr>
+            <tr><th>Dirigida a</th><td>{{ c.get_para_display }}</td></tr>
+            <tr><th>Remite</th><td>{{ c.remitente }}{% if c.organizacion %} <span class="ruta">· {{ c.organizacion }}</span>{% endif %}</td></tr>
+            <tr><th>Contacto</th><td>{{ c.contacto|default:'—' }}</td></tr>
+            <tr><th>Actividad o tema</th><td>{{ c.tema }}</td></tr>
+            <tr><th>Fecha de la actividad</th><td>{{ c.fecha_actividad_texto|default:'Sin fecha' }}</td></tr>
+            <tr><th>Encargado de seguimiento</th><td>{{ c.encargado.nombre|default:'Sin asignar' }}</td></tr>
+            <tr><th>Estado</th><td>{% estado c.estado %}{% if c.fecha_cierre %} <span class="ruta">· cerrada el {{ c.fecha_cierre|date:"d-m-Y" }}</span>{% endif %}</td></tr>
+            <tr><th>Pronunciamiento</th><td>{{ c.get_pronunciamiento_display|default:'Sin pronunciamiento' }}</td></tr>
+            <tr><th>Derivada a</th><td>{{ c.derivada_a|default:'—' }}</td></tr>
+            <tr><th>Observación</th><td>{{ c.observacion|default:'—'|linebreaksbr }}</td></tr>
+            <tr><th>Registrada</th><td>{{ c.creada|date:"d-m-Y H:i" }}{% if c.registrada_por %} <span class="ruta">· {{ c.registrada_por.nombre }}</span>{% endif %}</td></tr>
+        </table>
+    </div>
+
+    <div>
+        {% if form_estado %}
+        <div class="panel">
+            <div class="panel-cabecera"><h2>Actualizar seguimiento</h2></div>
+            <form method="post" action="{% url 'carta_estado' c.pk %}" novalidate data-validar data-un-envio>
+                {% csrf_token %}
+                <div class="panel-cuerpo">
+                    <div class="rejilla rejilla-2">
+                        {% include "parciales/_campo.html" with campo=form_estado.estado %}
+                        {% include "parciales/_campo.html" with campo=form_estado.pronunciamiento %}
+                    </div>
+                    {% include "parciales/_campo.html" with campo=form_estado.derivada_a %}
+                    {% include "parciales/_campo.html" with campo=form_estado.observacion %}
+                    <datalist id="unidades-municipales">{% for u in unidades %}<option value="{{ u }}">{% endfor %}</datalist>
+                </div>
+                <div class="panel-pie"><button type="submit" class="boton principal" data-texto-envio="Guardando…">Guardar seguimiento</button></div>
+            </form>
+        </div>
+        {% endif %}
+        <div class="panel">
+            <div class="panel-cabecera"><h2>Historial</h2></div>
+            <ul class="historial">
+                {% for h in historial %}
+                <li><div class="historial-cambio">{% if h.estado_anterior %}{% estado h.estado_anterior %} <i class="bi bi-arrow-right" aria-hidden="true"></i>{% endif %} {% estado h.estado_nuevo %}</div>
+                    <p>{{ h.observacion }}</p><span class="ruta">{{ h.usuario.nombre|default:'—' }} · {{ h.fecha|date:"d-m-Y H:i" }}</span></li>
+                {% empty %}<li class="ruta">Sin movimientos.</li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+</div>
+{% endblock %}

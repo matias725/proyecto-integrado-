@@ -16,14 +16,15 @@ from django.contrib import messages
 from django.contrib.auth import login, logout
 from django.contrib.auth.tokens import default_token_generator
 from django.core.mail import send_mail
-from django.core.paginator import Paginator
 from django.shortcuts import redirect, render
 from django.utils import timezone
 from django.utils.http import url_has_allowed_host_and_scheme, urlsafe_base64_decode
 from django.views.decorators.http import require_POST
 
+from api.models import TokenApp
 from core.context_processors import url_de
 from core.models import registrar
+from core.paginacion import paginar
 from gestion.reglas import MAX_INGRESOS_DIARIOS, ingresos_del_dia
 
 from .forms import AccesoForm, NuevaClaveForm, SolicitudCodigoForm, ValidarCodigoForm
@@ -241,6 +242,7 @@ def nueva_clave(request):
             codigo.save(update_fields=['usado_en'])
             usuario.codigos_recuperacion.filter(usado_en__isnull=True).update(anulado=True)
             request.session.pop(SESION_RECUPERACION, None)
+            TokenApp.cerrar_de(usuario)          # la app móvil vuelve a pedir la contraseña nueva
             registrar(request, 'CAMBIO_CLAVE', 'cuenta', usuario.pk, 'Contraseña restablecida', usuario=usuario)
             messages.success(request, 'Contraseña actualizada. Ya puede ingresar con su nueva contraseña.')
             return redirect('acceso')
@@ -272,6 +274,7 @@ def bienvenida(request, uidb64, token):
             usuario.intentos_fallidos = 0
             usuario.bloqueado_hasta = None
             usuario.save(update_fields=['password', 'intentos_fallidos', 'bloqueado_hasta'])
+            TokenApp.cerrar_de(usuario)
             registrar(request, 'CAMBIO_CLAVE', 'cuenta', usuario.pk, 'Contraseña creada desde la bienvenida',
                       usuario=usuario)
             messages.success(request, 'Contraseña creada. Ya puede ingresar con su usuario o correo.')
@@ -338,7 +341,7 @@ def inicio(request):
 # ---------------------------------------------------------------------------
 @permiso_requerido('correos', 'ver')
 def bandeja(request):
-    pagina = Paginator(CorreoSaliente.objects.all(), settings.SGR_POR_PAGINA).get_page(request.GET.get('pagina'))
+    pagina = paginar(request, CorreoSaliente.objects.all())
     if settings.SGR_BANDEJA_REENVIAR_SMTP:
         # También se ocultan los correos guardados antes de activar el correo real
         from .correo import ocultar_secretos

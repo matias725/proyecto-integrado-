@@ -1,11 +1,11 @@
 """
 Pruebas de las correcciones pedidas por el profesor tras la presentación de la EV2.
 
-Prefijos:
-    PD  directiva vecinal de la organización: presidente, tesorero y encargado, vinculados a los vecinos
-    PC  «Enviar a compromiso» desde una atención: llega al TUBO de Compromisos
-    PT  TUBO dentro de Compromisos (vista en tarjetas por defecto)
-    PQ  el trimestre en curso se ve siempre, para todos los usuarios
+Prefijo PJ (antes PD, PC, PT y PQ, que ya identificaban otras pruebas en la matriz):
+    PJ-01 a PJ-04  directiva vecinal de la organización: presidente, tesorero y encargado, vinculados a los vecinos
+    PJ-05 a PJ-08  «Enviar a compromiso» desde una atención: llega al TUBO de Compromisos
+    PJ-09          TUBO dentro de Compromisos (vista en tarjetas por defecto)
+    PJ-10          el trimestre en curso se ve siempre, para todos los usuarios
 
 La fecha de trabajo es el miércoles 04-11-2026 (SGR_FECHA_HOY), igual que en test_matriz.
 """
@@ -46,7 +46,7 @@ class DirectivaVecinalTests(BaseMatriz):
                     .values_list('cargo', 'vecino__rut'))
 
     def test_crear_con_directiva_vinculada_a_vecinos(self):
-        """PD-01 · Presidente, tesorero y encargado quedan vinculados a vecinos; los nuevos se registran por RUT"""
+        """PJ-01 · Presidente, tesorero y encargado quedan vinculados a vecinos; los nuevos se registran por RUT"""
         existente = Solicitante.objects.create(rut=RUT_TESORERO, nombre='Tomás Tesorero Ya Registrado')
         self.entrar('arojas')
         r = self.client.post(reverse('organizaciones_crear'), self.datos_org())
@@ -64,7 +64,7 @@ class DirectivaVecinalTests(BaseMatriz):
         self.assertContains(r, 'JUNTA DE VECINOS DIRECTIVA')
 
     def test_reglas_de_la_directiva(self):
-        """PD-02 · RUT válido, nombre si es nuevo y el mismo vecino no ocupa dos cargos"""
+        """PJ-02 · RUT válido, nombre si es nuevo y el mismo vecino no ocupa dos cargos"""
         self.entrar('arojas')
         r = self.client.post(reverse('organizaciones_crear'), self.datos_org(rut_tesorero=RUT_PRESIDENTA))
         self.assertIn('rut_tesorero', r.context['form'].errors)
@@ -77,7 +77,7 @@ class DirectivaVecinalTests(BaseMatriz):
         self.assertFalse(Organizacion.objects.filter(registro_pj=8801).exists())
 
     def test_editar_quita_cargos_y_la_base_lo_asegura(self):
-        """PD-03 · Al editar se puede dejar un cargo vacío; la base no admite dos personas en un cargo"""
+        """PJ-03 · Al editar se puede dejar un cargo vacío; la base no admite dos personas en un cargo"""
         self.entrar('arojas')
         self.client.post(reverse('organizaciones_crear'), self.datos_org())
         org = Organizacion.objects.get(registro_pj=8801)
@@ -90,7 +90,7 @@ class DirectivaVecinalTests(BaseMatriz):
             DirigenteOrganizacion.objects.create(organizacion=org, cargo='PRESIDENTE', vecino=otro)
 
     def test_historial_del_vecino_muestra_su_cargo(self):
-        """PD-04 · El historial por vecino muestra el cargo aunque el dirigente no tenga atenciones"""
+        """PJ-04 · El historial por vecino muestra el cargo aunque el dirigente no tenga atenciones"""
         self.entrar('arojas')
         self.client.post(reverse('organizaciones_crear'), self.datos_org())
         r = self.client.get(reverse('atencion_social'), {'rut': RUT_ENCARGADA})
@@ -116,7 +116,7 @@ class EnviarCompromisoTests(BaseMatriz):
         return self.client.post(reverse('atencion_a_compromiso', args=[self.atencion.pk]), datos)
 
     def test_la_atencion_ofrece_enviar_a_compromiso(self):
-        """PC-01 · La ficha de la atención muestra «Enviar a compromiso» y el ingreso ofrece guardar y enviar"""
+        """PJ-05 · La ficha de la atención muestra «Enviar a compromiso» y el ingreso ofrece guardar y enviar"""
         self.entrar('ftest')
         r = self.client.get(reverse('atenciones_ver', args=[self.atencion.pk]))
         self.assertContains(r, 'Enviar a compromiso')
@@ -125,7 +125,7 @@ class EnviarCompromisoTests(BaseMatriz):
         self.assertContains(r, 'Guardar y enviar a compromiso')
 
     def test_envio_llega_al_tubo(self):
-        """PC-02 · Enviar crea la solicitud «Ingresada» en el TUBO con los datos del vecino y deja el rastro"""
+        """PJ-06 · Enviar crea la solicitud «Ingresada» en el TUBO con los datos del vecino y deja el rastro"""
         self.entrar('ftest')
         r = self.enviar()
         self.assertRedirects(r, reverse('atenciones_ver', args=[self.atencion.pk]) + '#enviar-compromiso',
@@ -147,7 +147,7 @@ class EnviarCompromisoTests(BaseMatriz):
         self.assertIsNone(r.context['form_compromiso'])
 
     def test_no_se_envia_dos_veces_ni_cerrada_ni_con_fecha_pasada(self):
-        """PC-03 · Sin duplicados, sin fecha pasada y sin atenciones cerradas"""
+        """PJ-07 · Sin duplicados, sin fecha pasada y sin atenciones cerradas"""
         self.entrar('ftest')
         self.enviar(fecha_compromiso=(HOY - timedelta(days=1)).isoformat())
         self.assertFalse(Actividad.objects.filter(atencion=self.atencion).exists())
@@ -162,7 +162,7 @@ class EnviarCompromisoTests(BaseMatriz):
         self.assertFalse(Actividad.objects.filter(atencion=cerrada).exists())
 
     def test_otra_delegacion_y_cupo_diario(self):
-        """PC-04 · No se envía una atención de otra delegación y se respeta el máximo diario (regla 3)"""
+        """PJ-08 · No se envía una atención de otra delegación y se respeta el máximo diario (regla 3)"""
         self.entrar('mtapia', delegacion='DEL01')
         self.assertEqual(self.enviar().status_code, 403)
         for _ in range(7):
@@ -175,7 +175,7 @@ class EnviarCompromisoTests(BaseMatriz):
 class TuboYTrimestreTests(BaseMatriz):
 
     def test_compromisos_abre_el_tubo_en_tarjetas(self):
-        """PT-01 · Compromisos abre el TUBO en tarjetas por estado; la tabla sigue disponible"""
+        """PJ-09 · Compromisos abre el TUBO en tarjetas por estado; la tabla sigue disponible"""
         self.entrar('arojas')
         r = self.client.get(reverse('agenda'))
         self.assertEqual(r.context['vista'], 'tubo')
@@ -187,7 +187,7 @@ class TuboYTrimestreTests(BaseMatriz):
         self.assertNotContains(r, 'Actividades y TUBO')
 
     def test_trimestre_visible_para_todos(self):
-        """PQ-01 · Todos los perfiles ven el trimestre en curso en la cabecera de cualquier pantalla"""
+        """PJ-10 · Todos los perfiles ven el trimestre en curso en la cabecera de cualquier pantalla"""
         for usuario, ruta in [('ftest', 'inicio'), ('arojas', 'agenda'), ('emunoz', 'usuarios_lista'),
                               ('bcastillo', 'atenciones_lista')]:
             self.entrar(usuario)
