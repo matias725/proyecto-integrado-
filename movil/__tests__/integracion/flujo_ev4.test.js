@@ -11,7 +11,9 @@ import path from 'path';
 import * as api from '../../src/api/cliente';
 
 const BASE = process.env.SGR_API_PRUEBAS || 'http://127.0.0.1:8000/api/v1';
-const CLAVE = process.env.SGR_CLAVE_PRUEBAS || 'Serena#2026'; // clave de las cuentas ficticias en local
+// La define scripts/probar_contra_api.sh (al azar en cada ejecución); nunca se escribe en el repositorio
+const CLAVE = process.env.SGR_CLAVE_PRUEBAS;
+if (!CLAVE) throw new Error('Falta SGR_CLAVE_PRUEBAS (la define scripts/probar_contra_api.sh)');
 const FOTO = path.join(__dirname, '../../pruebas-utiles/evidencia_prueba.jpg');
 
 async function entrarComo(usuario) {

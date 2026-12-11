@@ -15,7 +15,8 @@ if [[ -z "${PYTHON:-}" ]]; then
   if [[ -x "$RAIZ/.venv/bin/python" ]]; then PYTHON="$RAIZ/.venv/bin/python"; else PYTHON=python3; fi
 fi
 TEMPORAL="$(mktemp -d)"
-CLAVE="Serena#2026"   # clave de las cuentas ficticias, solo para esta base temporal
+# contraseña al azar para las cuentas ficticias de esta base temporal (no se guarda en ningún lado)
+CLAVE="$("$PYTHON" -c 'import secrets; print(secrets.token_urlsafe(12))')"
 
 export SGR_DEBUG=1
 export SGR_DB_MOTOR=sqlite
