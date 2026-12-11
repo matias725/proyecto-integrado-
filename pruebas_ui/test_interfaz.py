@@ -728,7 +728,7 @@ class InterfazTests(StaticLiveServerTestCase):
         evidencia = Evidencia.objects.filter(actividad__pk=int(folio.split('-')[-1])).first()
         respuesta = self.p.request.get(f'{self.live_server_url}/evidencias/{evidencia.pk}/ver/')
         self.assertEqual(respuesta.headers['content-type'], 'image/jpeg')
-        primera.locator('button', has_text='Validar').click()
+        primera.locator('button', has_text='Aprobar').click()
         self.p.wait_for_url('**/validacion/')
         self.p.wait_for_timeout(300)
         actividad = Actividad.objects.get(pk=int(folio.split('-')[-1]))
