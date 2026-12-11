@@ -6,11 +6,11 @@
     "orientation": "default",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
-    "backgroundColor": "#f2f5f9",
+    "backgroundColor": "#F4F4F4",
     "splash": {
       "image": "./assets/splash-icon.png",
       "resizeMode": "contain",
-      "backgroundColor": "#0b4f8a"
+      "backgroundColor": "#920000"
     },
     "ios": {
       "supportsTablet": true,
@@ -21,9 +21,11 @@
     },
     "android": {
       "package": "cl.inacap.sgrlaserena",
-      "permissions": ["CAMERA"],
+      "permissions": [
+        "CAMERA"
+      ],
       "adaptiveIcon": {
-        "backgroundColor": "#0b4f8a",
+        "backgroundColor": "#920000",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"

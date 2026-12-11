@@ -43,7 +43,7 @@ export default function TarjetaCompromiso({ compromiso: c, onPress, seleccionada
           <Insignia
             testID={`fotos-${c.id}`}
             texto={c.total_evidencias ? plural(c.total_evidencias, 'foto', 'fotos') : 'Sin foto'}
-            colores={c.total_evidencias ? [COLORES.primario, COLORES.azulFondo] : [COLORES.gris, COLORES.grisFondo]}
+            colores={c.total_evidencias ? [COLORES.azul, COLORES.azulFondo] : [COLORES.gris, COLORES.grisFondo]}
           />
           {c.validacion ? (
             <Insignia texto={c.corregida ? 'Corregido · por validar' : c.validacion_nombre} colores={colorValidacion(c.validacion)} />
@@ -64,7 +64,7 @@ const estilos = StyleSheet.create({
     gap: 6,
   },
   vencida: { borderLeftWidth: 5, borderLeftColor: COLORES.rojo },
-  seleccionada: { borderColor: COLORES.primario, borderWidth: 2, backgroundColor: '#f5f9fe' },
+  seleccionada: { borderColor: COLORES.primario, borderWidth: 2, backgroundColor: COLORES.primarioSuave },
   fila: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   insignias: { flexDirection: 'row', gap: 6, flexWrap: 'wrap' },
   folio: { fontSize: 12, fontWeight: '700', color: COLORES.suave, letterSpacing: 0.3 },

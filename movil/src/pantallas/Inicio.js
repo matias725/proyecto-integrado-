@@ -9,7 +9,7 @@ import { COLORES, ESTADOS, colorEstado, fecha, primerNombre } from '../util/form
 import { useCarga } from '../util/useCarga';
 
 function Cifra({ titulo, valor, colores, onPress, testID, ancho }) {
-  const [color, fondo] = colores || [COLORES.primario, COLORES.azulFondo];
+  const [color, fondo] = colores || [COLORES.azul, COLORES.azulFondo];
   return (
     <Pressable
       testID={testID}
@@ -169,7 +169,7 @@ const estilos = StyleSheet.create({
   },
   porAprobarValor: { fontSize: 36, fontWeight: '800', color: '#fff' },
   porAprobarTitulo: { fontSize: 18, fontWeight: '700', color: '#fff' },
-  porAprobarDetalle: { fontSize: 13, color: '#dbe8f5' },
+  porAprobarDetalle: { fontSize: 13, color: '#F3D6D6' },
   porAprobarFlecha: { fontSize: 34, color: '#fff' },
   filaEstado: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 36 },
   estadoNombre: { width: 92, fontSize: 14, color: COLORES.texto },

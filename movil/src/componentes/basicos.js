@@ -51,7 +51,7 @@ export function Insignia({ texto, colores, testID }) {
 const TIPOS_AVISO = {
   error: [COLORES.rojo, COLORES.rojoFondo],
   exito: [COLORES.verde, COLORES.verdeFondo],
-  info: [COLORES.primario, COLORES.azulFondo],
+  info: [COLORES.azul, COLORES.azulFondo],
   alerta: [COLORES.ambar, COLORES.ambarFondo],
 };
 

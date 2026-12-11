@@ -1,4 +1,4 @@
-/** Textos, fechas y colores compartidos por las pantallas (mismos colores que el TUBO de la web). */
+/** Textos, fechas y colores compartidos por las pantallas (mismos colores y estados que la web y su TUBO). */
 
 export const ESTADOS = [
   { codigo: 'INGRESADO', nombre: 'Ingresado' },
@@ -8,29 +8,34 @@ export const ESTADOS = [
   { codigo: 'REALIZADO', nombre: 'Realizado' },
 ];
 
+// Mismos valores que la web (static/css/sgr.css, bloque :root)
 export const COLORES = {
-  primario: '#0b4f8a',
-  primarioOscuro: '#083a66',
-  fondo: '#f2f5f9',
-  tarjeta: '#ffffff',
-  borde: '#d8dee6',
-  texto: '#1d2733',
-  suave: '#5b6b7c',
-  rojo: '#b42318',
-  rojoFondo: '#fde8e6',
-  ambar: '#9a5b00',
-  ambarFondo: '#fff3d6',
-  verde: '#1a7f37',
-  verdeFondo: '#e3f5e8',
-  azulFondo: '#e4eef9',
-  gris: '#6b7785',
-  grisFondo: '#eceff3',
+  primario: '#920000', // --inst (rojo institucional)
+  primarioOscuro: '#6E0000', // --inst-oscuro
+  primarioSuave: '#F8E9E9', // --inst-suave
+  fondo: '#F4F4F4', // --fondo
+  tarjeta: '#FFFFFF', // --superficie
+  borde: '#D9D9D9', // --linea
+  texto: '#222222', // --tinta
+  suave: '#6B6B6B', // --tinta-tenue
+  rojo: '#B3261E',
+  rojoFondo: '#F9E8E7',
+  rojoBorde: '#E3A9A5', // borde de la tarjeta vencida del TUBO
+  ambar: '#9A5B00',
+  ambarFondo: '#FBF1E1',
+  verde: '#2E7D4F',
+  verdeFondo: '#E7F2EC',
+  azul: '#24486E', // avisos informativos
+  azulFondo: '#EAF1F8',
+  gris: '#4F4F4F', // --tinta-media
+  grisFondo: '#ECECEC', // --linea-suave
 };
 
+// Como las columnas del TUBO de la web: Pendiente rojo, En proceso ámbar
 const COLOR_ESTADO = {
   INGRESADO: [COLORES.gris, COLORES.grisFondo],
-  PENDIENTE: [COLORES.ambar, COLORES.ambarFondo],
-  EN_PROCESO: [COLORES.primario, COLORES.azulFondo],
+  PENDIENTE: [COLORES.rojo, COLORES.rojoFondo],
+  EN_PROCESO: [COLORES.ambar, COLORES.ambarFondo],
   VENCIDO: [COLORES.rojo, COLORES.rojoFondo],
   REALIZADO: [COLORES.verde, COLORES.verdeFondo],
 };

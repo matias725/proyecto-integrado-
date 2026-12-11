@@ -77,9 +77,12 @@ describe('formatos', () => {
     expect(nombreEstado('OTRO')).toBe('OTRO');
   });
 
-  test('vencido en rojo y realizado en verde, como el TUBO de la web', () => {
-    expect(colorEstado('VENCIDO')[0]).toBe('#b42318');
-    expect(colorEstado('REALIZADO')[0]).toBe('#1a7f37');
+  test('colores del TUBO de la web: pendiente y vencido rojo, en proceso ámbar, realizado verde', () => {
+    expect(colorEstado('PENDIENTE')[0]).toBe('#B3261E');
+    expect(colorEstado('EN_PROCESO')[0]).toBe('#9A5B00');
+    expect(colorEstado('VENCIDO')[0]).toBe('#B3261E');
+    expect(colorEstado('REALIZADO')[0]).toBe('#2E7D4F');
+    expect(colorEstado('INGRESADO')[0]).toBe('#4F4F4F');
     expect(colorEstado('X')).toHaveLength(2);
   });
 
