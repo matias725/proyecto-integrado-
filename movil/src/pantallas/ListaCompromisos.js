@@ -1,5 +1,5 @@
 /**
- * Pantalla 3 · Mis compromisos (GET /compromisos/) y pantalla 5 · Por aprobar (GET /aprobaciones/).
+ * Pantalla 3 · Mis compromisos (GET /compromisos/) y pantalla 5 · Validación (GET /aprobaciones/).
  *
  * - Teléfono: lista a pantalla completa; al tocar una tarjeta se abre el detalle.
  * - Tablet (≥ 768 px de ancho): lista a la izquierda y detalle a la derecha, sin cambiar de pantalla.
@@ -204,7 +204,7 @@ export default function ListaCompromisos({ navigation, route, modo = 'compromiso
         ListHeaderComponent={cabecera}
         ListEmptyComponent={
           error ? null : esBandeja ? (
-            <Vacio titulo="No hay compromisos por aprobar" detalle="Cuando un funcionario suba una foto de evidencia aparecerá aquí." />
+            <Vacio titulo="No hay compromisos por validar" detalle="Cuando un funcionario suba una foto de evidencia aparecerá aquí." />
           ) : (
             <Vacio titulo="No hay compromisos con estos filtros" detalle="Prueba quitando un filtro o cambiando la búsqueda." />
           )

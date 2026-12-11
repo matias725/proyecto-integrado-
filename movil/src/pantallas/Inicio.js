@@ -79,7 +79,7 @@ export default function Inicio({ navigation }) {
         >
           <Text style={estilos.porAprobarValor}>{datos.por_aprobar ?? 0}</Text>
           <View style={{ flex: 1 }}>
-            <Text style={estilos.porAprobarTitulo}>Por aprobar</Text>
+            <Text style={estilos.porAprobarTitulo}>Por validar</Text>
             <Text style={estilos.porAprobarDetalle}>Compromisos con foto que esperan tu revisión</Text>
           </View>
           <Text style={estilos.porAprobarFlecha}>›</Text>

@@ -46,7 +46,7 @@ export default function TarjetaCompromiso({ compromiso: c, onPress, seleccionada
             colores={c.total_evidencias ? [COLORES.azul, COLORES.azulFondo] : [COLORES.gris, COLORES.grisFondo]}
           />
           {c.validacion ? (
-            <Insignia texto={c.corregida ? 'Corregido · por validar' : c.validacion_nombre} colores={colorValidacion(c.validacion)} />
+            <Insignia texto={c.corregida ? 'Corregido tras un rechazo' : c.validacion_nombre} colores={colorValidacion(c.validacion)} />
           ) : null}
         </View>
       </View>

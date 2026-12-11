@@ -97,6 +97,6 @@ export function useSesion() {
   return ctx;
 }
 
-/** Quien aprueba (coordinación o delegado) ve la pestaña «Por aprobar». */
+/** Quien aprueba (coordinación o delegado) ve la pestaña «Validación». */
 export const apruebaEvidencias = (usuario) => Boolean(usuario && usuario.puede && usuario.puede.aprobar);
 export const veCompromisos = (usuario) => Boolean(usuario && usuario.puede && usuario.puede.ver_compromisos);

@@ -1,5 +1,5 @@
 /**
- * Pruebas de pantalla de la coordinación (bandeja «Por aprobar», aprobar, rechazar con motivo, doble toque)
+ * Pruebas de pantalla de la coordinación (bandeja «Validación», aprobar, rechazar con motivo, doble toque)
  * y de la disposición en tablet (lista y detalle lado a lado).
  */
 import { render, screen, userEvent, waitFor } from '@testing-library/react-native';
@@ -70,13 +70,13 @@ async function abrirRevision(user) {
   return screen.findByRole('button', { name: 'Aprobar' });
 }
 
-describe('bandeja «Por aprobar» (coordinación)', () => {
+describe('bandeja «Validación» (coordinación)', () => {
   test('lista los compromisos con foto, con responsable y la marca «corregido»', async () => {
     const pedidos = instalarServidor(rutas());
     const user = userEvent.setup();
     await abrirBandeja(user);
     expect(screen.getByText('Desmalezado de plaza Las Compañías')).toBeOnTheScreen();
-    expect(screen.getByText('Corregido · por validar')).toBeOnTheScreen();
+    expect(screen.getByText('Corregido tras un rechazo')).toBeOnTheScreen();
     expect(screen.getAllByText(/Bruno Castillo Peña · Delegación Rural/)).toHaveLength(2);
     expect(pedidos.de('GET', '/aprobaciones/')[0].consulta.todas).toBeUndefined();
   });
@@ -96,7 +96,7 @@ describe('bandeja «Por aprobar» (coordinación)', () => {
     const user = userEvent.setup();
     await render(<App />);
     await user.press(await screen.findByTestId('tarjeta-por-aprobar'));
-    expect(await screen.findByText('No hay compromisos por aprobar')).toBeOnTheScreen();
+    expect(await screen.findByText('No hay compromisos por validar')).toBeOnTheScreen();
   });
 
   test('aprobar: queda «Validada» con quién y cuándo', async () => {

@@ -1,8 +1,8 @@
 /**
  * Navegación de la app.
  * - Sin sesión: inicio de sesión.
- * - Con sesión: pestañas Inicio · Compromisos · Por aprobar (solo quien aprueba) · Cuenta.
- *   Compromisos y Por aprobar abren el detalle encima (teléfono) o al lado (tablet).
+ * - Con sesión: pestañas Inicio · Compromisos · Validación (solo quien aprueba) · Cuenta, como el menú de la web.
+ *   Compromisos y Validación abren el detalle encima (teléfono) o al lado (tablet).
  */
 import { useEffect } from 'react';
 import { Text, View } from 'react-native';
@@ -54,7 +54,7 @@ function PilaCompromisos() {
 function PilaAprobaciones() {
   return (
     <Pila.Navigator screenOptions={cabecera}>
-      <Pila.Screen name="ListaAprobaciones" options={{ title: 'Por aprobar' }}>
+      <Pila.Screen name="ListaAprobaciones" options={{ title: 'Validación' }}>
         {(props) => <ListaCompromisos {...props} modo="aprobaciones" />}
       </Pila.Screen>
       <Pila.Screen name="DetalleCompromiso" component={PantallaDetalle} options={({ route: r }) => ({ title: r.params.folio || 'Revisión', headerBackTitle: 'Volver' })} />
@@ -111,7 +111,7 @@ function Principal() {
         <Pestanas.Screen name="Compromisos" component={PilaCompromisos} options={{ headerShown: false, tabBarIcon: ({ color }) => <Icono letra="C" color={color} /> }} />
       ) : null}
       {aprueba ? (
-        <Pestanas.Screen name="PorAprobar" component={PilaAprobaciones} options={{ title: 'Por aprobar', headerShown: false, tabBarIcon: ({ color }) => <Icono letra="✓" color={color} /> }} />
+        <Pestanas.Screen name="PorAprobar" component={PilaAprobaciones} options={{ title: 'Validación', headerShown: false, tabBarIcon: ({ color }) => <Icono letra="✓" color={color} /> }} />
       ) : null}
       <Pestanas.Screen name="Cuenta" component={Cuenta} options={{ title: 'Cuenta', headerTitle: 'Mi cuenta', tabBarIcon: ({ color }) => <Icono letra="U" color={color} /> }} />
     </Pestanas.Navigator>

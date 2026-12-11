@@ -80,8 +80,8 @@ test('inicio correcto: entra a la pantalla de inicio con nombre, rol y números'
   expect(await screen.findByLabelText('Vencidos: 9')).toBeOnTheScreen();
   expect(screen.getByLabelText('Total: 29')).toBeOnTheScreen();
   expect(pedidos.de('POST', '/sesion/')[0].json.dispositivo).toMatch(/^App SGR/);
-  // el funcionario no aprueba: no ve la pestaña «Por aprobar»
-  expect(screen.queryByText('Por aprobar')).not.toBeOnTheScreen();
+  // el funcionario no aprueba: no ve la pestaña «Validación»
+  expect(screen.queryByText('Validación')).not.toBeOnTheScreen();
 });
 
 test('al reabrir la app con el token guardado entra directo', async () => {
@@ -142,7 +142,7 @@ test('cerrar sesión invalida el token y vuelve al inicio de sesión', async () 
   expect(require('expo-secure-store').__datos.has('sgr_token')).toBe(false);
 });
 
-test('coordinación: ve «Por aprobar» con el número pendiente', async () => {
+test('coordinación: ve «Por validar» con el número pendiente y la pestaña «Validación»', async () => {
   conTokenGuardado();
   instalarServidor({
     'GET /yo/': { usuario: coordinadora, periodo },
@@ -151,8 +151,9 @@ test('coordinación: ve «Por aprobar» con el número pendiente', async () => {
   await render(<App />);
   expect(await screen.findByText('Hola, Elena')).toBeOnTheScreen();
   expect(await screen.findByTestId('tarjeta-por-aprobar')).toHaveTextContent(/4/);
-  // tarjeta de inicio + pestaña inferior
-  expect(screen.getAllByRole('button', { name: /Por aprobar/ })).toHaveLength(2);
+  // tarjeta «Por validar» en el inicio y pestaña «Validación», como el menú de la web
+  expect(screen.getByRole('button', { name: /Por validar/ })).toBeOnTheScreen();
+  expect(screen.getByRole('button', { name: /^Validación/ })).toBeOnTheScreen();
 });
 
 test('opciones del servidor: guarda la dirección nueva y prueba la conexión', async () => {

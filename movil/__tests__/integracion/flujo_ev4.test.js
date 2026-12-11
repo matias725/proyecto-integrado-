@@ -147,7 +147,7 @@ test('otra funcionaria no ve el compromiso de Bruno: 404 no_encontrado', async (
   await expect(api.compromiso(compromisoA.id)).rejects.toMatchObject({ http: 404, codigo: 'no_encontrado' });
 });
 
-test('coordinadora: el compromiso con foto aparece en «Por aprobar» y lo aprueba', async () => {
+test('coordinadora: el compromiso con foto aparece en «Validación» y lo aprueba', async () => {
   const u = await entrarComo('emunoz');
   expect(u.puede.aprobar).toBe(true);
   const r = await api.resumen();

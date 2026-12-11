@@ -144,7 +144,7 @@ export default function DetalleCompromiso({ id, onCambio, incrustado = false }) 
           </Text>
           <View style={estilos.insignias}>
             <Insignia texto={c.estado_nombre} colores={colorEstado(c.estado)} testID="detalle-estado" />
-            <Insignia texto={c.corregida ? 'Corregido · por validar' : c.validacion_nombre} colores={colorValidacion(c.validacion)} testID="detalle-validacion" />
+            <Insignia texto={c.corregida ? 'Corregido tras un rechazo' : c.validacion_nombre} colores={colorValidacion(c.validacion)} testID="detalle-validacion" />
             {c.plazo && c.estado !== 'REALIZADO' ? <Insignia texto={c.plazo.texto} colores={colorPlazo(c.plazo.clase)} /> : null}
           </View>
         </View>
