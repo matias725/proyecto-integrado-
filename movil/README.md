@@ -63,6 +63,14 @@ computador; solo necesita el laboratorio de AWS encendido. La llave de firma la 
 Primer APK (ev4, 11-12-2026), compilado con la cuenta de Expo del equipo:
 https://expo.dev/artifacts/eas/XWJT3e4UPsM_DP9ANOxAi4HhTV-AepZWtimqonjPf3c.apk
 
+**Para la presentación se usa el APK** (R-04): funciona solo, sin el computador ni la red de la sala; solo necesita el
+laboratorio de AWS encendido. Cada APK nuevo sube `android.versionCode` en `app.json` (hoy **2**, versión 1.1.0) para
+que el teléfono lo instale como actualización de la anterior.
+
+**Plan B:** Expo Go en el iPhone. Ahí la app se descarga desde el computador que corre `npx expo start`, así que
+necesita ese computador encendido y en la misma red (o `--tunnel`), además de la misma cuenta de Expo en los dos. Si
+todo falla, la demostración de aprobación se hace en la web desde el navegador del teléfono.
+
 iPhone/iPad: Expo Go basta para la demostración. Para instalarla como app propia (`npm run ios:build`) se necesita una
 cuenta de Apple Developer (USD 99 al año) o un Mac con Xcode.
 

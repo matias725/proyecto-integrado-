@@ -2,7 +2,7 @@
   "expo": {
     "name": "SGR La Serena",
     "slug": "sgr-movil",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "orientation": "default",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
@@ -17,10 +17,12 @@
       "bundleIdentifier": "cl.inacap.sgrlaserena",
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false
-      }
+      },
+      "buildNumber": "2"
     },
     "android": {
       "package": "cl.inacap.sgrlaserena",
+      "versionCode": 2,
       "permissions": [
         "CAMERA"
       ],
