@@ -64,7 +64,7 @@ Primer APK (ev4, 11-12-2026), compilado con la cuenta de Expo del equipo:
 https://expo.dev/artifacts/eas/XWJT3e4UPsM_DP9ANOxAi4HhTV-AepZWtimqonjPf3c.apk
 
 **Para la presentación se usa el APK** (R-04): funciona solo, sin el computador ni la red de la sala; solo necesita el
-laboratorio de AWS encendido. Cada APK nuevo sube `android.versionCode` en `app.json` (hoy **2**, versión 1.1.0) para
+laboratorio de AWS encendido. Cada APK nuevo sube `android.versionCode` en `app.json` (hoy **3**, versión 1.2.0) para
 que el teléfono lo instale como actualización de la anterior.
 
 **Plan B:** Expo Go en el iPhone. Ahí la app se descarga desde el computador que corre `npx expo start`, así que
