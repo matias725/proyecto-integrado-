@@ -18,6 +18,7 @@ from django.utils import timezone
 from api.models import MAX_ACTIVOS, TokenApp
 from core.models import Auditoria
 from cuentas.models import Usuario
+from gestion import calculos
 from gestion.models import Actividad, Evidencia, Periodo
 
 from .test_matriz import HOY, BaseMatriz
@@ -414,6 +415,51 @@ class CompromisosApiTests(BaseApi):
         self.assertEqual(datos['periodo']['id'], self.periodo.pk)
         self.assertGreaterEqual(self.get('/api/v1/resumen/', self.iniciar('arojas')).json()['por_aprobar'], 1)
 
+    def test_resumen_con_cumplimiento_como_el_tablero(self):
+        """AM-18 · El resumen trae «Mi cumplimiento» con el mismo valor y color del tablero web, el mínimo, el tope y lo
+        esperado al día; quien ve al equipo recibe además el «Resultado del equipo» (de una delegación con ?delegacion)"""
+        for _ in range(4):
+            self.actividad()                                    # atenciones realizadas que suman a su meta
+        ficha = self.ficha()
+        c = self.get('/api/v1/resumen/', self.iniciar()).json()['cumplimiento']
+        self.assertEqual(c['porcentaje'], round(ficha['total'], 1))
+        self.assertEqual(c['color'], ficha['color'])
+        self.assertFalse(c['sin_metas'])
+        self.assertEqual((c['minimo'], c['tope'], c['dias']),
+                         (self.periodo.cumplimiento_minimo, self.periodo.tope_total, self.periodo.dias))
+        self.assertGreater(c['esperado_al_dia'], 0)
+        self.assertIsNone(c['equipo'])                         # el funcionario no ve al equipo
+        # La delegada no tiene metas propias, pero ve el resultado de su equipo, igual que en la web
+        token = self.iniciar('arojas')
+        c = self.get('/api/v1/resumen/', token, delegacion='DEL06').json()['cumplimiento']
+        self.assertTrue(c['sin_metas'])
+        self.assertIsNone(c['porcentaje'])
+        equipo_rural = list(Usuario.objects.filter(delegaciones=self.rural, is_active=True).select_related('cargo'))
+        web = calculos.indicadores(self.periodo, equipo_rural)
+        esperado = calculos.resultado_equipo(web['fichas'], web['esperado'], self.periodo)
+        self.assertEqual(c['equipo']['promedio'], round(esperado['promedio'], 1))
+        self.assertEqual(c['equipo']['integrantes'], esperado['integrantes'])
+        self.assertEqual(c['equipo']['delegacion']['codigo'], 'DEL06')
+        self.assertIsNone(self.get('/api/v1/resumen/', token).json()['cumplimiento']['equipo']['delegacion'])
+
+    def test_puntaje_y_filtro_sin_foto(self):
+        """AM-19 · Cada compromiso dice si suma puntaje (como la bandeja web) y la lista filtra «sin foto» (abiertos sin
+        evidencia, el mismo conjunto que cuenta el resumen) o «con foto»"""
+        sin_foto = self.compromiso(titulo='Poda de árboles en plaza Las Rojas')
+        con_foto = self.compromiso(titulo='Reparación de luminaria en pasaje')
+        self.compromiso(estado=Actividad.REALIZADO, titulo='Entrega de informe social')   # cerrado: no cuenta
+        Actividad.objects.filter(pk=sin_foto.pk).update(puntua=False)
+        token = self.iniciar()
+        self.subir(con_foto, token)
+        datos = self.get('/api/v1/compromisos/', token, evidencia='sin').json()
+        self.assertEqual([c['id'] for c in datos['resultados']], [sin_foto.pk])
+        self.assertIs(datos['resultados'][0]['puntua'], False)
+        self.assertEqual(datos['total'], self.get('/api/v1/resumen/', token).json()['compromisos']['sin_evidencia'])
+        datos = self.get('/api/v1/compromisos/', token, evidencia='con').json()
+        self.assertEqual([c['id'] for c in datos['resultados']], [con_foto.pk])
+        self.assertIs(self.get(f'/api/v1/compromisos/{con_foto.pk}/', token).json()['puntua'], True)
+        self.assertEqual(self.get('/api/v1/compromisos/', token, evidencia='otra').json()['total'], 3)
+
 
 # ---------------------------------------------------------------------------
 # AC · Aprobación por la coordinación en la web
@@ -491,8 +537,14 @@ class AprobacionCoordinacionWebTests(BaseApi):
             r = self.client.get(reverse('acceso'))
             self.assertContains(r, 'la contraseña la entrega el equipo del proyecto')
             self.assertNotContains(r, CLAVE_DEMO)
+            self.assertNotContains(r, 'data-clave-demo')      # los botones de las cuentas no completan la contraseña
         with override_settings(SGR_CUENTAS_DEMO=True, SGR_CLAVE_DEMO_VISIBLE=True, SGR_CLAVE_DEMO='Faro#Serena2026'):
-            self.assertContains(self.client.get(reverse('acceso')), '<code>Faro#Serena2026</code>')
+            r = self.client.get(reverse('acceso'))
+            self.assertContains(r, '<code>Faro#Serena2026</code>')
+            self.assertContains(r, 'data-clave-demo="Faro#Serena2026"')
+        # El script de la pantalla de acceso no trae ninguna contraseña fija (antes completaba la de desarrollo)
+        from django.contrib.staticfiles import finders
+        self.assertNotIn(CLAVE_DEMO, open(finders.find('js/sgr.js'), encoding='utf-8').read())
         token = self.iniciar('bcastillo')
         call_command('sgr_inicializar', '--renovar-claves-demo', '--clave', 'Faro#Serena2026', stdout=open('/dev/null', 'w'))
         self.assertEqual(self.get('/api/v1/yo/', token).status_code, 401)

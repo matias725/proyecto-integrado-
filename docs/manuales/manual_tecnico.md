@@ -56,7 +56,7 @@ api/            API de la app móvil (EV4): TokenApp (models.py), autenticacion.
 gestion/servicios.py   reglas compartidas por la web y la API: mover en el TUBO, adjuntar evidencia, aprobar o rechazar
 templates/      layouts/, parciales/, una carpeta por app
 static/         css/sgr.css, js/sgr.js, vendor/, img/
-pruebas/        pruebas funcionales (307)            pruebas_ui/  navegador real (27)
+pruebas/        pruebas funcionales (309)            pruebas_ui/  navegador real (27)
 pruebas_estres/ Locust y monitor de recursos       scripts/     matriz de pruebas, EXPLAIN, SQL
 deploy/         instalar_ec2.sh, actualizar.sh, sgr.service, nginx-sgr.conf,
                 configurar_https.sh, nginx-sgr-https.conf (EV4, HTTPS con Let's Encrypt),
@@ -115,7 +115,7 @@ Permisos nuevos: `sectores.*` (coordinador: todos; delegado: ver, crear y editar
 
 Permisos nuevos: `cartas.*` (delegado: todos; funcionario: ver, crear y editar; coordinador y consultor: ver). `sgr_inicializar` los aplica al actualizar; con `--demo` crea cartas ficticias si no hay ninguna.
 
-### Entrega final EV4 (`ev4-4.0.0`)
+### Entrega final EV4 (`ev4-4.1.0`)
 
 | Cambio | Dónde | Detalle |
 |---|---|---|
@@ -265,7 +265,7 @@ for a in Actividad.objects.all():
 ## 8. Pruebas
 
 ```bash
-python manage.py test pruebas          # 307 pruebas funcionales (≈ 60 s en SQLite, ≈ 130 s en MySQL)
+python manage.py test pruebas          # 309 pruebas funcionales (≈ 60 s en SQLite, ≈ 130 s en MySQL)
 python manage.py test pruebas_ui       # 27 pruebas en Chromium con capturas en docs/pruebas/evidencias/
 ```
 

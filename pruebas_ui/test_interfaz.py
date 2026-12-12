@@ -136,8 +136,12 @@ class InterfazTests(StaticLiveServerTestCase):
 
     # ----- pruebas -------------------------------------------------------
     def test_ui01_error_de_acceso_con_sweetalert(self):
-        """UI-01 · Acceso incorrecto muestra SweetAlert2 de error"""
+        """UI-01 · Acceso incorrecto muestra SweetAlert2 de error; con la contraseña de demostración oculta (como en
+        AWS), el botón de una cuenta de evaluación completa solo el usuario"""
         self.ir('/')
+        self.p.click('button[data-cuenta="bcastillo"]')
+        self.assertEqual(self.p.input_value('#id_identificador'), 'bcastillo')
+        self.assertEqual(self.p.input_value('#id_clave'), '')
         self.p.fill('#id_identificador', 'admin')
         self.p.fill('#id_clave', 'Incorrecta#1')
         self.p.click('main button[type=submit]')
@@ -728,7 +732,7 @@ class InterfazTests(StaticLiveServerTestCase):
         evidencia = Evidencia.objects.filter(actividad__pk=int(folio.split('-')[-1])).first()
         respuesta = self.p.request.get(f'{self.live_server_url}/evidencias/{evidencia.pk}/ver/')
         self.assertEqual(respuesta.headers['content-type'], 'image/jpeg')
-        primera.locator('button', has_text='Validar').click()
+        primera.locator('button', has_text='Aprobar').click()
         self.p.wait_for_url('**/validacion/')
         self.p.wait_for_timeout(300)
         actividad = Actividad.objects.get(pk=int(folio.split('-')[-1]))

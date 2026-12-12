@@ -240,7 +240,7 @@ SGR_CUENTAS_DEMO = env_bool('SGR_CUENTAS_DEMO', DEBUG)
 # y con SGR_CLAVE_DEMO_VISIBLE=0 la pantalla de acceso muestra los usuarios pero no la contraseña.
 SGR_CLAVE_DEMO = env('SGR_CLAVE_DEMO', '')
 SGR_CLAVE_DEMO_VISIBLE = env_bool('SGR_CLAVE_DEMO_VISIBLE', True)
-SGR_VERSION = env('SGR_VERSION', 'ev4-4.0.0')
+SGR_VERSION = env('SGR_VERSION', 'ev4-4.1.0')
 
 # Fecha de trabajo fija (AAAA-MM-DD) para demostraciones y pruebas. Vacía = fecha real.
 SGR_FECHA_HOY = date.fromisoformat(env('SGR_FECHA_HOY')) if env('SGR_FECHA_HOY') else None

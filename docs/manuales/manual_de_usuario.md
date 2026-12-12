@@ -168,7 +168,7 @@ Las **alertas** (regla 6) no bloquean: avisan cuando alguien llega al tope diari
 
 ### 4.2 Validar
 
-**Validación** muestra las actividades pendientes de su delegación, **primero las que ya traen evidencia**, con la foto en miniatura (púlsela para verla en grande). Puede **validar** (aprobar) o **rechazar** indicando el motivo. Una actividad rechazada deja de sumar hasta que el funcionario la corrija con una nueva evidencia; entonces vuelve a la bandeja marcada «Corregida tras un rechazo». No puede validar sus propias actividades. La **coordinación** también aprueba desde esta bandeja (sección 5.4).
+**Validación** muestra las actividades pendientes de su delegación, **primero las que ya traen evidencia**, con la foto en miniatura (púlsela para verla en grande). Puede **aprobar** (botón «Aprobar») o **rechazar** indicando el motivo. Una actividad rechazada deja de sumar hasta que el funcionario la corrija con una nueva evidencia; entonces vuelve a la bandeja marcada «Corregida tras un rechazo». No puede validar sus propias actividades. La **coordinación** también aprueba desde esta bandeja (sección 5.4).
 
 ![Bandeja de validación](capturas/07-bandeja-validacion.png)
 
@@ -258,12 +258,12 @@ La coordinación revisa y aprueba las evidencias que suben los funcionarios, des
 
 1. Elija la delegación en el selector de la cabecera (por ejemplo **DEL06 · Delegación Rural**).
 2. Abra **Validación**: arriba aparecen los compromisos que ya tienen **foto**, en miniatura.
-3. Pulse la foto para verla en grande. Si corresponde, **Validar**; si no, abra **Rechazar…**, escriba el motivo
+3. Pulse la foto para verla en grande. Si corresponde, **Aprobar**; si no, abra **Rechazar…**, escriba el motivo
    (por ejemplo «La foto no muestra el pasaje despejado») y confirme.
 4. Queda registrado quién aprobó o rechazó y cuándo. Si rechazó, cuando el funcionario suba la foto corregida el
    compromiso vuelve a su bandeja marcado «Corregida tras un rechazo».
 
-En la **app móvil** el mismo trabajo está en la pantalla «Por aprobar».
+En la **app móvil** el mismo trabajo está en la pestaña «Validación», con los mismos botones «Aprobar» y «Rechazar».
 
 ![Bandeja de la coordinación con las fotos de evidencia](../pruebas/evidencias/UI-27-bandeja-coordinacion.png)
 

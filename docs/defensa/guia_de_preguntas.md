@@ -126,7 +126,7 @@ La tarjeta vuelve a su columna y se explica el motivo (sin permiso, período cer
 **¿Y el paginador de la pizarra?**
 Todos los listados permiten ver 10, 20, 50 o 100 registros por página sin perder la búsqueda ni los filtros. El servidor solo acepta esos valores: pedir 100.000 por la URL vuelve a 10 (PH-01 a PH-03). La búsqueda ya filtraba sola en los mantenedores; ahora también en Compromisos.
 
-## 4.4 Entrega final (EV4, `ev4-4.0.0`)
+## 4.4 Entrega final (EV4, `ev4-4.1.0`)
 
 **¿Cómo se conecta la app móvil con el sistema?**
 Por una API REST del mismo servidor (`/api/v1/`), en JSON. La app inicia sesión con usuario y contraseña y recibe un token que envía en cada llamada; el servidor guarda solo la huella SHA-256 del token, que vence en 7 días y se invalida al cerrar sesión o cambiar la contraseña. *Mostrar*: `docs/movil/notas_app_movil.md` y las pruebas AM-02 a AM-08.
@@ -160,7 +160,7 @@ Cinco comandos con SQLite o el script `instalar_ec2.sh` en AWS. *Mostrar*: `docs
 ## 6. Pruebas
 
 **¿Cuántas pruebas tienen y qué cubren?**
-334 automáticas (307 funcionales + 27 en navegador), todas aprobadas, también contra MySQL 8. 83 casos funcionales con trazabilidad a cada regla. *Mostrar*: hoja «Matriz funcional».
+336 automáticas (309 funcionales + 27 en navegador), todas aprobadas, también contra MySQL 8. 84 casos funcionales con trazabilidad a cada regla. *Mostrar*: hoja «Matriz funcional».
 
 **¿Probaron los bordes?**
 Sí: 7.º y 8.º ingreso, lunes y martes del cierre, exactamente 120 % y más, ausencia que empieza antes del período, 4 felicitaciones (cuentan 3), total que no baja de 0. *Mostrar*: sección 5 del plan de pruebas.

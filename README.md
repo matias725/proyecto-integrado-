@@ -2,9 +2,9 @@
 
 Sistema web para registrar y supervisar la gestión de las **delegaciones municipales de la Ilustre Municipalidad de La Serena**: atenciones a vecinos y vecinas, catálogos de atención, usuarios, roles y permisos por delegación.
 
-Proyecto Integrado · INACAP 2026 · **Entrega final (EV4)** · versión `ev4-4.0.0`: incorpora la **matriz SGR** del nuevo requerimiento de la Coordinación de Delegaciones, con su TUBO de trabajo y su **TUBO de cartas**, la **API para la app móvil** y la publicación por **HTTPS** en AWS.
+Proyecto Integrado · INACAP 2026 · **Entrega final (EV4)** · versión `ev4-4.1.0`: incorpora la **matriz SGR** del nuevo requerimiento de la Coordinación de Delegaciones, con su TUBO de trabajo y su **TUBO de cartas**, la **API para la app móvil** y la publicación por **HTTPS** en AWS.
 
-**Entrega final (EV4, `ev4-4.0.0`):**
+**Entrega final (EV4, `ev4-4.1.0`):**
 - **API REST para la app móvil** (`/api/v1/`): inicio de sesión con token, compromisos del funcionario, **subida de fotografías de evidencia** desde el teléfono, mover en el TUBO y **aprobación o rechazo** por la coordinación o el delegado. Las reglas son las mismas de la web. Guía para quien programa la app: [`docs/movil/notas_app_movil.md`](docs/movil/notas_app_movil.md).
 - **La coordinación aprueba las evidencias** (antes solo el delegado), desde la web o la app. La bandeja de validación muestra primero las actividades con foto, con su **vista previa**; si se rechaza, el funcionario sube una nueva foto y vuelve a revisión marcada como corregida.
 - **HTTPS** en https://3.211.71.204 con un certificado gratuito de Let's Encrypt para la IP elástica (TLS 1.2/1.3, renovación automática, cookies seguras, HSTS); por HTTP redirige a la dirección segura. CloudFront no está permitido en el Learner Lab.
@@ -155,7 +155,7 @@ La interfaz sigue las normas gráficas de la Municipalidad (color institucional 
 ## 5. Pruebas
 
 ```bash
-python manage.py test pruebas            # 307 pruebas funcionales automatizadas (≈ 60 s)
+python manage.py test pruebas            # 309 pruebas funcionales automatizadas (≈ 60 s)
 pip install -r requirements-dev.txt && playwright install chromium
 python manage.py test pruebas_ui         # 27 pruebas de interfaz en navegador real (SweetAlert2, CSP, doble envío, arrastrar en los TUBOs, fotos en la bandeja…)
 ```
@@ -228,7 +228,7 @@ Pasos resumidos:
 4. Activar HTTPS: `sudo bash /opt/sgr/app/deploy/configurar_https.sh IP-ELÁSTICA` (acepta el Acuerdo de Suscriptor de Let's Encrypt; sin correo).
 5. Verificar con `python scripts/verificar_despliegue.py https://IP-ELÁSTICA` e ingresar con las cuentas de evaluación.
 
-**URL pública:** https://3.211.71.204/ (http://3.211.71.204/ redirige a ella) · **API de la app:** https://3.211.71.204/api/v1/ · **Versión publicada:** `ev4-4.0.0` · **Salud:** https://3.211.71.204/salud/ · **Acceso:** cuentas de la sección 1.
+**URL pública:** https://3.211.71.204/ (http://3.211.71.204/ redirige a ella) · **API de la app:** https://3.211.71.204/api/v1/ · **Versión publicada:** `ev4-4.1.0` · **Salud:** https://3.211.71.204/salud/ · **Acceso:** cuentas de la sección 1.
 
 ### Componentes publicados (AWS Academy Learner Lab, región us-east-1)
 

@@ -20,7 +20,7 @@
                     {% if a.funcionario != user %}
                     <form method="post" action="{% url 'validar' a.pk %}" class="acciones-fila">{% csrf_token %}
                         <input type="hidden" name="decision" value="VALIDADA"><input type="hidden" name="volver" value="bandeja">
-                        <button type="submit" class="enlace-accion">Validar</button></form>
+                        <button type="submit" class="enlace-accion">Aprobar</button></form>
                     <a class="enlace-accion peligro" href="{% url 'actividad_ver' a.pk %}">Rechazar…</a>
                     {% else %}<span class="ruta">Propia</span>{% endif %}
                 </td>{% endif %}</tr>

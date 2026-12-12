@@ -32,7 +32,7 @@
         <div class="panel-pie">
             <form method="post" action="{% url 'validar' a.pk %}" class="formulario-en-linea">{% csrf_token %}
                 <input type="hidden" name="decision" value="VALIDADA">
-                <button type="submit" class="boton principal pequeno"><i class="bi bi-patch-check" aria-hidden="true"></i>Validar</button>
+                <button type="submit" class="boton principal pequeno"><i class="bi bi-patch-check" aria-hidden="true"></i>Aprobar</button>
             </form>
             <form method="post" action="{% url 'validar' a.pk %}" class="formulario-en-linea" data-confirmar="¿Rechazar {{ a.folio }}?" data-confirmar-detalle="La actividad dejará de sumar puntaje." data-confirmar-boton="Sí, rechazar">{% csrf_token %}
                 <input type="hidden" name="decision" value="RECHAZADA">

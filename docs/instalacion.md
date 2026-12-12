@@ -10,7 +10,7 @@ credenciales**: los secretos viven solo en el `.env` de cada instalación (que n
 | Por HTTP | http://3.211.71.204/ redirige a la dirección HTTPS |
 | Estado del servicio | https://3.211.71.204/salud/ |
 | API de la app móvil | https://3.211.71.204/api/v1/ |
-| Versión | `ev4-4.0.0` (pie de cada página y `/salud/`) |
+| Versión | `ev4-4.1.0` (pie de cada página y `/salud/`) |
 | Repositorio | https://github.com/matias725/proyecto-integrado- |
 
 | Opción | Para qué | Base de datos | Tiempo |

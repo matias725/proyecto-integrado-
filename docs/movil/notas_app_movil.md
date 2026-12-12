@@ -15,10 +15,10 @@ AWS y probado con pruebas automáticas**; la app solo tiene que consumirlo.
 | # | Pantalla | Quién la usa | Qué hace | Llamadas |
 |---|---|---|---|---|
 | 1 | **Inicio de sesión** | Todos | Usuario (o correo) y contraseña. Guarda el token. | `POST /sesion/` |
-| 2 | **Inicio** | Todos | Nombre, rol, delegación y números del período: compromisos por estado, vencidos, sin evidencia; para quien aprueba, «Por aprobar». | `GET /resumen/` |
+| 2 | **Inicio** | Todos | Nombre, rol, delegación y números del período: compromisos por estado, vencidos, sin evidencia; para quien aprueba, «Por validar»; «Mi cumplimiento» como en el tablero de la web. | `GET /resumen/` |
 | 3 | **Mis compromisos** | Funcionario | Lista con folio, título, estado, fecha de compromiso, marca de vencido y cantidad de fotos. Filtros: estado y «vencidos». Búsqueda. | `GET /compromisos/` |
 | 4 | **Detalle del compromiso** | Funcionario | Datos, fotos ya subidas, historial. Botones **Tomar foto** / **Elegir de la galería** y **Marcar realizado**. | `GET /compromisos/{id}/`, `POST /compromisos/{id}/evidencias/`, `POST /compromisos/{id}/estado/` |
-| 5 | **Por aprobar** | Coordinación y delegado | Compromisos con foto que esperan revisión. Al abrir uno: la foto grande, **Aprobar** o **Rechazar** (con motivo). | `GET /aprobaciones/`, `GET /compromisos/{id}/`, `POST /compromisos/{id}/aprobacion/` |
+| 5 | **Validación** | Coordinación y delegado | Compromisos con foto que esperan revisión. Al abrir uno: la foto grande, **Aprobar** o **Rechazar** (con motivo). | `GET /aprobaciones/`, `GET /compromisos/{id}/`, `POST /compromisos/{id}/aprobacion/` |
 | 6 | **Cerrar sesión** | Todos | Borra el token del teléfono y lo invalida en el servidor. | `DELETE /sesion/` |
 
 Muestra u oculta cada botón según lo que diga el servidor (`usuario.puede` al iniciar sesión y `permisos` en el
@@ -67,7 +67,7 @@ necesita una cuenta de Apple Developer.
 | Formato | JSON en UTF-8 (las fotos van como `multipart/form-data`) |
 | Autenticación | Cabecera `Authorization: Bearer <token>` en todas las llamadas salvo `GET /` y `POST /sesion/` |
 | Vigencia del token | 7 días. Se invalida al cerrar sesión, al cambiar la contraseña o si se desactiva la cuenta |
-| Prueba de conexión | `GET /api/v1/` responde sin sesión: `{"api": "...", "version": 1, "sistema": "ev4-4.0.0"}` |
+| Prueba de conexión | `GET /api/v1/` responde sin sesión: `{"api": "...", "version": 1, "sistema": "ev4-4.1.0"}` |
 
 - Las direcciones funcionan **con o sin barra final** (`/compromisos/` o `/compromisos`).
 - El servidor usa **HTTPS** con un certificado válido de Let's Encrypt emitido para la IP: Android no necesita
@@ -84,7 +84,7 @@ Son las mismas de la web (datos ficticios). **La contraseña no está en el repo
 |---|---|---|
 | `bcastillo` | Funcionario · Delegación Rural (DEL06) | Mis compromisos, subir foto, marcar realizado |
 | `cvega` | Funcionaria · Delegación Rural | Otro funcionario (no ve los compromisos de Bruno) |
-| `emunoz` | **Coordinadora** (todas las delegaciones) | Bandeja «Por aprobar», aprobar y rechazar |
+| `emunoz` | **Coordinadora** (todas las delegaciones) | Bandeja «Validación», aprobar y rechazar |
 | `arojas` | Delegada · Rural y La Antena | También aprueba (menos sus propios compromisos) |
 | `lectura` | Consultor | No tiene compromisos ni aprueba (sirve para probar el 403) |
 
@@ -160,11 +160,27 @@ para comprobar que el token guardado sigue sirviendo (si responde `401`, volver 
     "por_estado": {"INGRESADO": 3, "PENDIENTE": 4, "EN_PROCESO": 5, "VENCIDO": 6, "REALIZADO": 11},
     "vencidas": 9, "sin_evidencia": 17, "rechazadas": 1
   },
-  "por_aprobar": null
+  "por_aprobar": null,
+  "cumplimiento": {
+    "porcentaje": 72.5, "color": "ambar", "sin_metas": false, "bajo_minimo": true,
+    "minimo": 80, "tope": 120, "esperado_al_dia": 78.3, "dia": 72, "dias": 92,
+    "equipo": null
+  }
 }
 ```
 
-`por_aprobar` trae un número solo para quien aprueba (coordinación o delegado); para el funcionario es `null`.
+- `por_aprobar` trae un número solo para quien aprueba (coordinación o delegado); para el funcionario es `null`.
+- `cumplimiento` (desde `ev4-4.1.0`) es **lo mismo que muestra el tablero de la web**:
+  - `porcentaje` es «Mi cumplimiento» (% de la meta del trimestre, con los ponderadores de su cargo), y `color` su
+    semáforo: `verde`, `ambar`, `rojo` o `neutro`.
+  - `minimo` es el cumplimiento mínimo exigido y `tope` el máximo; `esperado_al_dia` es lo que debería llevar hoy
+    (día `dia` de `dias`). `bajo_minimo` es `true` si está bajo el mínimo.
+  - Quien no tiene metas propias (delegado, coordinación) recibe `sin_metas: true`, `porcentaje: null` y
+    `color: "neutro"`.
+  - Para quien ve al equipo, `equipo` trae el «Resultado del equipo», que es `null` para el funcionario. Ejemplo:
+    `{"promedio": 65.1, "color": "ambar", "integrantes": 5, "bajo_minimo": 2, "delegacion": null}`. Es de todas
+    sus delegaciones, o de una con `GET /resumen/?delegacion=DEL06`; en ese caso `delegacion` trae
+    `{"codigo", "nombre"}`.
 
 ### 4.5 Lista de compromisos · `GET /compromisos/`
 
@@ -178,6 +194,7 @@ Parámetros opcionales (en la URL):
 | `q` | texto | Busca en título, detalle, lugar, organización o folio (`AC-2026-000123` o `123`) |
 | `mios` | `1` | Solo los propios (útil para el delegado, que ve los de todo su equipo) |
 | `delegacion` | `DEL06`… | Solo una delegación (coordinación y delegados con varias) |
+| `evidencia` | `sin`, `con` | `sin`: abiertos (no realizados) sin ninguna foto, el mismo conjunto que cuenta `sin_evidencia` del resumen · `con`: con al menos una foto (desde `ev4-4.1.0`) |
 | `pagina`, `por_pagina` | `1…` y `10`, `20` o `50` | Paginación (por defecto 20) |
 
 El funcionario ve **solo sus compromisos**; el delegado, los de sus delegaciones; la coordinación, todos. Vienen
@@ -193,7 +210,7 @@ primero los abiertos más urgentes y al final los realizados. Respuesta:
       "estado": "EN_PROCESO", "estado_nombre": "En proceso",
       "fecha": "2026-11-28", "fecha_compromiso": "2026-12-05",
       "vencida": true, "plazo": {"texto": "Vencida · 4 días de atraso", "clase": "vencido"},
-      "validacion": "PENDIENTE", "validacion_nombre": "Por validar",
+      "validacion": "PENDIENTE", "validacion_nombre": "Por validar", "puntua": true,
       "motivo_rechazo": null, "corregida": false,
       "responsable": {"id": 4, "nombre": "Bruno Castillo Peña"},
       "delegacion": {"codigo": "DEL06", "nombre": "Delegación Rural"},
@@ -207,6 +224,8 @@ primero los abiertos más urgentes y al final los realizados. Respuesta:
 }
 ```
 
+- `puntua` (desde `ev4-4.1.0`) dice si el compromiso **suma puntaje**, como la columna «Puntaje: Suma / No suma» de la
+  bandeja de validación de la web. Un rechazo hace que deje de sumar.
 - `plazo` es `null` cuando no está vencido ni vence en 7 días. `clase` puede ser `vencido` (rojo), `hoy` o
   `proximo` (ámbar), igual que las tarjetas del TUBO en la web.
 - La API **no entrega nombres ni teléfonos de vecinos**: la app no los necesita (protección de datos personales).
@@ -476,3 +495,7 @@ algo con sentido (un afiche, un escaño, un pasaje) y **datos ficticios** (nunca
 | Forma de los JSON | `api/serializacion.py` |
 | Reglas compartidas con la web | `gestion/servicios.py` |
 | Pruebas automáticas de la API (sirven como ejemplos de uso) | `pruebas/test_api_movil.py` |
+
+Revisiones del equipo de sistema a la app: [primera](revision_app_movil.md) (R-01 a R-15, S-1 a S-3),
+[segunda](revision_app_movil_2.md) (PR #8 aprobado, datos nuevos de la API `ev4-4.1.0`) y
+[tercera](revision_app_movil_3.md) (PR #10 aprobado con un ajuste, orden para unir los PR y ensayo de la demo).

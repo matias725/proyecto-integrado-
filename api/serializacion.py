@@ -66,6 +66,7 @@ def compromiso(request, a, total_evidencias=None):
         'plazo': a.plazo,
         'validacion': a.validacion,
         'validacion_nombre': a.get_validacion_display(),
+        'puntua': a.puntua,
         'motivo_rechazo': a.motivo_rechazo or None,
         'corregida': bool(a.motivo_rechazo and a.validacion == Actividad.VALIDACION_PENDIENTE),
         'responsable': {'id': a.funcionario_id, 'nombre': a.funcionario.nombre},
