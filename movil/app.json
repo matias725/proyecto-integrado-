@@ -48,6 +48,12 @@
       ],
       "expo-asset",
       "expo-font"
-    ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "abe08e35-3201-4212-8cc1-7ed272842262"
+      }
+    },
+    "owner": "sprix123"
   }
 }
