@@ -69,7 +69,7 @@ const estilos = StyleSheet.create({
   vencida: { borderLeftWidth: 5, borderLeftColor: COLORES.rojo, borderColor: COLORES.rojoBorde, backgroundColor: COLORES.rojoFondo },
   seleccionada: { borderColor: COLORES.primario, borderWidth: 2, backgroundColor: COLORES.primarioSuave },
   fila: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  insignias: { flexDirection: 'row', gap: 6, flexWrap: 'wrap' },
+  insignias: { flexDirection: 'row', gap: 6, flexWrap: 'wrap', flexShrink: 1 },
   folio: { fontSize: 12, fontWeight: '700', color: COLORES.suave, letterSpacing: 0.3 },
   titulo: { fontSize: 16, fontWeight: '600', color: COLORES.texto },
   suave: { fontSize: 13, color: COLORES.suave },
