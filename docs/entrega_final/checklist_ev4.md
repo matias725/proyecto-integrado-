@@ -17,7 +17,7 @@ cada parte del equipo y dónde está el material en el repositorio. Este archivo
 |---|---|---|
 | **Sistema y AWS** | equipo de sistema y AWS | Aplicación web, API para la app, base de datos, despliegue en AWS con HTTPS, pruebas automáticas y documentación técnica del repositorio |
 | **Informe y presentación** | compañero a cargo del informe | Informe final en PDF y diapositivas; usa el material del repositorio que se indica abajo |
-| **App móvil** | compañero a cargo de la app | App Android (luego iOS) que consume la API: ver [`docs/movil/notas_app_movil.md`](../movil/notas_app_movil.md) |
+| **App móvil** | compañero a cargo de la app | App Android, iPhone y tablet en [`movil/`](../../movil/README.md), según [`docs/movil/notas_app_movil.md`](../movil/notas_app_movil.md); pruebas en [`docs/movil/pruebas_app_movil.md`](../movil/pruebas_app_movil.md) |
 
 ---
 
@@ -29,7 +29,7 @@ Orientada a personas que no conocen el código. Material sugerido del repositori
 |---|---|---|
 | 1. Problema municipal | `README.md` (introducción), `docs/defensa/guia_de_preguntas.md` | Material listo |
 | 2. Solución, usuarios y beneficios | `README.md` (módulos y perfiles), `docs/manuales/manual_de_usuario.md` (perfiles) | Material listo |
-| 3. Demostración en vivo **en AWS**: quién hace cada acción, registro y seguimiento de un compromiso, resultados y métricas, dashboard y flujos de seguimiento, **app móvil: carga de evidencia y aprobación del coordinador** (app o web) | Guion de la sección 4 de este archivo y `docs/movil/notas_app_movil.md` (sección 6) | Web y API listas · app en desarrollo |
+| 3. Demostración en vivo **en AWS**: quién hace cada acción, registro y seguimiento de un compromiso, resultados y métricas, dashboard y flujos de seguimiento, **app móvil: carga de evidencia y aprobación del coordinador** (app o web) | Guion de la sección 4 de este archivo y `docs/movil/notas_app_movil.md` (sección 6) | Web, API y app listas ([`movil/`](../../movil/README.md)) · falta probarla en el teléfono |
 | 4. Resultados y estado: operativo, parcial, pendiente | Sección 5 de este archivo; `docs/pruebas/plan_de_pruebas_ev2.md` | Material listo |
 | 5. Cierre: procesos que facilita y decisiones que apoya | `docs/defensa/guia_de_preguntas.md` | Material listo |
 

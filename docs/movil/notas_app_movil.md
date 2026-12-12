@@ -4,6 +4,9 @@ Estas notas son todo lo que necesitas para hacer la app: qué debe mostrar en la
 servidor, cada llamada con ejemplos y los errores que puede recibir. **El servidor (API) ya está hecho, publicado en
 AWS y probado con pruebas automáticas**; la app solo tiene que consumirlo.
 
+> **La app ya está hecha** en [`movil/`](../../movil/README.md) siguiendo estas notas (Android, iPhone y tablet), con
+> sus pruebas en [`pruebas_app_movil.md`](pruebas_app_movil.md).
+
 > Lo que pide el profesor (EV4): *«El uso de la aplicación móvil, demostrando la carga de evidencias asociadas a un
 > compromiso y el proceso de aprobación por parte del coordinador, ya sea desde la aplicación móvil o desde la
 > plataforma web.»* Android primero; iPhone después, con el mismo código.

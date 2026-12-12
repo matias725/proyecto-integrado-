@@ -1,0 +1,53 @@
+{
+  "expo": {
+    "name": "SGR La Serena",
+    "slug": "sgr-movil",
+    "version": "1.1.0",
+    "orientation": "default",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "backgroundColor": "#F4F4F4",
+    "splash": {
+      "image": "./assets/splash-icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#920000"
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "cl.inacap.sgrlaserena",
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false
+      },
+      "buildNumber": "2"
+    },
+    "android": {
+      "package": "cl.inacap.sgrlaserena",
+      "versionCode": 2,
+      "permissions": [
+        "CAMERA"
+      ],
+      "adaptiveIcon": {
+        "backgroundColor": "#920000",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      }
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      "expo-secure-store",
+      [
+        "expo-image-picker",
+        {
+          "cameraPermission": "La app usa la cámara para tomar la foto de evidencia de un compromiso.",
+          "photosPermission": "La app accede a tus fotos para adjuntar una evidencia ya tomada.",
+          "microphonePermission": false
+        }
+      ],
+      "expo-asset",
+      "expo-font"
+    ]
+  }
+}
