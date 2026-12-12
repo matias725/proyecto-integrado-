@@ -9,6 +9,9 @@
 | Servidor | `ev4-4.1.0` publicado en https://3.211.71.204 (PR #9) |
 | Presentación | Lunes 14-12-2026, 8:51 (grupo 4) |
 
+> **Seguimiento (12-12-2026):** Matías resolvió A-01 y A-02 en el PR #10 (`1dc233f` y `def58bd`). El PR #10 queda
+> **aprobado sin pendientes de código**; siguen el orden para unir (sección 3) y los dispositivos (sección 4).
+
 **Resultado: el PR #10 está aprobado con un ajuste.** Hay que arreglar la insignia «Suma», que en el teléfono queda
 cortada (A-01). Lo demás funciona con el servidor publicado. Antes del lunes quedan: el orden para unir los PR
 (sección 3), el APK final y el ensayo en los dispositivos (sección 4).
@@ -48,7 +51,7 @@ En las capturas:
 
 ### A-01 · La insignia «Suma» queda cortada en el teléfono [Lunes]
 
-- [ ] Hecho
+- [x] Hecho · commit `1dc233f` (revisado: la cuarta insignia baja a una segunda línea dentro de la tarjeta)
 
 **Qué pasa.** En `docs/movil/capturas/03-telefono-mis-compromisos.png`, la cuarta insignia de las tarjetas («Suma»)
 se sale por el borde derecho. Con cuatro insignias (plazo, fotos, validación y puntaje), la fila no pasa a la línea
@@ -67,7 +70,7 @@ más larga.
 
 ### A-02 · Detalles menores [Si alcanza]
 
-- [ ] Hecho
+- [x] Hecho · commit `def58bd` (revisado: 128 de 128 pruebas y `npm run lint` sin errores)
 
 - `src/pantallas/DetalleCompromiso.js` (líneas 149 a 150 y 227 a 230) calcula `insigniaPuntaje(c.puntua)` seis
   veces. Mejor guardarlo una vez, como ya se hace en la tarjeta: `const puntaje = insigniaPuntaje(c.puntua);`.
