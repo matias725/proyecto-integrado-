@@ -60,8 +60,11 @@ descargar el `.apk`, permitir «instalar apps de esta fuente», tocar «Instalar
 Play Protect, porque no viene de Play Store). La app queda con su ícono «SGR La Serena» y funciona sin Expo Go ni el
 computador; solo necesita el laboratorio de AWS encendido. La llave de firma la guarda Expo en la cuenta del equipo.
 
-Primer APK (ev4, 11-12-2026), compilado con la cuenta de Expo del equipo:
-https://expo.dev/artifacts/eas/XWJT3e4UPsM_DP9ANOxAi4HhTV-AepZWtimqonjPf3c.apk
+APK final para la presentación: **1.2.0** (versionCode 3, 12-12-2026, `main` 3fca943, con «Mi cumplimiento», puntaje y
+«Sin foto»): https://expo.dev/artifacts/eas/uJm81NTvIP90Y2hvfIoucho2vJwn2RdmnhDzQ31aSL4.apk. Se instala encima del
+anterior (misma llave de firma).
+
+Primer APK 1.0.0 (11-12-2026): https://expo.dev/artifacts/eas/XWJT3e4UPsM_DP9ANOxAi4HhTV-AepZWtimqonjPf3c.apk
 
 **Para la presentación se usa el APK** (R-04): funciona solo, sin el computador ni la red de la sala; solo necesita el
 laboratorio de AWS encendido. Cada APK nuevo sube `android.versionCode` en `app.json` (hoy **3**, versión 1.2.0) para
