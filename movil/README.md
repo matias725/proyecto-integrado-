@@ -64,7 +64,7 @@ Primer APK (ev4, 11-12-2026), compilado con la cuenta de Expo del equipo:
 https://expo.dev/artifacts/eas/XWJT3e4UPsM_DP9ANOxAi4HhTV-AepZWtimqonjPf3c.apk
 
 **Para la presentación se usa el APK** (R-04): funciona solo, sin el computador ni la red de la sala; solo necesita el
-laboratorio de AWS encendido. Cada APK nuevo sube `android.versionCode` en `app.json` (hoy **2**, versión 1.1.0) para
+laboratorio de AWS encendido. Cada APK nuevo sube `android.versionCode` en `app.json` (hoy **3**, versión 1.2.0) para
 que el teléfono lo instale como actualización de la anterior.
 
 **Plan B:** Expo Go en el iPhone. Ahí la app se descarga desde el computador que corre `npx expo start`, así que
@@ -77,7 +77,7 @@ cuenta de Apple Developer (USD 99 al año) o un Mac con Xcode.
 ## Pruebas
 
 ```bash
-npm test                     # 115 pruebas unitarias y de pantalla (Jest + React Native Testing Library)
+npm test                     # 128 pruebas unitarias y de pantalla (Jest + React Native Testing Library)
 npm run test:cobertura       # lo mismo con cobertura (≈ 96 % de líneas)
 npm run lint                 # ESLint sobre la app y las pruebas
 bash scripts/probar_contra_api.sh   # 17 pruebas de integración contra la API real de Django (base temporal de demostración)

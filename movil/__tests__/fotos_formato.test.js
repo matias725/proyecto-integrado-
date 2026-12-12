@@ -3,8 +3,9 @@ import * as ImagePicker from 'expo-image-picker';
 
 import { ANCHO_MAXIMO, anchoReducido, obtenerFoto } from '../src/api/fotos';
 import { esAncho } from '../src/util/disposicion';
-import { tasaResolucion } from '../src/pantallas/Inicio';
-import { colorEstado, fecha, fechaHora, nombreEstado, plural, primerNombre, tamano } from '../src/util/formato';
+import { tarjetaCumplimiento, tasaResolucion } from '../src/pantallas/Inicio';
+import { colorEstado, colorSemaforo, fecha, fechaHora, nombreEstado, plural, porcentaje, primerNombre, tamano } from '../src/util/formato';
+import { cumplimientoDe, equipoDe } from '../pruebas-utiles/servidorFalso';
 
 // simulador de expo-image-manipulator definido en jest.setup.js
 const Manipulador = jest.requireMock('expo-image-manipulator');
@@ -108,5 +109,51 @@ describe('tasa de resolución (como el TUBO de la web)', () => {
     const t = tasaResolucion(c);
     expect(t.porcentaje).toBe(porcentaje);
     expect(t.colores[0]).toBe(color);
+  });
+});
+
+describe('cumplimiento del resumen (S-1, como el tablero de la web)', () => {
+  test('porcentaje con coma decimal', () => {
+    expect(porcentaje(72.5)).toBe('72,5 %');
+    expect(porcentaje(80)).toBe('80 %');
+    expect(porcentaje(65.14)).toBe('65,1 %');
+    expect(porcentaje(null)).toBe('—');
+  });
+
+  test.each([
+    ['verde', '#2E7D4F'],
+    ['ambar', '#9A5B00'],
+    ['rojo', '#B3261E'],
+    ['neutro', '#4F4F4F'],
+    ['otro', '#4F4F4F'],
+  ])('semáforo %s → %s', (color, esperado) => {
+    expect(colorSemaforo(color)[0]).toBe(esperado);
+  });
+
+  test('funcionario con metas: «Mi cumplimiento», mínimo, tope y lo esperado al día', () => {
+    expect(tarjetaCumplimiento(cumplimientoDe())).toEqual({
+      titulo: 'Mi cumplimiento',
+      valor: '72,5 %',
+      colores: colorSemaforo('ambar'),
+      detalle: ['Mínimo exigido 80 % · tope 120 %', 'Esperado al día: 78,3 % · día 72 de 92'],
+      bajoMinimo: true,
+    });
+  });
+
+  test('sin metas y con equipo: «Resultado del equipo», con la delegación si es una sola', () => {
+    const sinMetas = { porcentaje: null, color: 'neutro', sin_metas: true, bajo_minimo: false };
+    const t = tarjetaCumplimiento(cumplimientoDe({ ...sinMetas, equipo: equipoDe() }));
+    expect(t.titulo).toBe('Resultado del equipo');
+    expect(t.valor).toBe('65,1 %');
+    expect(t.detalle[0]).toBe('5 integrantes · 2 bajo el mínimo');
+    const una = tarjetaCumplimiento(
+      cumplimientoDe({ ...sinMetas, equipo: equipoDe({ delegacion: { codigo: 'DEL06', nombre: 'Delegación Rural' } }) }),
+    );
+    expect(una.titulo).toBe('Resultado del equipo · Delegación Rural');
+  });
+
+  test('sin metas ni equipo, o servidor anterior a ev4-4.1.0: no se muestra', () => {
+    expect(tarjetaCumplimiento(cumplimientoDe({ sin_metas: true, porcentaje: null, equipo: null }))).toBeNull();
+    expect(tarjetaCumplimiento(undefined)).toBeNull();
   });
 });

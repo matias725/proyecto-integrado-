@@ -168,6 +168,7 @@ export default function ListaCompromisos({ navigation, route, modo = 'compromiso
             <Chip testID="filtro-vencidas" texto="Vencidos" activo={filtros.plazo === 'vencidas'} onPress={() => alternar('plazo', 'vencidas')} />
             <Chip testID="filtro-semana" texto="Vencen esta semana" activo={filtros.plazo === 'semana'} onPress={() => alternar('plazo', 'semana')} />
             {aprueba ? <Chip testID="filtro-mios" texto="Solo míos" activo={!!filtros.mios} onPress={() => alternar('mios', 1)} /> : null}
+            <Chip testID="filtro-sin-foto" texto="Sin foto" activo={filtros.evidencia === 'sin'} onPress={() => alternar('evidencia', 'sin')} />
             <Chip testID="filtro-rechazados" texto="Rechazados" activo={filtros.validacion === 'RECHAZADA'} onPress={() => alternar('validacion', 'RECHAZADA')} />
             {ESTADOS.map((e) => (
               <Chip key={e.codigo} testID={`filtro-${e.codigo}`} texto={e.nombre} activo={filtros.estado === e.codigo} onPress={() => alternar('estado', e.codigo)} />

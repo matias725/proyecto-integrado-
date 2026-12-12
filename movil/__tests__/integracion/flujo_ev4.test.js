@@ -73,6 +73,10 @@ test('funcionario: inicia sesión, ve su perfil y su resumen', async () => {
   const r = await api.resumen();
   expect(r.compromisos.total).toBeGreaterThan(0);
   expect(r.por_aprobar).toBeNull();
+  // S-1 (servidor ev4-4.1.0): «Mi cumplimiento» del tablero de la web
+  expect(typeof r.cumplimiento.minimo).toBe('number');
+  expect(typeof r.cumplimiento.tope).toBe('number');
+  expect(['verde', 'ambar', 'rojo', 'neutro']).toContain(r.cumplimiento.color);
 });
 
 test('funcionario: la lista trae solo sus compromisos y acepta filtros', async () => {
@@ -86,6 +90,13 @@ test('funcionario: la lista trae solo sus compromisos y acepta filtros', async (
   const primero = lista.resultados[0];
   const porFolio = await api.compromisos({ q: primero.folio });
   expect(porFolio.resultados.map((c) => c.id)).toContain(primero.id);
+  // S-2 (ev4-4.1.0): cada compromiso dice si suma puntaje
+  expect(lista.resultados.every((c) => typeof c.puntua === 'boolean')).toBe(true);
+  // S-3 (ev4-4.1.0): evidencia=sin trae los abiertos sin foto, el mismo número que «Sin foto» del resumen
+  const resumen = await api.resumen();
+  const sinFoto = await api.compromisos({ evidencia: 'sin', por_pagina: 50 });
+  expect(sinFoto.total).toBe(resumen.compromisos.sin_evidencia);
+  expect(sinFoto.resultados.every((c) => c.total_evidencias === 0 && c.estado !== 'REALIZADO')).toBe(true);
 });
 
 test('funcionario: sube una foto real como evidencia (multipart, como el teléfono)', async () => {
@@ -152,6 +163,9 @@ test('coordinadora: el compromiso con foto aparece en «Validación» y lo aprue
   expect(u.puede.aprobar).toBe(true);
   const r = await api.resumen();
   expect(r.por_aprobar).toBeGreaterThan(0);
+  // la coordinadora no tiene metas propias: ve el resultado del equipo
+  expect(r.cumplimiento.sin_metas).toBe(true);
+  expect(r.cumplimiento.porcentaje).toBeNull();
   const bandeja = await api.aprobaciones({ por_pagina: 50 });
   expect(bandeja.resultados.map((c) => c.id)).toContain(compromisoA.id);
   expect(bandeja.resultados.every((c) => c.total_evidencias > 0)).toBe(true);

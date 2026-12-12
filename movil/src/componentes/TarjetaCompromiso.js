@@ -1,11 +1,12 @@
 /** Tarjeta de un compromiso en las listas: lo mismo que una tarjeta del TUBO de la web. */
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { COLORES, colorEstado, colorPlazo, colorValidacion, fecha, plural } from '../util/formato';
+import { COLORES, colorEstado, colorPlazo, colorValidacion, fecha, insigniaPuntaje, plural } from '../util/formato';
 import { Insignia } from './basicos';
 
 export default function TarjetaCompromiso({ compromiso: c, onPress, seleccionada = false, mostrarResponsable = false }) {
   const vencida = c.vencida && c.estado !== 'REALIZADO';
+  const puntaje = insigniaPuntaje(c.puntua);
   return (
     <Pressable
       testID={`compromiso-${c.id}`}
@@ -48,6 +49,7 @@ export default function TarjetaCompromiso({ compromiso: c, onPress, seleccionada
           {c.validacion ? (
             <Insignia texto={c.corregida ? 'Corregido tras un rechazo' : c.validacion_nombre} colores={colorValidacion(c.validacion)} />
           ) : null}
+          {puntaje ? <Insignia testID={`puntaje-${c.id}`} texto={puntaje.texto} colores={puntaje.colores} /> : null}
         </View>
       </View>
     </Pressable>
@@ -67,7 +69,7 @@ const estilos = StyleSheet.create({
   vencida: { borderLeftWidth: 5, borderLeftColor: COLORES.rojo, borderColor: COLORES.rojoBorde, backgroundColor: COLORES.rojoFondo },
   seleccionada: { borderColor: COLORES.primario, borderWidth: 2, backgroundColor: COLORES.primarioSuave },
   fila: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  insignias: { flexDirection: 'row', gap: 6, flexWrap: 'wrap' },
+  insignias: { flexDirection: 'row', gap: 6, flexWrap: 'wrap', flexShrink: 1 },
   folio: { fontSize: 12, fontWeight: '700', color: COLORES.suave, letterSpacing: 0.3 },
   titulo: { fontSize: 16, fontWeight: '600', color: COLORES.texto },
   suave: { fontSize: 13, color: COLORES.suave },

@@ -88,6 +88,7 @@ export function compromisoLista(extra = {}) {
     plazo: { texto: 'Vencida · 4 días de atraso', clase: 'vencido' },
     validacion: 'PENDIENTE',
     validacion_nombre: 'Por validar',
+    puntua: true,
     motivo_rechazo: null,
     corregida: false,
     responsable: { id: 4, nombre: 'Bruno Castillo Peña' },
@@ -136,11 +137,31 @@ export function pagina(resultados, extra = {}) {
   return { total: resultados.length, pagina: 1, paginas: 1, por_pagina: 20, periodo, resultados, ...extra };
 }
 
+/** «Mi cumplimiento» del resumen (ev4-4.1.0), con la forma exacta de la API; `equipo` para delegado o coordinación. */
+export function cumplimientoDe(extra = {}) {
+  return {
+    porcentaje: 72.5,
+    color: 'ambar',
+    sin_metas: false,
+    bajo_minimo: true,
+    minimo: 80,
+    tope: 120,
+    esperado_al_dia: 78.3,
+    dia: 72,
+    dias: 92,
+    equipo: null,
+    ...extra,
+  };
+}
+
+export const equipoDe = (extra = {}) => ({ promedio: 65.1, color: 'ambar', integrantes: 5, bajo_minimo: 2, delegacion: null, ...extra });
+
 export function resumenDe(extra = {}) {
   return {
     periodo,
     compromisos: { total: 29, por_estado: { INGRESADO: 3, PENDIENTE: 4, EN_PROCESO: 5, VENCIDO: 6, REALIZADO: 11 }, vencidas: 9, sin_evidencia: 17, rechazadas: 1 },
     por_aprobar: null,
+    cumplimiento: cumplimientoDe(),
     ...extra,
   };
 }

@@ -5,7 +5,7 @@ import { resumen } from '../api/cliente';
 import { Aviso, Boton, Cargando, Seccion } from '../componentes/basicos';
 import { apruebaEvidencias, useSesion } from '../sesion/Sesion';
 import { useDisposicion } from '../util/disposicion';
-import { COLORES, ESTADOS, colorEstado, fecha, primerNombre } from '../util/formato';
+import { COLORES, ESTADOS, colorEstado, colorSemaforo, fecha, plural, porcentaje, primerNombre } from '../util/formato';
 import { useCarga } from '../util/useCarga';
 
 function Cifra({ titulo, valor, colores, onPress, testID, ancho }) {
@@ -37,6 +37,59 @@ export function tasaResolucion(c) {
         ? [COLORES.ambar, COLORES.ambarFondo]
         : [COLORES.rojo, COLORES.rojoFondo];
   return { realizados, porcentaje, colores };
+}
+
+/**
+ * «Mi cumplimiento» o «Resultado del equipo», con los textos del tablero de la web (GET /resumen/ → cumplimiento,
+ * servidor ev4-4.1.0). Devuelve null si el servidor no lo entrega o si no hay nada que mostrar.
+ */
+export function tarjetaCumplimiento(cu) {
+  if (!cu) return null;
+  const esperado =
+    cu.esperado_al_dia !== null && cu.esperado_al_dia !== undefined
+      ? `Esperado al día: ${porcentaje(cu.esperado_al_dia)} · día ${cu.dia} de ${cu.dias}`
+      : null;
+  if (!cu.sin_metas) {
+    return {
+      titulo: 'Mi cumplimiento',
+      valor: porcentaje(cu.porcentaje),
+      colores: colorSemaforo(cu.color),
+      detalle: [`Mínimo exigido ${porcentaje(cu.minimo)} · tope ${porcentaje(cu.tope)}`, esperado].filter(Boolean),
+      bajoMinimo: !!cu.bajo_minimo,
+    };
+  }
+  const e = cu.equipo;
+  if (!e) return null;
+  return {
+    titulo: e.delegacion ? `Resultado del equipo · ${e.delegacion.nombre}` : 'Resultado del equipo',
+    valor: porcentaje(e.promedio),
+    colores: colorSemaforo(e.color),
+    detalle: [`${plural(e.integrantes, 'integrante', 'integrantes')} · ${e.bajo_minimo} bajo el mínimo`, esperado].filter(Boolean),
+    bajoMinimo: false,
+  };
+}
+
+function Cumplimiento({ datos }) {
+  const t = tarjetaCumplimiento(datos);
+  if (!t) return null;
+  const [color, fondo] = t.colores;
+  return (
+    <View
+      testID="tarjeta-cumplimiento"
+      accessible
+      accessibilityLabel={`${t.titulo}: ${t.valor}`}
+      style={[estilos.cumplimiento, { backgroundColor: fondo, borderColor: color }]}
+    >
+      <Text style={[estilos.cumplimientoTitulo, { color }]}>{t.titulo}</Text>
+      <Text style={[estilos.cumplimientoValor, { color }]}>{t.valor}</Text>
+      {t.detalle.map((linea) => (
+        <Text key={linea} style={[estilos.cumplimientoDetalle, { color }]}>
+          {linea}
+        </Text>
+      ))}
+      {t.bajoMinimo ? <Text style={[estilos.cumplimientoAlerta, { color }]}>Bajo el mínimo exigido</Text> : null}
+    </View>
+  );
 }
 
 export default function Inicio({ navigation }) {
@@ -101,6 +154,8 @@ export default function Inicio({ navigation }) {
         </Pressable>
       ) : null}
 
+      {datos ? <Cumplimiento datos={datos.cumplimiento} /> : null}
+
       {c ? (
         <>
           <Seccion titulo={aprueba ? 'Compromisos del equipo' : 'Mis compromisos'}>
@@ -119,6 +174,7 @@ export default function Inicio({ navigation }) {
                 titulo="Sin foto"
                 valor={c.sin_evidencia}
                 colores={[COLORES.ambar, COLORES.ambarFondo]}
+                onPress={() => irA({ evidencia: 'sin' })}
                 ancho={anchoCifra}
               />
               <Cifra
@@ -188,6 +244,11 @@ const estilos = StyleSheet.create({
   cifra: { borderRadius: 12, padding: 14, minHeight: 84, justifyContent: 'center' },
   cifraValor: { fontSize: 30, fontWeight: '800' },
   cifraTitulo: { fontSize: 14, fontWeight: '600' },
+  cumplimiento: { borderRadius: 14, borderLeftWidth: 5, padding: 16, marginBottom: 12, gap: 2 },
+  cumplimientoTitulo: { fontSize: 15, fontWeight: '700' },
+  cumplimientoValor: { fontSize: 40, fontWeight: '800' },
+  cumplimientoDetalle: { fontSize: 14 },
+  cumplimientoAlerta: { fontSize: 13, fontWeight: '700', marginTop: 4 },
   tasa: { flexDirection: 'row', alignItems: 'center', gap: 14, borderRadius: 12, padding: 14 },
   tasaDetalle: { fontSize: 13 },
   porAprobar: {

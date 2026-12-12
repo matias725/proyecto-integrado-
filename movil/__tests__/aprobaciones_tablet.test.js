@@ -191,6 +191,31 @@ describe('bandeja «Validación» (coordinación)', () => {
     expect(screen.getByText('La actividad dejará de sumar puntaje.')).toBeOnTheScreen();
   });
 
+  test('insignia «Suma» / «No suma» en la bandeja, el detalle y junto a Aprobar / Rechazar (S-2)', async () => {
+    instalarServidor(
+      rutas({
+        'GET /aprobaciones/': pagina([conFoto, { ...corregido, puntua: false }]),
+        'GET /compromisos/1234/': detallePorAprobar({ puntua: false }),
+      }),
+    );
+    const user = userEvent.setup();
+    await abrirBandeja(user);
+    expect(screen.getByTestId('puntaje-1234')).toHaveTextContent('Suma');
+    expect(screen.getByTestId(`puntaje-${corregido.id}`)).toHaveTextContent('No suma');
+    await user.press(screen.getByRole('button', { name: /AC-2026-001234/ }));
+    expect(await screen.findByTestId('revision-puntaje')).toHaveTextContent('No suma');
+    expect(screen.getByTestId('detalle-puntaje')).toHaveTextContent('No suma');
+  });
+
+  test('servidor anterior sin «puntua»: no se muestra la insignia', async () => {
+    const { puntua, ...sinPuntua } = conFoto;
+    expect(puntua).toBe(true);
+    instalarServidor(rutas({ 'GET /aprobaciones/': pagina([sinPuntua]) }));
+    const user = userEvent.setup();
+    await abrirBandeja(user);
+    expect(screen.queryByTestId('puntaje-1234')).not.toBeOnTheScreen();
+  });
+
   test('aprobar sin foto pide confirmación; al cancelar no se llama al servidor', async () => {
     confirmar.mockResolvedValueOnce(false);
     const pedidos = instalarServidor(rutas({ 'GET /compromisos/1234/': detallePorAprobar({ evidencias: [], total_evidencias: 0 }) }));
