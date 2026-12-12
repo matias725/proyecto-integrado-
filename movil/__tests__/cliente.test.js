@@ -30,7 +30,7 @@ describe('dirección del servidor', () => {
   });
 
   test('cambiarServidor guarda la dirección y las llamadas la usan', async () => {
-    const pedidos = instalarServidor({ 'GET /': { api: 'SGR', version: 1, sistema: 'ev4-4.0.0' } });
+    const pedidos = instalarServidor({ 'GET /': { api: 'SGR', version: 1, sistema: 'ev4-4.1.0' } });
     await api.cambiarServidor('10.0.2.2:8000');
     expect(SecureStore.setItemAsync).toHaveBeenCalledWith('sgr_servidor', 'https://10.0.2.2:8000/api/v1');
     await api.probarConexion();

@@ -182,7 +182,7 @@ test('coordinación sin metas propias: ve «Resultado del equipo» y no «Mi cum
 });
 
 test('opciones del servidor: guarda la dirección nueva y prueba la conexión', async () => {
-  const pedidos = instalarServidor({ 'GET /': { api: 'SGR · Municipalidad de La Serena', version: 1, sistema: 'ev4-4.0.0' } });
+  const pedidos = instalarServidor({ 'GET /': { api: 'SGR · Municipalidad de La Serena', version: 1, sistema: 'ev4-4.1.0' } });
   const user = userEvent.setup();
   await render(<App />);
   await user.press(await screen.findByText('Opciones del servidor'));
@@ -190,7 +190,7 @@ test('opciones del servidor: guarda la dirección nueva y prueba la conexión', 
   await user.clear(campo);
   await user.type(campo, '3.211.71.204');
   await user.press(screen.getByRole('button', { name: 'Guardar y probar conexión' }));
-  expect(await screen.findByText(/Conectado: SGR · Municipalidad de La Serena \(ev4-4.0.0\)/)).toBeOnTheScreen();
+  expect(await screen.findByText(/Conectado: SGR · Municipalidad de La Serena \(ev4-4.1.0\)/)).toBeOnTheScreen();
   expect(pedidos[0].url).toBe('https://3.211.71.204/api/v1/');
 });
 

@@ -127,6 +127,7 @@ export default function DetalleCompromiso({ id, onCambio, incrustado = false }) 
   const p = c.permisos || {};
   const otrosEstados = (p.estados_posibles || []).filter((e) => e !== 'REALIZADO');
   const vencida = c.vencida && c.estado !== 'REALIZADO';
+  const puntaje = insigniaPuntaje(c.puntua);
 
   return (
     <View style={{ flex: 1 }}>
@@ -146,9 +147,7 @@ export default function DetalleCompromiso({ id, onCambio, incrustado = false }) 
             <Insignia texto={c.estado_nombre} colores={colorEstado(c.estado)} testID="detalle-estado" />
             <Insignia texto={c.corregida ? 'Corregido tras un rechazo' : c.validacion_nombre} colores={colorValidacion(c.validacion)} testID="detalle-validacion" />
             {c.plazo && c.estado !== 'REALIZADO' ? <Insignia texto={c.plazo.texto} colores={colorPlazo(c.plazo.clase)} /> : null}
-            {insigniaPuntaje(c.puntua) ? (
-              <Insignia texto={insigniaPuntaje(c.puntua).texto} colores={insigniaPuntaje(c.puntua).colores} testID="detalle-puntaje" />
-            ) : null}
+            {puntaje ? <Insignia texto={puntaje.texto} colores={puntaje.colores} testID="detalle-puntaje" /> : null}
           </View>
         </View>
 
@@ -224,10 +223,10 @@ export default function DetalleCompromiso({ id, onCambio, incrustado = false }) 
         {/* ---------- Aprobación (coordinación y delegado): después de las fotos, para verlas antes de decidir ---------- */}
         {p.aprobar ? (
           <Seccion titulo="Revisión de la evidencia">
-            {insigniaPuntaje(c.puntua) ? (
+            {puntaje ? (
               <View style={estilos.filaPuntaje}>
                 <Text style={estilos.etiqueta}>Puntaje</Text>
-                <Insignia texto={insigniaPuntaje(c.puntua).texto} colores={insigniaPuntaje(c.puntua).colores} testID="revision-puntaje" />
+                <Insignia texto={puntaje.texto} colores={puntaje.colores} testID="revision-puntaje" />
               </View>
             ) : null}
             {c.evidencias.length === 0 ? (
