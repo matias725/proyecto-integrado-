@@ -1,0 +1,50 @@
+﻿INFORME FINAL · SGR (Sistema de Gestión de Resultados)
+Proyecto Integrado INACAP · sección P1-C1 · grupo 4: Alexis Muñoz, Matías Zepeda y Carlos Araya
+Versión del sistema ev4-4.1.0 · https://3.211.71.204 · entrega del 14-12-2026
+
+QUÉ HAY EN ESTA CARPETA (los cuatro documentos que pide el mail del profesor)
+  Informe_Final_SGR_EV4.pdf                      Informe final, 55 páginas, con los puntos 1 a 12 del mail
+  Anexo_A_Documentacion_tecnica_SGR_EV4.pdf      Documentación técnica actualizada, 61 páginas
+  Anexo_B_Manual_de_usuario_SGR_EV4.pdf          Manual de usuario, 28 páginas
+  Anexo_C_Manual_de_configuracion_SGR_EV4.pdf    Manual de configuración e instalación, 13 páginas
+  editables_word/                                los mismos 4 documentos en Word, por si hay que corregir algo
+  evidencias/Evidencias_pruebas_SGR_EV4.zip      registros de las pruebas del 12-12-2026, estrés y capturas
+  evidencias/Diagramas_SGR_EV4.zip               los 47 diagramas en PNG, SVG y fuente Graphviz
+
+Si se corrige un Word, hay que volver a exportarlo a PDF (Archivo > Exportar > PDF): el mail pide el informe en PDF.
+
+CÓMO SUBIRLO A GITHUB (Carlos), con un pull request para que quede como evidencia de trabajo colaborativo
+
+  Opción 1: desde la página de GitHub, sin instalar nada
+    1. Renombrar esta carpeta a informe_final (sin espacio).
+    2. Entrar con tu cuenta a https://github.com/matias725/proyecto-integrado- y abrir la carpeta docs.
+    3. Add file > Upload files, y arrastrar la carpeta informe_final completa (GitHub mantiene las subcarpetas).
+    4. En «Commit changes» escribir el mensaje «Informe final EV4: informe, anexos A, B y C y evidencias»,
+       marcar «Create a new branch for this commit and start a pull request», llamar a la rama
+       ev4/informe-final y pulsar «Propose changes».
+    5. Pulsar «Create pull request». Matías lo revisa y lo fusiona, como los demás.
+    Si tu cuenta no tiene permiso de escritura, GitHub crea una copia (fork) en tu cuenta y el pull request
+    llega igual al repositorio. GitHub acepta hasta 25 MB por archivo; el más grande de aquí pesa 16 MB.
+
+  Opción 2: con Git en el computador
+    git clone https://github.com/matias725/proyecto-integrado-.git
+    cd proyecto-integrado-
+    git config user.name "Carlos Araya"
+    git config user.email "el correo de tu cuenta de GitHub (GitHub > Settings > Emails)"
+    git checkout -b ev4/informe-final
+    (copiar esta carpeta dentro del repositorio como docs/informe_final)
+    git add docs/informe_final
+    git commit -m "Informe final EV4: informe, anexos A, B y C y evidencias"
+    git push -u origin ev4/informe-final
+    Después, en GitHub: «Compare & pull request» > «Create pull request».
+
+NO SUBIR: archivos .env, contraseñas, la base real de juntas de vecinos ni el Excel del municipio
+(son confidenciales). Esta carpeta no contiene nada de eso; todos los datos son ficticios.
+
+ANTES DE LA PRESENTACIÓN (lunes 14-12 a las 8:51 · 10 minutos de exposición y 5 de preguntas)
+  [ ] Encender el AWS Academy Learner Lab unos 20 minutos antes.
+  [ ] Abrir https://3.211.71.204/salud/ : debe responder "ok" con la versión ev4-4.1.0.
+  [ ] Probar las cuentas de demostración bcastillo, arojas y emunoz (la contraseña la tiene el equipo).
+  [ ] Revisar que haya datos: tarjetas en el TUBO y fotos en «Validación».
+  [ ] Probar la web y la app en el teléfono y en la tablet.
+  [ ] Ensayar con cronómetro: 10 minutos.
